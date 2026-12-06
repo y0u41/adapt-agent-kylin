@@ -1,0 +1,64 @@
+<mxfile host="adapt-agent" version="24.0.0">
+    <diagram id="state-machine" name="state-machine">
+        <mxGraphModel dx="1024" dy="919" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="380" math="0" shadow="0">
+            <root>
+                <mxCell id="0" />
+                <mxCell id="1" parent="0" />
+                <mxCell id="start" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#333333;strokeColor=#333333;" value="&lt;pre style=&quot;font-family: Consolas, &amp;quot;Courier New&amp;quot;, monospace; font-size: 14px; line-height: 18.9px; margin: 0px; tab-size: 4; white-space: pre-wrap; background-color: rgb(250, 250, 253); padding: 8px 0px 10px; color: rgb(32, 32, 32);&quot;&gt;&lt;code&gt;&lt;/code&gt;&lt;/pre&gt;" vertex="1">
+                    <mxGeometry x="0" y="86" width="18" height="18" as="geometry" />
+                </mxCell>
+                <mxCell id="probe" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;align=left;verticalAlign=middle;spacingLeft=10;" value="&lt;pre style=&quot;font-family: Consolas, &amp;quot;Courier New&amp;quot;, monospace; font-size: 14px; line-height: 18.9px; margin: 0px; tab-size: 4; white-space: pre-wrap; background-color: rgb(250, 250, 253); padding: 8px 0px 10px; color: rgb(32, 32, 32);&quot;&gt;&lt;code&gt;probe&lt;br&gt;环境探测&lt;/code&gt;&lt;/pre&gt;" vertex="1">
+                    <mxGeometry x="35" y="60" width="160" height="70" as="geometry" />
+                </mxCell>
+                <mxCell id="plan" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;align=left;verticalAlign=middle;spacingLeft=10;" value="&lt;pre style=&quot;font-family: Consolas, &amp;quot;Courier New&amp;quot;, monospace; font-size: 14px; line-height: 18.9px; margin: 0px; tab-size: 4; white-space: pre-wrap; background-color: rgb(250, 250, 253); padding: 8px 0px 10px; color: rgb(32, 32, 32);&quot;&gt;&lt;code&gt;plan（LLM）&lt;br&gt;构建计划&lt;/code&gt;&lt;/pre&gt;" vertex="1">
+                    <mxGeometry x="255" y="60" width="160" height="70" as="geometry" />
+                </mxCell>
+                <mxCell id="build" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;align=left;verticalAlign=middle;spacingLeft=10;" value="&lt;pre style=&quot;font-family: Consolas, &amp;quot;Courier New&amp;quot;, monospace; font-size: 14px; line-height: 18.9px; margin: 0px; tab-size: 4; white-space: pre-wrap; background-color: rgb(250, 250, 253); padding: 8px 0px 10px; color: rgb(32, 32, 32);&quot;&gt;&lt;code&gt;build&lt;br&gt;编译尝试&lt;/code&gt;&lt;/pre&gt;" vertex="1">
+                    <mxGeometry x="475" y="60" width="160" height="70" as="geometry" />
+                </mxCell>
+                <mxCell id="verify" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;align=left;verticalAlign=middle;spacingLeft=10;" value="&lt;pre style=&quot;font-family: Consolas, &amp;quot;Courier New&amp;quot;, monospace; font-size: 14px; line-height: 18.9px; margin: 0px; tab-size: 4; white-space: pre-wrap; background-color: rgb(250, 250, 253); padding: 8px 0px 10px; color: rgb(32, 32, 32);&quot;&gt;&lt;code&gt;verify&lt;br&gt;产物校验&lt;/code&gt;&lt;/pre&gt;" vertex="1">
+                    <mxGeometry x="695" y="60" width="160" height="70" as="geometry" />
+                </mxCell>
+                <mxCell id="report" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;align=left;verticalAlign=middle;spacingLeft=10;" value="&lt;pre style=&quot;font-family: Consolas, &amp;quot;Courier New&amp;quot;, monospace; font-size: 14px; line-height: 18.9px; margin: 0px; tab-size: 4; white-space: pre-wrap; background-color: rgb(250, 250, 253); padding: 8px 0px 10px; color: rgb(32, 32, 32);&quot;&gt;&lt;code&gt;report&lt;br&gt;报告产出&lt;/code&gt;&lt;/pre&gt;" vertex="1">
+                    <mxGeometry x="915" y="60" width="150" height="70" as="geometry" />
+                </mxCell>
+                <mxCell id="diagnose" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;align=left;verticalAlign=middle;spacingLeft=10;" value="&lt;pre style=&quot;font-family: Consolas, &amp;quot;Courier New&amp;quot;, monospace; font-size: 14px; line-height: 18.9px; margin: 0px; tab-size: 4; white-space: pre-wrap; background-color: rgb(250, 250, 253); padding: 8px 0px 10px; color: rgb(32, 32, 32);&quot;&gt;&lt;code&gt;diagnose（LLM）&lt;br&gt;错误诊断&lt;/code&gt;&lt;/pre&gt;" vertex="1">
+                    <mxGeometry x="475" y="225" width="160" height="70" as="geometry" />
+                </mxCell>
+                <mxCell id="fix" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;align=left;verticalAlign=middle;spacingLeft=10;" value="&lt;pre style=&quot;font-family: Consolas, &amp;quot;Courier New&amp;quot;, monospace; font-size: 14px; line-height: 18.9px; margin: 0px; tab-size: 4; white-space: pre-wrap; background-color: rgb(250, 250, 253); padding: 8px 0px 10px; color: rgb(32, 32, 32);&quot;&gt;&lt;code&gt;fix&lt;br&gt;受控修复（白名单）&lt;/code&gt;&lt;/pre&gt;" vertex="1">
+                    <mxGeometry x="695" y="225" width="160" height="70" as="geometry" />
+                </mxCell>
+                <mxCell id="escalate" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;align=left;verticalAlign=middle;spacingLeft=10;" value="&lt;pre style=&quot;font-family: Consolas, &amp;quot;Courier New&amp;quot;, monospace; font-size: 14px; line-height: 18.9px; margin: 0px; tab-size: 4; white-space: pre-wrap; background-color: rgb(250, 250, 253); padding: 8px 0px 10px; color: rgb(32, 32, 32);&quot;&gt;&lt;code&gt;escalate&lt;br&gt;带证据上报&lt;/code&gt;&lt;/pre&gt;" vertex="1">
+                    <mxGeometry x="915" y="225" width="150" height="70" as="geometry" />
+                </mxCell>
+                <mxCell id="e-start" parent="1" style="endArrow=classic;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="" edge="1" source="start" target="probe">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="e-probe-plan" parent="1" style="endArrow=classic;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="" edge="1" source="probe" target="plan">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="e-plan-build" parent="1" style="endArrow=classic;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="" edge="1" source="plan" target="build">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="e-build-verify" parent="1" style="endArrow=classic;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="成功" edge="1" source="build" target="verify">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="e-verify-report" parent="1" style="endArrow=classic;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="" edge="1" source="verify" target="report">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="e-build-diag" parent="1" style="endArrow=classic;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;" value="编译失败" edge="1" source="build" target="diagnose">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="e-diag-fix" parent="1" style="endArrow=classic;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="1 动作" edge="1" source="diagnose" target="fix">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="e-fix-build" parent="1" style="endArrow=classic;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;dashed=1;" value="重新构建" edge="1" source="fix" target="build">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="e-fix-esc" parent="1" style="endArrow=classic;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;" value="升级" edge="1" source="fix" target="escalate">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

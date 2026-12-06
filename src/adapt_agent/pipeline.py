@@ -1,0 +1,783 @@
+"""复赛 M1 编排：preflight → analyze → plan → install → configure → build → install → package → artifacts → profile → verify → report。
+
+设计原则：
+- 每个阶段写 state.json，失败可定位、可续跑；
+- 所有外部命令走 CommandRunner，日志完整；
+- 修复循环有上限（默认 3），不静默重试同一动作；
+- 先做确定性闭环，LLM 在 M2 接入。
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from . import builder
+from .adapt_report import write_adapt_report
+from .artifacts import collect_artifacts, ldd_missing
+from .differ import build_decisions, diff, dump_decisions, dump_diff, load_kb
+from .packager import (
+    DebMeta,
+    build_deb,
+    deb_fields,
+    detect_architecture,
+    detect_package_name,
+    detect_version,
+    find_main_binary,
+    ldd_depends,
+    shlibs_depends,
+)
+from .planner import BuildPlan, build_plan, dump_plan
+from .prober import dump_env, probe
+from .profiler import dump_profile as dump_repo_profile
+from .profiler import profile_repo
+from .reporter import render, write_report
+from .runner import CommandRunner, now_iso, which
+from .software_profile import build_software_profile, dump_profile
+
+
+@dataclass
+class AdaptOptions:
+    src: str
+    out: str
+    feature_mode: str = "auto"
+    jobs: int = 2
+    install_deps: bool = True
+    dry_run: bool = False
+    fresh: bool = False
+    install_deb: bool = False
+    verify: bool = True
+    env_replay: str | None = None
+    kb: str | None = None
+    extra_packages: list[str] = field(default_factory=list)
+    configure_timeout: int = 300
+    build_timeout: int = 7200
+    install_timeout: int = 300
+    max_repairs: int = 3
+
+
+# 头文件 / 库名 → apt 包：构建失败时的保守映射，命中才装，未命中就升级。
+HEADER_PACKAGES = {
+    "openssl/": "libssl-dev",
+    "botan-2/": "libbotan-2-dev",
+    "argon2.h": "libargon2-dev",
+    "minizip/": "libminizip-dev",
+    "qrencode.h": "libqrencode-dev",
+    "winscard.h": "libpcsclite-dev",
+    "readline/": "libreadline-dev",
+    "zlib.h": "zlib1g-dev",
+    "quazip": "libquazip5-dev",
+    "microhttpd.h": "libmicrohttpd-dev",
+    "X11/": "libx11-dev",
+    "X11/extensions/XTest.h": "libxtst-dev",
+    "X11/extensions/XInput2.h": "libxi-dev",
+}
+
+LIB_PACKAGES = {
+    "botan-2": "libbotan-2-dev",
+    "argon2": "libargon2-dev",
+    "minizip": "libminizip-dev",
+    "qrencode": "libqrencode-dev",
+    "pcsclite": "libpcsclite-dev",
+    "readline": "libreadline-dev",
+    "z": "zlib1g-dev",
+    "quazip5": "libquazip5-dev",
+    "microhttpd": "libmicrohttpd-dev",
+    "X11": "libx11-dev",
+    "Xtst": "libxtst-dev",
+    "Xi": "libxi-dev",
+    "ssl": "libssl-dev",
+    "crypto": "libssl-dev",
+}
+
+MISSING_DEP_PATTERNS = [
+    re.compile(r"Could NOT find ([A-Za-z0-9_]+)"),
+    re.compile(r'Could not find a package configuration file provided by "([^"]+)"'),
+    re.compile(r'Package "([^"]+)" not found'),
+]
+
+
+def _now() -> str:
+    return now_iso()
+
+
+HASH_SKIP_DIRS = {
+    ".git", ".svn", ".hg", "build", "_build", "node_modules",
+    "__pycache__", ".pytest_cache", "dist", "stage",
+}
+
+
+def hash_tree(root: Path) -> str:
+    h = hashlib.sha256()
+    for path in sorted(root.rglob("*")):
+        if not path.is_file() or path.is_symlink():
+            continue
+        rel_path = path.relative_to(root)
+        if any(part in HASH_SKIP_DIRS for part in rel_path.parts[:-1]):
+            continue
+        rel = str(rel_path).replace(os.sep, "/")
+        h.update(rel.encode("utf-8"))
+        h.update(b"\0")
+        try:
+            h.update(path.read_bytes())
+        except OSError:
+            continue
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def _mem_total() -> str:
+    try:
+        text = Path("/proc/meminfo").read_text(encoding="utf-8", errors="replace")
+        m = re.search(r"MemTotal:\s+(\d+)\s+kB", text)
+        if m:
+            return "%.1f GB" % (int(m.group(1)) / 1024 / 1024)
+    except OSError:
+        pass
+    return ""
+
+
+def _disk_free(path: Path) -> str:
+    try:
+        usage = shutil.disk_usage(path)
+        return "%.1f GB free / %.1f GB" % (usage.free / 1e9, usage.total / 1e9)
+    except OSError:
+        return ""
+
+
+class AdaptPipeline:
+    def __init__(self, options: AdaptOptions) -> None:
+        self.opt = options
+        self.src = Path(options.src).resolve()
+        self.out = Path(options.out).resolve()
+        self.out.mkdir(parents=True, exist_ok=True)
+        (self.out / "logs").mkdir(parents=True, exist_ok=True)
+        self.state_path = self.out / "state.json"
+        self.state = self._new_state() if options.fresh else self._load_state()
+        # log_dir 用 out 根目录；调用方传 "logs/xxx.log"，避免出现 logs/logs/
+        self.runner = CommandRunner(
+            self.out,
+            events_path=self.out / "events.jsonl",
+            default_timeout=600,
+        )
+        self.kb = load_kb(Path(options.kb)) if options.kb else load_kb()
+        self.profile = None
+        self.env = None
+        self.diff_result = None
+        self.plan: BuildPlan | None = None
+        self.decisions: list[dict] = []
+
+    # ---------- state ----------
+    def _new_state(self) -> dict:
+        return {
+            "schema_version": 1,
+            "src": str(self.src),
+            "out": str(self.out),
+            "started_at": _now(),
+            "phases": {},
+        }
+
+    def _load_state(self) -> dict:
+        if self.state_path.exists():
+            try:
+                return json.loads(self.state_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                pass
+        return self._new_state()
+
+    def save_state(self) -> None:
+        self.state["updated_at"] = _now()
+        self.state_path.write_text(
+            json.dumps(self.state, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+
+    def mark(self, name: str, status: str, **extra) -> None:
+        info = self.state.setdefault("phases", {}).setdefault(name, {})
+        info["status"] = status
+        info["updated_at"] = _now()
+        info.update({k: v for k, v in extra.items() if v is not None})
+        self.save_state()
+
+    # ---------- phases ----------
+    def preflight(self) -> None:
+        t0 = time.monotonic()
+        problems: list[str] = []
+        warnings: list[str] = []
+        if not self.src.is_dir():
+            problems.append("源码目录不存在: %s" % self.src)
+        elif not (self.src / "CMakeLists.txt").exists():
+            problems.append("源码目录缺少 CMakeLists.txt: %s" % self.src)
+        for tool in ("cmake", "ninja", "gcc", "g++", "pkg-config"):
+            if which(tool) is None:
+                problems.append("缺少工具: %s" % tool)
+        if which("dpkg-deb") is None:
+            problems.append("缺少 dpkg-deb（无法打包）")
+        free = shutil.disk_usage(self.out).free if self.out.exists() else 0
+        if free and free < 2 * 1024**3:
+            problems.append("输出目录可用空间不足 2 GB")
+        if self.opt.install_deps and not self.opt.dry_run:
+            if which("sudo") is None:
+                problems.append("缺少 sudo，无法自动安装依赖")
+            else:
+                # 用与实际安装完全相同的命令风格探测，避免 sudoers 只放行 true 的假阳性
+                code, out, err = _run_capture(
+                    ["sudo", "-n", "env", "DEBIAN_FRONTEND=noninteractive", "true"]
+                )
+                if code != 0:
+                    detail = (err or out).strip().splitlines()
+                    detail_text = detail[-1] if detail else "sudo -n 失败"
+                    problems.append(
+                        "sudo 未配置免密（实际安装命令无法执行）：%s；"
+                        "请按 docs/复赛执行卡.md 第 0.4 节配置 NOPASSWD" % detail_text
+                    )
+        if not self.opt.dry_run:
+            src_hash = hash_tree(self.src)
+            self.state["source_sha256"] = src_hash
+        self.state["environment"] = {
+            "os_release": _os_release(),
+            "kernel": os.uname().release if hasattr(os, "uname") else "",
+            "arch": os.uname().machine if hasattr(os, "uname") else "",
+            "mem_total": _mem_total(),
+            "disk": _disk_free(self.out),
+            "tools": {t: which(t) or "" for t in ("cmake", "ninja", "gcc", "g++", "pkg-config", "dpkg-deb", "dpkg-shlibdeps")},
+        }
+        self.state["preflight"] = {"problems": problems, "warnings": warnings}
+        self.save_state()
+        if problems:
+            raise RuntimeError("；".join(problems))
+        self.mark("preflight", "ok", duration_s=round(time.monotonic() - t0, 3))
+
+    def analyze(self) -> None:
+        t0 = time.monotonic()
+        self.profile = profile_repo(str(self.src))
+        dump_repo_profile(self.profile, self.out / "repo-profile.json")
+        if self.opt.env_replay:
+            env_dict = json.loads(Path(self.opt.env_replay).read_text(encoding="utf-8"))
+            (self.out / "env-snapshot.json").write_text(
+                json.dumps(env_dict, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+        else:
+            env_dict = json.loads(
+                dump_env(probe(), self.out / "env-snapshot.json").read_text(encoding="utf-8")
+            )
+        self.env = env_dict
+        self.diff_result = diff(self.profile, env_dict, self.kb)
+        dump_diff(self.diff_result, self.out / "deps-diff.json")
+        self.decisions = build_decisions(self.diff_result)
+        dump_decisions(self.decisions, self.out / "decision-log.jsonl")
+        write_report(
+            render(self.profile, self.diff_result, env_dict, str(self.src)),
+            self.out / "analysis-report.md",
+        )
+        self.mark("analyze", "ok", duration_s=round(time.monotonic() - t0, 3))
+
+    def plan_build(self) -> None:
+        t0 = time.monotonic()
+        assert self.profile is not None and self.diff_result is not None
+        self.plan = build_plan(
+            self.profile,
+            self.diff_result,
+            feature_mode=self.opt.feature_mode,
+            extra_packages=self.opt.extra_packages,
+        )
+        dump_plan(self.plan, self.out / "plan.json")
+        self.mark(
+            "plan",
+            "ok",
+            duration_s=round(time.monotonic() - t0, 3),
+            install_packages=self.plan.install_packages,
+            feature_mode=self.plan.feature_mode,
+        )
+
+    def install_deps(self) -> None:
+        t0 = time.monotonic()
+        assert self.plan is not None
+        packages = list(self.plan.install_packages)
+        if self.opt.dry_run:
+            self.mark("install", "skipped", reason="dry-run")
+            return
+        if not self.opt.install_deps:
+            self.mark("install", "skipped", reason="--no-install-deps")
+            return
+        if not packages:
+            self.mark("install", "skipped", reason="无需安装")
+            return
+        result = self._apt_install(packages, "logs/install-deps.log")
+        installed = set(packages) if result.ok else set()
+        self._backfill_decisions(installed, result.ok)
+        if not result.ok:
+            self.mark("install", "fail", duration_s=round(time.monotonic() - t0, 3), exit_code=result.exit_code, log=result.log)
+            raise RuntimeError("依赖安装失败，见 %s" % result.log)
+        # 安装后重新探测、重新差异、重新计划
+        env_dict = json.loads(
+            dump_env(probe(), self.out / "env-snapshot.json").read_text(encoding="utf-8")
+        )
+        self.env = env_dict
+        self.diff_result = diff(self.profile, env_dict, self.kb)  # type: ignore[arg-type]
+        dump_diff(self.diff_result, self.out / "deps-diff-after-install.json")
+        new_decisions = build_decisions(self.diff_result)
+        self.decisions = self._merge_decisions(self.decisions, new_decisions)
+        dump_decisions(self.decisions, self.out / "decision-log.jsonl")
+        self.plan = build_plan(
+            self.profile,  # type: ignore[arg-type]
+            self.diff_result,
+            feature_mode=self.opt.feature_mode,
+            extra_packages=self.opt.extra_packages,
+        )
+        dump_plan(self.plan, self.out / "plan.json")
+        self.mark(
+            "install",
+            "ok",
+            duration_s=round(time.monotonic() - t0, 3),
+            exit_code=result.exit_code,
+            log=result.log,
+            packages=packages,
+        )
+
+    def _apt_install(self, packages: list[str], log_name: str):
+        cmd = ["sudo", "-n", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "install", "-y", *packages]
+        result = self.runner.run(cmd, log_name, timeout=1800)
+        if not result.ok and "Unable to locate package" in (result.tail or ""):
+            self.runner.run(["sudo", "-n", "apt-get", "update"], "logs/apt-update.log", timeout=900)
+            result = self.runner.run(cmd, log_name, timeout=1800)
+        return result
+
+    def _backfill_decisions(self, installed: set[str], ok: bool) -> None:
+        for d in self.decisions:
+            if d.get("action") == "install_package" and d.get("target") in installed:
+                d["result"] = "ok" if ok else "fail"
+                d["executed_at"] = _now()
+        dump_decisions(self.decisions, self.out / "decision-log.jsonl")
+
+    @staticmethod
+    def _merge_decisions(old: list[dict], new: list[dict]) -> list[dict]:
+        out: list[dict] = []
+        seen: set[tuple] = set()
+        for d in old + new:
+            # 同一动作/目标只保留第一条（旧的已回填 result 优先）
+            key = (d.get("action"), d.get("target"))
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(d)
+        for idx, d in enumerate(out, 1):
+            d["seq"] = idx
+        return out
+
+    def configure(self) -> None:
+        t0 = time.monotonic()
+        assert self.plan is not None
+        paths = builder.BuildPaths(self.src, self.out / "build", self.out / "stage")
+        paths.ensure(fresh=self.opt.fresh)
+        cmake_args = list(self.plan.cmake_args)
+        attempts = 0
+        while True:
+            attempts += 1
+            result = builder.configure(
+                paths, cmake_args, self.runner, timeout=self.opt.configure_timeout
+            )
+            if result.ok:
+                self.mark(
+                    "configure",
+                    "ok",
+                    duration_s=round(time.monotonic() - t0, 3),
+                    exit_code=0,
+                    log=result.log,
+                    attempts=attempts,
+                )
+                return
+            repaired = self._repair_configure(result, cmake_args)
+            if repaired and attempts < self.opt.max_repairs:
+                continue
+            self.mark(
+                "configure",
+                "fail",
+                duration_s=round(time.monotonic() - t0, 3),
+                exit_code=result.exit_code,
+                log=result.log,
+                attempts=attempts,
+                errors=builder.first_errors(result),
+            )
+            raise RuntimeError("configure 失败，见 %s" % result.log)
+
+    def _repair_configure(self, result, cmake_args: list[str]) -> bool:
+        if not self.opt.install_deps:
+            return False
+        text = result.tail or ""
+        if "gcovr" in text.lower() and any("WITH_COVERAGE" in a for a in cmake_args):
+            cmake_args[:] = [a for a in cmake_args if "WITH_COVERAGE" not in a]
+            self._record_decision("set_cmake_option", "WITH_COVERAGE=OFF", "configure 缺少 gcovr", "关闭覆盖率构建")
+            return True
+        names: list[str] = []
+        for pattern in MISSING_DEP_PATTERNS:
+            names.extend(pattern.findall(text))
+        packages: list[str] = []
+        for name in dict.fromkeys(names):
+            entry = _kb_lookup(self.kb, name)
+            if entry:
+                packages.extend(entry.get("apt", []))
+        packages = sorted(set(packages))
+        if not packages:
+            return False
+        install = self._apt_install(packages, "logs/install-repair.log")
+        self._record_decision(
+            "install_package",
+            " ".join(packages),
+            "configure 报缺少依赖: %s" % "、".join(dict.fromkeys(names)),
+            "安装后重新 configure",
+            result="ok" if install.ok else "fail",
+        )
+        return install.ok
+
+    def build(self) -> None:
+        t0 = time.monotonic()
+        paths = builder.BuildPaths(self.src, self.out / "build", self.out / "stage")
+        jobs = max(1, self.opt.jobs)
+        attempts = 0
+        while True:
+            attempts += 1
+            result = builder.build(paths, self.runner, jobs=jobs, timeout=self.opt.build_timeout)
+            if result.ok:
+                self.mark(
+                    "build",
+                    "ok",
+                    duration_s=round(time.monotonic() - t0, 3),
+                    exit_code=0,
+                    log=result.log,
+                    jobs=jobs,
+                    attempts=attempts,
+                )
+                return
+            if builder.is_oom(result) and jobs > 1:
+                self._record_decision(
+                    "lower_parallelism",
+                    "jobs=%d" % (jobs - 1),
+                    "构建日志出现 OOM 特征",
+                    "降低并发后重试",
+                    result="ok",
+                )
+                jobs -= 1
+                attempts -= 1  # OOM 降并发不计入修复轮次
+                continue
+            packages = _diagnose_build_packages(result.tail or "")
+            if packages and not self.opt.install_deps:
+                packages = []
+            if packages and attempts < self.opt.max_repairs:
+                install = self._apt_install(packages, "logs/install-repair-build.log")
+                self._record_decision(
+                    "install_package",
+                    " ".join(packages),
+                    "构建日志命中缺失头文件/库映射",
+                    "安装后重新 configure + build",
+                    result="ok" if install.ok else "fail",
+                )
+                if install.ok:
+                    cfg = builder.configure(
+                        paths,
+                        self.plan.cmake_args if self.plan else [],
+                        self.runner,
+                        timeout=self.opt.configure_timeout,
+                    )
+                    if not cfg.ok:
+                        break
+                    continue
+            self.mark(
+                "build",
+                "fail",
+                duration_s=round(time.monotonic() - t0, 3),
+                exit_code=result.exit_code,
+                log=result.log,
+                attempts=attempts,
+                oom=builder.is_oom(result),
+                errors=builder.first_errors(result),
+            )
+            raise RuntimeError("build 失败，见 %s" % result.log)
+
+    def install_stage(self) -> None:
+        t0 = time.monotonic()
+        paths = builder.BuildPaths(self.src, self.out / "build", self.out / "stage")
+        paths.ensure(fresh=False)
+        result = builder.install(paths, self.runner, timeout=self.opt.install_timeout)
+        if not result.ok:
+            self.mark("install-stage", "fail", duration_s=round(time.monotonic() - t0, 3), exit_code=result.exit_code, log=result.log)
+            raise RuntimeError("安装到暂存目录失败，见 %s" % result.log)
+        self.mark("install-stage", "ok", duration_s=round(time.monotonic() - t0, 3), exit_code=0, log=result.log)
+
+    def package(self) -> None:
+        t0 = time.monotonic()
+        stage = self.out / "stage"
+        package = detect_package_name(self.src)
+        version = detect_version(self.src)
+        main_binary = find_main_binary(stage, package)
+        depends = []
+        if main_binary:
+            depends = shlibs_depends(stage, main_binary, package)
+            if not depends:
+                depends = ldd_depends(stage, main_binary)
+        meta = DebMeta(
+            package=package,
+            version="%s-1kylin1" % version,
+            architecture=detect_architecture(),
+            summary="%s %s (built by adapt-agent)" % (package, version),
+            description="Built from source on Kylin V10 SP1 by adapt-agent.",
+            depends=depends or ["libc6"],
+        )
+        deb = self.out / "dist" / ("%s_%s_%s.deb" % (package, meta.version, meta.architecture))
+        result = build_deb(stage, deb, meta, self.runner)
+        if not result.ok:
+            self.mark("package", "fail", duration_s=round(time.monotonic() - t0, 3), exit_code=result.exit_code, log=result.log)
+            raise RuntimeError("打包失败，见 %s" % result.log)
+        fields = deb_fields(deb)
+        self.state["deb"] = {
+            "path": str(deb),
+            "sha256": _sha256(deb),
+            "size": deb.stat().st_size,
+            "fields": fields,
+            "main_binary": main_binary,
+        }
+        self.save_state()
+        self.mark(
+            "package",
+            "ok",
+            duration_s=round(time.monotonic() - t0, 3),
+            exit_code=0,
+            log=result.log,
+            deb=str(deb),
+        )
+
+    def artifacts(self) -> None:
+        t0 = time.monotonic()
+        deb = self.state.get("deb", {}).get("path")
+        report = collect_artifacts(self.out / "stage", deb)
+        data = report.to_dict()
+        data["main_binary"] = self.state.get("deb", {}).get("main_binary", "")
+        (self.out / "artifacts.json").write_text(
+            json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        self.mark(
+            "artifacts",
+            "ok",
+            duration_s=round(time.monotonic() - t0, 3),
+            total=report.summary.get("total", 0),
+        )
+
+    def software_profile(self) -> None:
+        t0 = time.monotonic()
+        assert self.plan is not None
+        artifacts = json.loads((self.out / "artifacts.json").read_text(encoding="utf-8"))
+        profile = build_software_profile(
+            self.src,
+            self.out / "stage",
+            artifacts,
+            self.plan.to_dict(),
+            env=self.env or {},
+            binary_version=self.state.get("binary_version", ""),
+        )
+        dump_profile(profile, self.out / "software-profile.json")
+        self.mark(
+            "software-profile",
+            "ok",
+            duration_s=round(time.monotonic() - t0, 3),
+            completeness=profile.get("completeness", {}).get("score", 0),
+        )
+
+    def verify(self) -> None:
+        t0 = time.monotonic()
+        if not self.opt.verify:
+            self.mark("verify", "skipped", reason="--no-verify")
+            return
+        deb = self.state.get("deb", {}).get("path", "")
+        artifacts = json.loads((self.out / "artifacts.json").read_text(encoding="utf-8"))
+        main = self.state.get("deb", {}).get("main_binary") or ""
+        main_path = self.out / "stage" / main if main else None
+        result = {
+            "deb_readable": bool(deb and Path(deb).exists()),
+            "deb_fields": deb_fields(Path(deb)) if deb and Path(deb).exists() else {},
+            "install_ok": False,
+            "install_skipped": not self.opt.install_deb,
+            "install_log": "",
+            "version_output": "",
+            "desktop_ok": False,
+            "desktop_skipped": True,
+            "desktop_log": "",
+            "ldd_missing": ldd_missing(main_path) if main_path else [],
+        }
+        # desktop 校验
+        desktop_files = [i for i in artifacts.get("items", []) if i.get("kind") == "desktop"]
+        if desktop_files and which("desktop-file-validate"):
+            desktop_path = self.out / "stage" / desktop_files[0]["path"]
+            code, out, err = _run_capture(["desktop-file-validate", str(desktop_path)])
+            result["desktop_skipped"] = False
+            result["desktop_ok"] = code == 0
+            result["desktop_log"] = (out + err).strip()
+        # 安装冒烟
+        if self.opt.install_deb and deb:
+            install = self.runner.run(
+                ["sudo", "-n", "dpkg", "-i", deb], "logs/install-deb.log", timeout=300
+            )
+            result["install_ok"] = install.ok
+            result["install_skipped"] = False
+            result["install_log"] = install.log
+        # 启动版本（暂存树里的二进制，不依赖安装）
+        if main_path and main_path.exists():
+            code, out, err = _run_capture(
+                [str(main_path), "--version"],
+                timeout=20,
+                env={**os.environ, "QT_QPA_PLATFORM": "offscreen"},
+            )
+            if code == 0:
+                result["version_output"] = (out or err).strip().splitlines()[0] if (out or err).strip() else ""
+                self.state["binary_version"] = result["version_output"]
+                self.save_state()
+        (self.out / "verify.json").write_text(
+            json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        self.mark(
+            "verify",
+            "ok" if result["deb_readable"] and not result["ldd_missing"] else "warn",
+            duration_s=round(time.monotonic() - t0, 3),
+            install_ok=result["install_ok"],
+            desktop_ok=result["desktop_ok"],
+        )
+
+    def report(self) -> None:
+        t0 = time.monotonic()
+        phases = self.state.get("phases", {})
+        metrics = {
+            "total_duration_s": round(
+                sum(p.get("duration_s", 0) or 0 for p in phases.values()), 3
+            ),
+            "phases": {k: v.get("duration_s", 0) for k, v in phases.items()},
+            "jobs": self.opt.jobs,
+            "feature_mode": self.opt.feature_mode,
+        }
+        (self.out / "metrics.json").write_text(
+            json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        write_adapt_report(self.out)
+        self.mark("report", "ok", duration_s=round(time.monotonic() - t0, 3))
+
+    def _record_decision(self, action: str, target: str, rationale: str, expected: str, result: str = "pending") -> None:
+        self.decisions.append(
+            {
+                "seq": len(self.decisions) + 1,
+                "ts": _now(),
+                "phase": "repair",
+                "action": action,
+                "target": target,
+                "evidence": "logs/configure.log 或 logs/build.log",
+                "rationale": rationale,
+                "expected": expected,
+                "result": result,
+            }
+        )
+        dump_decisions(self.decisions, self.out / "decision-log.jsonl")
+
+    # ---------- main ----------
+    def run(self) -> int:
+        self.state["options"] = {
+            "feature_mode": self.opt.feature_mode,
+            "jobs": self.opt.jobs,
+            "install_deps": self.opt.install_deps,
+            "dry_run": self.opt.dry_run,
+            "fresh": self.opt.fresh,
+            "install_deb": self.opt.install_deb,
+        }
+        self.save_state()
+        steps = [
+            ("preflight", self.preflight),
+            ("analyze", self.analyze),
+            ("plan", self.plan_build),
+            ("install", self.install_deps),
+            ("configure", self.configure),
+            ("build", self.build),
+            ("install-stage", self.install_stage),
+            ("package", self.package),
+            ("artifacts", self.artifacts),
+            ("software-profile", self.software_profile),
+            ("verify", self.verify),
+            ("report", self.report),
+        ]
+        if self.opt.dry_run:
+            steps = [s for s in steps if s[0] in {"preflight", "analyze", "plan", "report"}]
+        for name, func in steps:
+            try:
+                func()
+            except Exception as exc:  # noqa: BLE001 - 顶层需要落盘失败
+                self.state.setdefault("errors", []).append({"phase": name, "error": str(exc), "ts": _now()})
+                self.save_state()
+                try:
+                    self.report()
+                except Exception:
+                    pass
+                print("阶段失败 [%s]: %s" % (name, exc))
+                return 1
+        self.state["finished_at"] = _now()
+        self.state["status"] = "ok"
+        self.save_state()
+        return 0
+
+
+def _kb_lookup(kb: dict, name: str) -> dict | None:
+    for entry in kb.get("mappings", []):
+        if entry.get("find_package", "").lower() == name.lower():
+            return entry
+    return None
+
+
+def _diagnose_build_packages(text: str) -> list[str]:
+    packages: set[str] = set()
+    for header, pkg in HEADER_PACKAGES.items():
+        if header in text:
+            packages.add(pkg)
+    for match in re.findall(r"cannot find -l([A-Za-z0-9_.+-]+)", text):
+        if match in LIB_PACKAGES:
+            packages.add(LIB_PACKAGES[match])
+    for match in re.findall(r"fatal error:\s*([^:\s]+\.h)", text):
+        for key, pkg in HEADER_PACKAGES.items():
+            if match.endswith(key.lstrip("/")) or key.strip("/") in match:
+                packages.add(pkg)
+    return sorted(packages)
+
+
+def _os_release() -> str:
+    try:
+        text = Path("/etc/os-release").read_text(encoding="utf-8", errors="replace")
+        m = re.search(r'PRETTY_NAME="?([^"\n]+)"?', text)
+        return m.group(1) if m else ""
+    except OSError:
+        return ""
+
+
+def _run_capture(cmd: list[str], timeout: int = 30, env: dict | None = None) -> tuple[int, str, str]:
+    try:
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+            env=env,
+        )
+        return proc.returncode, proc.stdout, proc.stderr
+    except (OSError, subprocess.SubprocessError) as exc:
+        return 127, "", str(exc)
+
+
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def run_adapt(options: AdaptOptions) -> int:
+    return AdaptPipeline(options).run()

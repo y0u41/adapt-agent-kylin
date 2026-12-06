@@ -1,0 +1,294 @@
+"""把 DESTDIR 暂存树打成 .deb。
+
+KeePassXC 2.7.4 上游没有 Linux CPack DEB 规则，所以这里自己生成 control：
+- 文件树由 `cmake --install` 产出；
+- Depends 优先用 `dpkg-shlibdeps` 求解，失败则 `ldd` + `dpkg -S` 回退；
+- 用 `dpkg-deb --build --root-owner-group` 打包，不依赖 checkinstall。
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import shutil
+import subprocess
+import tempfile
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+from .runner import CommandResult, CommandRunner, which
+
+
+@dataclass
+class DebMeta:
+    package: str
+    version: str
+    architecture: str = "amd64"
+    maintainer: str = "Adapt Agent <adapt-agent@example.invalid>"
+    section: str = "utils"
+    priority: str = "optional"
+    homepage: str = ""
+    summary: str = ""
+    description: str = ""
+    depends: list[str] = field(default_factory=list)
+    recommends: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+def _run_capture(cmd: list[str], cwd: str | Path | None = None) -> tuple[int, str, str]:
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=str(cwd) if cwd else None,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        return proc.returncode, proc.stdout, proc.stderr
+    except (OSError, subprocess.SubprocessError) as exc:
+        return 127, "", str(exc)
+
+
+def detect_package_name(src: Path) -> str:
+    """从 CMakeLists.txt 的 project() 取包名，失败则用目录名。"""
+    cmake = src / "CMakeLists.txt"
+    if cmake.exists():
+        text = cmake.read_text(encoding="utf-8", errors="replace")
+        m = re.search(r"project\s*\(\s*([A-Za-z0-9_.+-]+)", text, re.I)
+        if m:
+            return m.group(1).lower()
+    return src.name.lower()
+
+
+def detect_version(src: Path) -> str:
+    cmake = src / "CMakeLists.txt"
+    if cmake.exists():
+        text = cmake.read_text(encoding="utf-8", errors="replace")
+        m = re.search(
+            r"project\s*\([^)]*?VERSION\s+([0-9]+(?:\.[0-9]+)*)", text, re.I | re.S
+        )
+        if m:
+            return m.group(1)
+        # KeePassXC 风格：KEEPASSXC_VERSION_MAJOR / MINOR / PATCH
+        parts = []
+        for key in ("MAJOR", "MINOR", "PATCH"):
+            m = re.search(
+                r"set\s*\(\s*[A-Za-z0-9_]+_VERSION_%s\s+\"?([0-9]+)\"?" % key,
+                text,
+                re.I,
+            )
+            if not m:
+                parts = []
+                break
+            parts.append(m.group(1))
+        if parts:
+            return ".".join(parts)
+    version_file = src / ".version"
+    if version_file.exists():
+        value = version_file.read_text(encoding="utf-8", errors="replace").strip()
+        if re.match(r"^[0-9]+(?:\.[0-9]+)*", value):
+            return value
+    return "0.0.0"
+
+
+def detect_architecture() -> str:
+    code, out, _ = _run_capture(["dpkg", "--print-architecture"])
+    return out.strip() if code == 0 and out.strip() else "amd64"
+
+
+def installed_size_kb(stage: Path) -> int:
+    total = 0
+    for path in stage.rglob("*"):
+        if path.is_file() and not path.is_symlink():
+            total += path.stat().st_size
+    return max(1, total // 1024)
+
+
+def control_text(meta: DebMeta, installed_size: int) -> str:
+    lines = [
+        "Package: %s" % meta.package,
+        "Version: %s" % meta.version,
+        "Section: %s" % meta.section,
+        "Priority: %s" % meta.priority,
+        "Architecture: %s" % meta.architecture,
+        "Maintainer: %s" % meta.maintainer,
+        "Installed-Size: %d" % installed_size,
+    ]
+    if meta.depends:
+        lines.append("Depends: %s" % ", ".join(meta.depends))
+    if meta.recommends:
+        lines.append("Recommends: %s" % ", ".join(meta.recommends))
+    if meta.homepage:
+        lines.append("Homepage: %s" % meta.homepage)
+    summary = meta.summary or "Automatically packaged by adapt-agent"
+    lines.append("Description: %s" % summary)
+    for line in (meta.description or "").splitlines():
+        if line.strip():
+            lines.append(" %s" % line.strip())
+    return "\n".join(lines) + "\n"
+
+
+def _parse_shlibs_depends(text: str) -> list[str]:
+    for line in text.splitlines():
+        if line.startswith("shlibs:Depends="):
+            value = line.split("=", 1)[1].strip()
+            return [p.strip() for p in value.split(",") if p.strip()]
+    return []
+
+
+def shlibs_depends(
+    stage: Path,
+    binary_rel: str = "usr/bin/keepassxc",
+    package: str = "keepassxc",
+) -> list[str]:
+    """用 dpkg-shlibdeps 求运行时依赖；失败返回空列表。"""
+    if which("dpkg-shlibdeps") is None:
+        return []
+    binary = stage / binary_rel
+    if not binary.exists():
+        return []
+    with tempfile.TemporaryDirectory(prefix="adapt-deb-") as tmp:
+        debian = Path(tmp) / "debian"
+        debian.mkdir()
+        (debian / "control").write_text(
+            "Source: %s\n\nPackage: %s\nArchitecture: any\n"
+            "Maintainer: adapt-agent <adapt-agent@example.invalid>\n"
+            "Description: temp control for dpkg-shlibdeps\n" % (package, package),
+            encoding="utf-8",
+        )
+        code, out, _ = _run_capture(
+            ["dpkg-shlibdeps", "-O", str(binary.resolve())], cwd=tmp
+        )
+        if code != 0:
+            return []
+        return _parse_shlibs_depends(out)
+
+
+def ldd_depends(stage: Path, binary_rel: str = "usr/bin/keepassxc") -> list[str]:
+    """回退方案：ldd → dpkg -S → 包名。"""
+    binary = stage / binary_rel
+    if not binary.exists() or which("ldd") is None:
+        return []
+    code, out, _ = _run_capture(["ldd", str(binary)])
+    if code != 0:
+        return []
+    packages: set[str] = set()
+    for line in out.splitlines():
+        if "=>" in line:
+            target = line.split("=>", 1)[1].strip().split(" ")[0]
+        elif line.strip().startswith("/"):
+            target = line.strip().split(" ")[0]
+        else:
+            continue
+        if not target or not Path(target).exists():
+            continue
+        code_s, out_s, _ = _run_capture(["dpkg", "-S", target])
+        if code_s != 0:
+            continue
+        # 输出形如：libc6:amd64: /lib/x86_64-linux-gnu/libc.so.6
+        pkg = out_s.split(":", 1)[0].strip()
+        if pkg:
+            packages.add(pkg)
+    return sorted(packages)
+
+
+def write_control(stage: Path, meta: DebMeta) -> Path:
+    debian = stage / "DEBIAN"
+    debian.mkdir(parents=True, exist_ok=True)
+    control = debian / "control"
+    control.write_text(control_text(meta, installed_size_kb(stage)), encoding="utf-8")
+    return control
+
+
+def build_deb(
+    stage: Path,
+    out_deb: Path,
+    meta: DebMeta,
+    runner: CommandRunner | None = None,
+) -> CommandResult:
+    if which("dpkg-deb") is None:
+        raise RuntimeError("dpkg-deb 不可用；请在 Debian/麒麟环境运行打包")
+    write_control(stage, meta)
+    out_deb.parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["dpkg-deb", "--build", "--root-owner-group", str(stage), str(out_deb)]
+    if runner is not None:
+        return runner.run(cmd, "logs/package.log", timeout=300)
+    code, out, err = _run_capture(cmd)
+    return CommandResult(
+        cmd=cmd,
+        cwd=str(Path.cwd()),
+        log="",
+        exit_code=code,
+        duration_s=0.0,
+        tail=(out + err)[-6000:],
+    )
+
+
+def deb_fields(deb: Path) -> dict:
+    code, out, _ = _run_capture(["dpkg-deb", "--field", str(deb)])
+    fields: dict[str, str] = {}
+    if code != 0:
+        return fields
+    key = ""
+    for line in out.splitlines():
+        if line.startswith(" ") and key:
+            fields[key] += " " + line.strip()
+        elif ":" in line:
+            key, _, value = line.partition(":")
+            key = key.strip()
+            fields[key] = value.strip()
+    return fields
+
+
+def deb_contents(deb: Path) -> list[str]:
+    code, out, _ = _run_capture(["dpkg-deb", "--contents", str(deb)])
+    if code != 0:
+        return []
+    return [line for line in out.splitlines() if line.strip()]
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def find_main_binary(stage: Path, package: str) -> str | None:
+    candidates = [stage / "usr" / "bin" / package, stage / "usr" / "bin" / ("%s-bin" % package)]
+    for cand in candidates:
+        if cand.exists():
+            return str(cand.relative_to(stage)).replace("\\", "/")
+    bindir = stage / "usr" / "bin"
+    if bindir.exists():
+        for path in sorted(bindir.iterdir()):
+            if not path.is_file() or path.is_symlink():
+                continue
+            try:
+                if path.read_bytes()[:4] == b"\x7fELF":
+                    return str(path.relative_to(stage)).replace("\\", "/")
+            except OSError:
+                continue
+    return None
+
+
+def package_summary(stage: Path, meta: DebMeta, deb: Path) -> dict:
+    fields = deb_fields(deb)
+    return {
+        "meta": meta.to_dict(),
+        "deb": str(deb),
+        "sha256": sha256_file(deb),
+        "size": deb.stat().st_size,
+        "fields": fields,
+        "contents_count": len(deb_contents(deb)),
+        "main_binary": find_main_binary(stage, meta.package),
+    }
+
+
+def ensure_tools() -> list[str]:
+    missing = [t for t in ("dpkg-deb", "dpkg") if shutil.which(t) is None]
+    return missing

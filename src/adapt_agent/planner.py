@@ -1,0 +1,243 @@
+"""构建计划：把依赖差异翻译成可执行的 cmake 参数与装包计划。
+
+复赛 M1 先用规则版（无 LLM）：
+- 必需依赖缺失 → 安装；
+- 可选依赖缺失 → 关闭对应特性（或 full 模式下也安装）；
+- unknown → 不猜，降低置信度并留给诊断器/人工；
+- 固定关闭 tests/docs，避免构建时间与内存浪费。
+
+LLM 版后续只替换 `source` 与 `confidence`，输出契约保持不变。
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+from .differ import DiffResult
+from .profiler import RepoProfile
+
+SCHEMA_VERSION = 1
+
+# CMake 特性开关 → 需要的 find_package 依赖。
+# 依赖缺失且该依赖是可选时，关闭特性比硬装更可控。
+FEATURE_DEPS: dict[str, set[str]] = {
+    # KeePassXC 2.7.4 的实际依赖（已核对 CMakeLists）：
+    "WITH_XC_KEESHARE": {"Minizip"},
+    "WITH_XC_YUBIKEY": {"PCSC"},
+    "WITH_XC_AUTOTYPE": {"X11", "Qt5X11Extras"},
+    "WITH_XC_X11": {"X11", "Qt5X11Extras"},
+    # 以下特性只依赖 Qt 模块，不需要额外 apt 包
+    "WITH_XC_BROWSER": set(),
+    "WITH_XC_SSHAGENT": set(),
+    "WITH_XC_FDOSECRETS": set(),
+    "WITH_XC_NETWORKING": set(),
+    "WITH_XC_UPDATECHECK": set(),
+}
+
+# 默认构建（上游默认）：AutoType / X11 / UpdateCheck 开，其余可选特性关。
+DEFAULT_ON_FEATURES = {"WITH_XC_AUTOTYPE", "WITH_XC_X11", "WITH_XC_UPDATECHECK"}
+
+# minimal：只保留能稳定编译的核心。
+MINIMAL_OFF_FEATURES = {
+    "WITH_XC_X11",
+    "WITH_XC_AUTOTYPE",
+    "WITH_XC_NETWORKING",
+    "WITH_XC_UPDATECHECK",
+    "WITH_XC_BROWSER",
+    "WITH_XC_YUBIKEY",
+    "WITH_XC_SSHAGENT",
+    "WITH_XC_KEESHARE",
+    "WITH_XC_FDOSECRETS",
+}
+
+BUILD_TOOLS = [
+    "cmake",
+    "ninja-build",
+    "gcc",
+    "g++",
+    "pkg-config",
+    "dpkg-dev",
+    "desktop-file-utils",
+]
+
+
+@dataclass
+class BuildPlan:
+    schema_version: int
+    source: str
+    feature_mode: str
+    build_system: str
+    generator: str
+    build_type: str
+    cmake_args: list[str]
+    install_packages: list[str]
+    disabled_features: list[dict] = field(default_factory=list)
+    enabled_features: list[str] = field(default_factory=list)
+    unknown_deps: list[dict] = field(default_factory=list)
+    preconditions: list[str] = field(default_factory=list)
+    risks: list[dict] = field(default_factory=list)
+    confidence: float = 0.8
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+def _dep_required(profile: RepoProfile) -> dict[str, bool]:
+    return {d.name: d.required for d in profile.find_packages}
+
+
+def _installed_dep_names(diff_result: DiffResult) -> set[str]:
+    return {i.name for i in diff_result.items if i.status == "ok"}
+
+
+def _missing_optional_apt(diff_result: DiffResult, required: dict[str, bool]) -> list[str]:
+    out: list[str] = []
+    for item in diff_result.items:
+        if item.status != "optional":
+            continue
+        if required.get(item.name, True):
+            continue
+        out.extend(item.apt)
+    return sorted(set(out))
+
+
+def build_plan(
+    profile: RepoProfile,
+    diff_result: DiffResult,
+    feature_mode: str = "auto",
+    extra_packages: list[str] | None = None,
+) -> BuildPlan:
+    """生成构建计划。
+
+    feature_mode:
+        minimal  只编译核心，关闭所有可选特性
+        default  上游默认（AutoType 开，其余可选关）
+        full     尝试打开全部特性（依赖缺失时安装）
+        auto     缺失的可选依赖能装就装，装不上就关特性
+    """
+    if feature_mode not in {"minimal", "default", "full", "auto"}:
+        raise ValueError("feature_mode 必须是 minimal/default/full/auto")
+
+    required = _dep_required(profile)
+    installed = _installed_dep_names(diff_result)
+    declared = {i.name for i in diff_result.items}
+    summary = diff_result.summary
+
+    # 1) 必需依赖：全部安装
+    install = set(summary.get("install_plan", []))
+    # 2) 可选依赖：full/auto 时也装（auto 后续由构建失败回退）
+    optional_apt = _missing_optional_apt(diff_result, required)
+    if feature_mode in {"full", "auto"}:
+        install.update(optional_apt)
+    # 3) 构建工具
+    install.update(BUILD_TOOLS)
+    # Qt5 工程普遍需要 Svg 组件；find_package 的 COMPONENTS 可能是变量，静态解析取不到
+    if any(d.name == "Qt5" for d in profile.find_packages):
+        install.add("libqt5svg5-dev")
+    if extra_packages:
+        install.update(extra_packages)
+
+    disabled: list[dict] = []
+    enabled: list[str] = []
+    cmake_args = [
+        "-G", "Ninja",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DWITH_TESTS=OFF",
+        "-DWITH_XC_DOCS=OFF",
+    ]
+
+    if feature_mode == "full":
+        cmake_args.append("-DWITH_XC_ALL=ON")
+        enabled = sorted(FEATURE_DEPS)
+    elif feature_mode == "minimal":
+        for feature in sorted(MINIMAL_OFF_FEATURES):
+            cmake_args.append(f"-D%s=OFF" % feature)
+            disabled.append({"option": feature, "reason": "minimal 模式只保留核心构建"})
+    else:
+        # default / auto：先按上游默认，再按缺失的可选依赖关特性
+        for feature, deps in FEATURE_DEPS.items():
+            # 只把“工程里声明了、但环境不满足”的依赖算缺失；
+            # 未声明的依赖（如 Xi/Xtst 由 pkg-config 间接引入）不据此关特性。
+            missing = sorted(d for d in deps if d in declared and d not in installed)
+            if feature in DEFAULT_ON_FEATURES and not missing:
+                enabled.append(feature)
+                continue
+            if feature in DEFAULT_ON_FEATURES and missing:
+                # AutoType 默认开；缺 X11 依赖时显式关掉，避免 configure 直接失败
+                cmake_args.append(f"-D%s=OFF" % feature)
+                disabled.append(
+                    {
+                        "option": feature,
+                        "reason": "依赖未满足：%s" % "、".join(missing),
+                    }
+                )
+                continue
+            if feature not in DEFAULT_ON_FEATURES:
+                # 上游默认关；auto 模式下如果依赖齐全，可显式打开
+                if feature_mode == "auto" and deps and not missing:
+                    cmake_args.append(f"-D{feature}=ON")
+                    enabled.append(feature)
+                elif feature_mode == "auto" and deps:
+                    disabled.append(
+                        {
+                            "option": feature,
+                            "reason": "可选特性，依赖未满足：%s" % "、".join(missing),
+                        }
+                    )
+
+    unknown = [
+        {"name": i.name, "evidence": i.evidence, "note": i.note}
+        for i in diff_result.items
+        if i.status == "unknown"
+    ]
+
+    risks: list[dict] = []
+    if unknown:
+        risks.append(
+            {
+                "item": "unknown_dependency",
+                "reason": "%d 个依赖无知识库映射，可能阻塞配置" % len(unknown),
+            }
+        )
+    if any(i.status == "version_low" for i in diff_result.items):
+        risks.append({"item": "version_low", "reason": "存在版本偏低依赖，安装后需复核"})
+
+    confidence = 0.9
+    if unknown:
+        confidence -= 0.15 * min(len(unknown), 3)
+    if summary.get("blocking", 0) > 3:
+        confidence -= 0.1
+    confidence = round(max(0.3, min(confidence, 0.95)), 2)
+
+    preconditions = [
+        "源码目录可读且包含 CMakeLists.txt",
+        "cmake >= 3.16，ninja 可用",
+        "gcc/g++ 可用",
+        "可执行 sudo apt-get install（或依赖已预装）",
+    ]
+
+    return BuildPlan(
+        schema_version=SCHEMA_VERSION,
+        source="rule",
+        feature_mode=feature_mode,
+        build_system=profile.build_system,
+        generator="Ninja",
+        build_type="Release",
+        cmake_args=cmake_args,
+        install_packages=sorted(install),
+        disabled_features=disabled,
+        enabled_features=sorted(set(enabled)),
+        unknown_deps=unknown,
+        preconditions=preconditions,
+        risks=risks,
+        confidence=confidence,
+    )
+
+
+def dump_plan(plan: BuildPlan, out: str | Path) -> Path:
+    path = Path(out)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(plan.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+    return path

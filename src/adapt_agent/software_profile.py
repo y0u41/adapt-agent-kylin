@@ -1,0 +1,424 @@
+"""软件画像：把产物与源码事实整理成可供用例生成使用的结构化画像。
+
+复赛 M1 以静态解析为主：
+- 元数据：CMake project / AppStream / .desktop；
+- 功能入口：.desktop 主入口与 Desktop Actions；
+- 界面结构：59 个 .ui 文件的窗口/对话框/菜单/动作 + MainWindow.cpp 的菜单动作；
+- 运行时：ldd → dpkg 包映射，记录缺失库；
+- 构建特性：plan.json 的启用/禁用项。
+
+明确标注 `ui.source = "static"`，不把静态推断写成运行时实测。
+"""
+
+from __future__ import annotations
+
+import configparser
+import json
+import re
+import subprocess
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from .packager import detect_package_name, detect_version
+from .runner import which
+
+XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
+
+UI_LIMIT = 300
+ACTION_LIMIT = 200
+
+
+def _read(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def parse_desktop(path: str | Path) -> dict:
+    p = Path(path)
+    parser = configparser.RawConfigParser(interpolation=None, strict=False)
+    parser.optionxform = str  # 保留 Name/Exec 等大小写
+    text = _read(p)
+    # configparser 不接受没有值的键；desktop 文件一般都有值
+    try:
+        parser.read_string(text)
+    except configparser.Error:
+        return {"file": str(p), "error": "parse_failed"}
+    entry = dict(parser["Desktop Entry"]) if parser.has_section("Desktop Entry") else {}
+    actions = []
+    for section in parser.sections():
+        if section.startswith("Desktop Action "):
+            actions.append({"id": section[len("Desktop Action "):], **dict(parser[section])})
+    return {
+        "file": str(p),
+        "entry": entry,
+        "actions": actions,
+    }
+
+
+def parse_appdata(path: str | Path) -> dict:
+    p = Path(path)
+    try:
+        root = ET.fromstring(_read(p))
+    except ET.ParseError:
+        return {"file": str(p), "error": "parse_failed"}
+
+    def text_of(tag: str) -> str:
+        for node in root.findall(tag):
+            if node.get(XML_LANG) in (None, "C", "en", "en_US"):
+                return "".join(node.itertext()).strip()
+        return ""
+
+    urls = {}
+    for node in root.findall("url"):
+        urls[node.get("type", "")] = (node.text or "").strip()
+    categories = [c.text.strip() for c in root.findall("categories/category") if c.text]
+    return {
+        "file": str(p),
+        "id": text_of("id"),
+        "name": text_of("name"),
+        "summary": text_of("summary"),
+        "description": " ".join(text_of("description").split()),
+        "project_license": text_of("project_license"),
+        "metadata_license": text_of("metadata_license"),
+        "developer_name": text_of("developer_name"),
+        "urls": urls,
+        "categories": categories,
+    }
+
+
+def _property_text(widget: ET.Element, prop: str) -> str:
+    for node in widget.findall("property"):
+        if node.get("name") == prop:
+            for child in node:
+                if child.tag in {"string", "cstring"} and child.text:
+                    return child.text.strip()
+    return ""
+
+
+def parse_ui(path: str | Path) -> dict:
+    p = Path(path)
+    try:
+        root = ET.fromstring(_read(p))
+    except ET.ParseError:
+        return {"file": str(p), "error": "parse_failed"}
+
+    widget_classes: list[str] = []
+    windows: list[dict] = []
+    menus: list[dict] = []
+    actions: list[dict] = []
+    for widget in root.iter("widget"):
+        cls = widget.get("class", "")
+        name = widget.get("name", "")
+        widget_classes.append(cls)
+        if cls in {"QMainWindow", "QDialog", "QWizard"}:
+            windows.append(
+                {
+                    "class": cls,
+                    "name": name,
+                    "title": _property_text(widget, "windowTitle"),
+                }
+            )
+        if cls == "QMenu":
+            menus.append(
+                {
+                    "name": name,
+                    "title": _property_text(widget, "title"),
+                }
+            )
+    for action in root.iter("action"):
+        actions.append(
+            {
+                "name": action.get("name", ""),
+                "text": _property_text(action, "text"),
+            }
+        )
+    counts: dict[str, int] = {}
+    for cls in widget_classes:
+        if cls:
+            counts[cls] = counts.get(cls, 0) + 1
+    return {
+        "file": str(p),
+        "ui_class": (root.findtext("class") or "").strip(),
+        "windows": windows,
+        "menus": menus,
+        "actions": actions,
+        "widget_classes": counts,
+    }
+
+
+def parse_source_actions(src: Path) -> dict:
+    """从 MainWindow.cpp 抽取菜单/动作/窗口标题（静态、保守）。"""
+    path = src / "src" / "gui" / "MainWindow.cpp"
+    text = _read(path)
+    if not text:
+        return {"file": str(path), "menus": [], "actions": [], "window_titles": []}
+
+    def clean(value: str) -> str:
+        value = re.sub(r"^(tr|QStringLiteral|QCoreApplication::translate)\s*\((.*)\)$", r"\2", value.strip())
+        value = value.strip().strip('"').strip("'")
+        return value.replace("&", "").strip()
+
+    menus = [clean(x) for x in re.findall(r"addMenu\s*\(([^)]*)\)", text)]
+    actions = [clean(x) for x in re.findall(r"(?:addAction|new QAction)\s*\(([^,)]*)", text)]
+    titles = [clean(x) for x in re.findall(r"setWindowTitle\s*\(([^)]*)\)", text)]
+    return {
+        "file": str(path),
+        "menus": [m for m in dict.fromkeys(menus) if m][:ACTION_LIMIT],
+        "actions": [a for a in dict.fromkeys(actions) if a][:ACTION_LIMIT],
+        "window_titles": [t for t in dict.fromkeys(titles) if t][:50],
+    }
+
+
+def _run(cmd: list[str], timeout: int = 30) -> tuple[int, str, str]:
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
+        return proc.returncode, proc.stdout, proc.stderr
+    except (OSError, subprocess.SubprocessError) as exc:
+        return 127, "", str(exc)
+
+
+def runtime_deps(binary: str | Path) -> dict:
+    binary = Path(binary)
+    if not binary.exists() or which("ldd") is None:
+        return {"binary": str(binary), "libraries": [], "missing": [], "packages": []}
+    code, out, _ = _run(["ldd", str(binary)])
+    libs: list[dict] = []
+    missing: list[str] = []
+    packages: set[str] = set()
+    if code == 0:
+        for line in out.splitlines():
+            if "=>" in line:
+                left, right = line.split("=>", 1)
+                target = right.strip().split(" ")[0]
+                lib = left.strip()
+            elif line.strip().startswith("/"):
+                target = line.strip().split(" ")[0]
+                lib = Path(target).name
+            else:
+                continue
+            if target == "not" or "not found" in line:
+                missing.append(lib)
+                continue
+            item = {"library": lib, "path": target, "package": "", "version": ""}
+            if target and Path(target).exists():
+                c, o, _ = _run(["dpkg", "-S", target])
+                if c == 0 and o:
+                    pkg = o.split(":", 1)[0].strip()
+                    item["package"] = pkg
+                    packages.add(pkg)
+                    c2, o2, _ = _run(["dpkg-query", "-W", "-f=${Version}", pkg])
+                    if c2 == 0:
+                        item["version"] = o2.strip()
+            libs.append(item)
+    return {
+        "binary": str(binary),
+        "libraries": libs,
+        "missing": missing,
+        "packages": sorted(packages),
+    }
+
+
+def _find_desktop(stage: Path, src: Path) -> Path | None:
+    for base in (stage / "usr/share/applications", src / "share/linux"):
+        if not base.exists():
+            continue
+        for path in sorted(base.glob("*.desktop")):
+            return path
+        for path in sorted(base.glob("*.desktop.in")):
+            return path
+    return None
+
+
+def _find_appdata(stage: Path, src: Path) -> Path | None:
+    for base in (stage / "usr/share/metainfo", stage / "usr/share/appdata", src / "share/linux"):
+        if not base.exists():
+            continue
+        for path in sorted(base.glob("*.appdata.xml")):
+            return path
+        for path in sorted(base.glob("*.metainfo.xml")):
+            return path
+    return None
+
+
+def _source_appdata(src: Path) -> dict:
+    base = src / "share" / "linux"
+    if not base.exists():
+        return {}
+    for path in sorted(base.glob("*.appdata.xml")):
+        parsed = parse_appdata(path)
+        if "error" not in parsed:
+            return parsed
+    return {}
+
+
+def build_software_profile(
+    src: str | Path,
+    stage: str | Path,
+    artifact_report,
+    plan: dict,
+    env: dict | None = None,
+    binary_version: str = "",
+) -> dict:
+    src = Path(src)
+    stage = Path(stage)
+    env = env or {}
+    artifacts = artifact_report.to_dict() if hasattr(artifact_report, "to_dict") else artifact_report
+
+    package = detect_package_name(src)
+    version = detect_version(src)
+    desktop_path = _find_desktop(stage, src)
+    appdata_path = _find_appdata(stage, src)
+    desktop = parse_desktop(desktop_path) if desktop_path else {}
+    appdata = parse_appdata(appdata_path) if appdata_path else {}
+    # 暂存树的 appdata 可能被裁剪；用源码里的补全元数据
+    source_appdata = _source_appdata(src)
+    for key, value in source_appdata.items():
+        if key not in {"file", "error"} and not appdata.get(key):
+            appdata[key] = value
+
+    # .desktop.in 占位符替换
+    if desktop.get("entry"):
+        entry = dict(desktop["entry"])
+        for key, value in list(entry.items()):
+            entry[key] = (
+                value.replace("@APP_ICON_NAME@", package)
+                .replace("@CMAKE_INSTALL_PREFIX@", "/usr")
+                .replace("@CMAKE_INSTALL_BINDIR@", "bin")
+            )
+        desktop["entry"] = entry
+
+    binaries = [i for i in artifacts.get("items", []) if i.get("kind") == "binaries"]
+    main_binary = artifacts.get("main_binary") or (binaries[0]["path"] if binaries else "")
+    main_binary_abs = stage / main_binary if main_binary else None
+    runtime = runtime_deps(main_binary_abs) if main_binary_abs else {"libraries": [], "missing": [], "packages": []}
+
+    ui_files = sorted((src / "src").rglob("*.ui")) if (src / "src").exists() else []
+    ui_entries = [parse_ui(p) for p in ui_files[:UI_LIMIT]]
+    ui_windows = [w for e in ui_entries for w in e.get("windows", []) if w.get("class") in {"QMainWindow", "QDialog", "QWizard"}]
+    ui_actions = [a for e in ui_entries for a in e.get("actions", []) if a.get("text") or a.get("name")]
+    source_actions = parse_source_actions(src)
+
+    entry = desktop.get("entry", {}) if desktop else {}
+    app_id = appdata.get("id") or (desktop_path.stem if desktop_path else package)
+    if app_id.endswith(".desktop"):
+        app_id = app_id[: -len(".desktop")]
+    identity = {
+        "package": package,
+        "id": app_id,
+        "name": entry.get("Name") or appdata.get("name") or package,
+        "generic_name": entry.get("GenericName", ""),
+        "version": version,
+        "vendor": appdata.get("developer_name", ""),
+        "summary": appdata.get("summary") or entry.get("Comment", ""),
+        "description": appdata.get("description", ""),
+        "license": appdata.get("project_license", ""),
+        "homepage": (appdata.get("urls", {}) or {}).get("homepage") or entry.get("X-AppStream-Ignore", ""),
+        "categories": entry.get("Categories", ""),
+        "mimetypes": entry.get("MimeType", ""),
+    }
+
+    profile = {
+        "schema_version": 1,
+        "identity": identity,
+        "desktop": desktop,
+        "appdata": appdata,
+        "binaries": [
+            {
+                "path": b["path"],
+                "size": b.get("size", 0),
+                "sha256": b.get("sha256", ""),
+                "version_output": binary_version if b["path"] == main_binary else "",
+            }
+            for b in binaries
+        ],
+        "libraries": [i for i in artifacts.get("items", []) if i.get("kind") == "libraries"],
+        "runtime": runtime,
+        "ui": {
+            "source": "static",
+            "files_scanned": len(ui_entries),
+            "windows": ui_windows[:UI_LIMIT],
+            "menus": [m for e in ui_entries for m in e.get("menus", [])][:UI_LIMIT],
+            "actions": ui_actions[:ACTION_LIMIT],
+            "widget_classes": _merge_counts([e.get("widget_classes", {}) for e in ui_entries]),
+            "main_window_actions": source_actions,
+            "note": "静态解析 .ui 与源码，未启动 GUI；运行时控件树留作增强项",
+        },
+        "features": {
+            "feature_mode": plan.get("feature_mode", ""),
+            "enabled": plan.get("enabled_features", []),
+            "disabled": plan.get("disabled_features", []),
+            "cmake_args": plan.get("cmake_args", []),
+        },
+        "environment": {
+            "os_release": env.get("os_release", ""),
+            "kernel": env.get("kernel", ""),
+            "qt": env.get("pkg_config", {}).get("Qt5Core", ""),
+        },
+        "files": _top_level(stage),
+        "evidence": {
+            "repo_profile": "repo-profile.json",
+            "artifacts": "artifacts.json",
+            "ui_files": [str(p.relative_to(src)).replace("\\", "/") for p in ui_files[:20]],
+        },
+    }
+    profile["completeness"] = profile_completeness(profile)
+    return profile
+
+
+def _merge_counts(dicts: list[dict]) -> dict:
+    out: dict[str, int] = {}
+    for d in dicts:
+        for key, value in d.items():
+            out[key] = out.get(key, 0) + value
+    return dict(sorted(out.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
+def _top_level(stage: Path) -> list[str]:
+    root = stage / "usr"
+    if not root.exists():
+        return []
+    return sorted(p.name for p in root.iterdir() if p.is_dir())
+
+
+def profile_completeness(profile: dict) -> dict:
+    identity = profile.get("identity", {})
+    desktop = profile.get("desktop", {})
+    entry = desktop.get("entry", {}) if desktop else {}
+    binaries = profile.get("binaries", [])
+    runtime = profile.get("runtime", {})
+    ui = profile.get("ui", {})
+    features = profile.get("features", {})
+    checks = [
+        ("identity.name", bool(identity.get("name"))),
+        ("identity.version", bool(identity.get("version"))),
+        ("identity.summary", bool(identity.get("summary"))),
+        ("identity.license", bool(identity.get("license"))),
+        ("identity.homepage", bool(identity.get("homepage"))),
+        ("desktop.file", bool(desktop.get("file"))),
+        ("desktop.exec", bool(entry.get("Exec"))),
+        ("desktop.icon", bool(entry.get("Icon"))),
+        ("desktop.categories", bool(entry.get("Categories"))),
+        ("binary.main", bool(binaries)),
+        ("binary.sha256", any(b.get("sha256") for b in binaries)),
+        ("runtime.deps", bool(runtime.get("libraries"))),
+        ("ui.windows", bool(ui.get("windows"))),
+        ("ui.actions", bool(ui.get("actions")) or bool(ui.get("main_window_actions", {}).get("actions"))),
+        ("features", bool(features.get("cmake_args"))),
+    ]
+    items = [{"name": name, "ok": ok} for name, ok in checks]
+    passed = sum(1 for i in items if i["ok"])
+    return {
+        "score": round(passed / len(items), 3) if items else 0.0,
+        "passed": passed,
+        "total": len(items),
+        "items": items,
+    }
+
+
+def dump_profile(profile: dict, out: str | Path) -> Path:
+    path = Path(out)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(profile, ensure_ascii=False, indent=2), encoding="utf-8")
+    return path

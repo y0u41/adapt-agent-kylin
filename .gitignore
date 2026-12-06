@@ -1,0 +1,23 @@
+# __pycache__ / Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# 产物与证据（体积大，按需归档）
+artifacts/
+*.iso
+logs/
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+
+# 系统
+Thumbs.db
+desktop.ini
+
+sources/

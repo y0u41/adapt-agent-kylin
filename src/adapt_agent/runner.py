@@ -1,0 +1,191 @@
+"""命令执行与日志：复赛链路里所有外部命令都走这里。
+
+设计目标：
+- 日志完整落盘（构建日志可达数十 MB，不能只放内存）；
+- 超时可控，超时后杀进程组，避免 cmake/ninja 子进程残留；
+- 记录退出码、耗时、日志尾部，供诊断与报告引用；
+- 可选写 events.jsonl，形成时间线。
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import signal
+import subprocess
+import time
+from dataclasses import asdict, dataclass, field
+from datetime import datetime
+from pathlib import Path
+
+
+def now_iso() -> str:
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def which(name: str) -> str | None:
+    return shutil.which(name)
+
+
+def tail_text(path: str | Path, max_chars: int = 4000) -> str:
+    """读文件尾部，避免把整份构建日志读进内存。"""
+    p = Path(path)
+    if not p.exists():
+        return ""
+    size = p.stat().st_size
+    with p.open("rb") as fh:
+        if size > max_chars:
+            fh.seek(-max_chars, os.SEEK_END)
+        data = fh.read()
+    return data.decode("utf-8", errors="replace")
+
+
+@dataclass
+class CommandResult:
+    cmd: list[str]
+    cwd: str
+    log: str
+    exit_code: int
+    duration_s: float
+    timed_out: bool = False
+    started_at: str = ""
+    finished_at: str = ""
+    tail: str = ""
+    meta: dict = field(default_factory=dict)
+
+    @property
+    def ok(self) -> bool:
+        return self.exit_code == 0 and not self.timed_out
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+class CommandError(RuntimeError):
+    def __init__(self, result: CommandResult):
+        self.result = result
+        super().__init__(
+            "命令失败 exit=%s timeout=%s: %s（日志 %s）"
+            % (result.exit_code, result.timed_out, " ".join(result.cmd), result.log)
+        )
+
+
+class CommandRunner:
+    def __init__(
+        self,
+        log_dir: str | Path,
+        events_path: str | Path | None = None,
+        env: dict | None = None,
+        default_timeout: int = 600,
+    ) -> None:
+        self.log_dir = Path(log_dir)
+        self.log_dir.mkdir(parents=True, exist_ok=True)
+        self.events_path = Path(events_path) if events_path else None
+        self.env = {**os.environ, **(env or {})}
+        self.default_timeout = default_timeout
+
+    def _event(self, payload: dict) -> None:
+        if not self.events_path:
+            return
+        self.events_path.parent.mkdir(parents=True, exist_ok=True)
+        with self.events_path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(payload, ensure_ascii=False) + "\n")
+
+    def run(
+        self,
+        cmd: list[str],
+        log_name: str,
+        cwd: str | Path | None = None,
+        timeout: int | None = None,
+        check: bool = False,
+        env: dict | None = None,
+    ) -> CommandResult:
+        log_path = Path(log_name)
+        if not log_path.is_absolute():
+            log_path = self.log_dir / log_path
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+
+        timeout = self.default_timeout if timeout is None else timeout
+        cwd_str = str(cwd or Path.cwd())
+        merged_env = {**self.env, **(env or {})}
+        started_at = now_iso()
+        t0 = time.monotonic()
+
+        with log_path.open("wb") as log_fp:
+            header = (
+                "# cmd: %s\n# cwd: %s\n# started: %s\n# timeout: %ss\n"
+                % (" ".join(cmd), cwd_str, started_at, timeout)
+            )
+            log_fp.write(header.encode("utf-8"))
+            log_fp.flush()
+
+            proc = subprocess.Popen(
+                cmd,
+                cwd=cwd_str,
+                env=merged_env,
+                stdout=log_fp,
+                stderr=subprocess.STDOUT,
+                start_new_session=(os.name != "nt"),
+            )
+
+            timed_out = False
+            try:
+                exit_code = proc.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                timed_out = True
+                _kill_tree(proc)
+                try:
+                    proc.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    pass
+                # 超时统一记 124，避免不同平台 kill 后返回 1/0
+                exit_code = 124
+
+            duration = round(time.monotonic() - t0, 3)
+            finished_at = now_iso()
+            log_fp.write(
+                (
+                    "# exit: %s\n# timed_out: %s\n# duration: %ss\n# finished: %s\n"
+                    % (exit_code, timed_out, duration, finished_at)
+                ).encode("utf-8")
+            )
+
+        result = CommandResult(
+            cmd=cmd,
+            cwd=cwd_str,
+            log=str(log_path),
+            exit_code=exit_code,
+            duration_s=duration,
+            timed_out=timed_out,
+            started_at=started_at,
+            finished_at=finished_at,
+            tail=tail_text(log_path, 6000),
+        )
+        self._event(
+            {
+                "ts": finished_at,
+                "cmd": cmd,
+                "cwd": cwd_str,
+                "exit": exit_code,
+                "timed_out": timed_out,
+                "duration_s": duration,
+                "log": str(log_path),
+            }
+        )
+        if check and not result.ok:
+            raise CommandError(result)
+        return result
+
+
+def _kill_tree(proc: subprocess.Popen) -> None:
+    if os.name == "nt":
+        proc.kill()
+        return
+    try:
+        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        try:
+            proc.kill()
+        except ProcessLookupError:
+            pass
