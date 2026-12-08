@@ -13,7 +13,7 @@
 | build | `ok`（85.6 s） | `ok`（120.1 s） |
 | `.deb` | 3,882,884 B | 4,778,100 B |
 | `dpkg -i` 安装 | `install_ok=true` | `install_ok=true` |
-| `keepassxc --version` | `KeePassXC 2.7.4-snapshot` | **待重跑验证**（GUI 版启动被 FDO/DBus 卡住） |
+| `keepassxc --version` | `KeePassXC 2.7.4-snapshot` | `KeePassXC 2.7.4-snapshot` |
 | `.desktop` 校验 | PASS | PASS |
 | `ldd_missing` | `[]` | `[]` |
 | 软件画像 | **15/15（100%）** | **15/15（100%）** |
@@ -28,25 +28,33 @@
 - bootstrap 清单：minimal 16 个包，full 25 个包；
 - full build 120 s，说明 3.8 GB 内存 + `-j2` 没有触发 OOM。
 
-## 唯一未闭环项
+## 验收结论
 
-full 的 `verify.json` 里 `version_output` 为空。原因是 GUI 版 `keepassxc --version` 在
-`Application` 构造阶段被 FDO/DBus 初始化卡住，20 s 超时；安装本身成功，`ldd_missing=[]`。
+**M1 已闭环（2026-12-08）。**
 
-工具已修：
+- bootstrap：`ready=true`，`failures=[]`；
+- minimal：15/15、安装成功、启动版本有输出、`ldd_missing=[]`、报告 8 章；
+- full：15/15、安装成功、启动版本有输出、`ldd_missing=[]`、报告 8 章；
+- full GUI 版 `--version` 曾因 FDO/DBus 初始化卡住，`run.sh verify` 回退 `keepassxc-cli` 后取得
+  `KeePassXC 2.7.4-snapshot`；
+- 重跑验证不重新编译，`install_ok=true`、`install_skipped=false` 均保留。
 
-- 超时也保留已输出的 stdout/stderr；
-- GUI 版失败时回退同目录 `keepassxc-cli --version`；
-- 新增 `bash run.sh verify --out ...`，只重跑验证和报告，不重新编译。
-
-重跑命令：
+## 复现命令
 
 ```bash
-cd ~/work/adapt-tools
-bash run.sh verify --out /data/work/adapt/full
+# 环境门禁
+bash run.sh bootstrap --src /data/work/baseline/keepassxc-2.7.4 \
+  --out /data/work/adapt/bootstrap --profile full
 
-python3 -c "import json;d=json.load(open('/data/work/adapt/full/verify.json'));print(d.get('version_output'));print(d.get('version_error',''))"
+# minimal / full（各自独立 out）
+bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
+  --out /data/work/adapt/min --adapt --yes \
+  --feature-mode minimal --jobs 2 --fresh --install-deb
+bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
+  --out /data/work/adapt/full --adapt --yes \
+  --feature-mode full --jobs 2 --fresh --install-deb
+
+# 只重跑验证（不重新编译）
+bash run.sh verify --out /data/work/adapt/full
 ```
 
-期望 `version_output` 非空（`KeePassXC ...` 或 `2.7.4`）。把新的 `verify.json` 和
-`report.md` 覆盖回本目录后，M1 即闭环。

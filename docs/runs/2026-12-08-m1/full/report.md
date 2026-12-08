@@ -1,6 +1,6 @@
 # KeePassXC 复赛适配报告
 
-> 由 `adapt-agent` 自动生成；生成时间 2026-12-08T19:32:28+08:00。
+> 由 `adapt-agent` 自动生成；生成时间 2026-12-08T19:43:54+08:00。
 
 ## 1. 执行摘要
 
@@ -14,7 +14,7 @@
 | 安装包 | /data/work/adapt/full/dist/keepassxc_2.7.4-1kylin1_amd64.deb |
 | 画像完整度 | 15/15（100%） |
 | 决策条数 | 0 |
-| 总耗时 | 168.057 s |
+| 总耗时 | 147.802 s |
 
 ## 2. 目标与环境
 
@@ -91,7 +91,8 @@
 | package | ok | 0 | 6.561 | /data/work/adapt/full/logs/package.log |
 | artifacts | ok |  | 0.023 |  |
 | software-profile | ok |  | 15.91 |  |
-| verify | ok |  | 23.951 |  |
+| verify | ok |  | 3.694 |  |
+| report | ok |  | 0.002 |  |
 
 
 `.deb` 信息：
@@ -166,7 +167,7 @@
 |---|---|---|
 | deb 可解析 | PASS | verify.json |
 | 安装冒烟 | PASS | /data/work/adapt/full/logs/install-deb.log |
-| 启动版本 | SKIP |  |
+| 启动版本 | PASS | KeePassXC 2.7.4-snapshot |
 | desktop 校验 | PASS | /data/work/adapt/full/stage/usr/share/applications/org.keepassxc.KeePassXC.desktop: hint: value item "Security" in key "Categories" in group "Desktop Entry" can be extended with another category among the following categories: Settings, or System |
 | ldd 缺失库 | PASS |  |
 
