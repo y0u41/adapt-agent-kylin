@@ -35,6 +35,20 @@ def _pretty_os(text: str) -> str:
     return match.group(1).strip() if match else (text or "").splitlines()[0] if text else ""
 
 
+def _load_audit(path: Path) -> list[dict]:
+    rows: list[dict] = []
+    if not path.exists():
+        return rows
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return rows
+
+
 def render_adapt_report(out: str | Path) -> str:
     out = Path(out)
     repo = _load_json(out / "repo-profile.json", {})
@@ -46,6 +60,9 @@ def render_adapt_report(out: str | Path) -> str:
     verify = _load_json(out / "verify.json", {})
     state = _load_json(out / "state.json", {})
     metrics = _load_json(out / "metrics.json", {})
+    llm = state.get("llm") or {}
+    diagnoses = state.get("diagnosis") or []
+    audit_rows = _load_audit(out / "audit" / "llm-calls.jsonl")
 
     decisions = []
     log = out / "decision-log.jsonl"
@@ -97,6 +114,8 @@ def render_adapt_report(out: str | Path) -> str:
                 ["安装包", artifacts.get("deb", "")],
                 ["画像完整度", "%s/%s（%.0f%%）" % (completeness.get("passed", 0), completeness.get("total", 0), 100 * completeness.get("score", 0))],
                 ["决策条数", len(decisions)],
+                ["LLM", ("%s / %s（%s 次调用）" % (llm.get("provider", ""), llm.get("model", ""), llm.get("calls", 0))) if llm.get("calls") else "未调用"],
+                ["诊断记录", len(diagnoses)],
                 ["总耗时", "%s s" % metrics.get("total_duration_s", "")],
             ],
         )
@@ -144,6 +163,8 @@ def render_adapt_report(out: str | Path) -> str:
             ["项", "值"],
             [
                 ["特性模式", plan.get("feature_mode", "")],
+                ["计划来源", plan.get("source", "rule")],
+                ["LLM 评审", ("采纳 %s 项" % llm.get("adopted", 0)) if llm.get("calls") else "未调用"],
                 ["生成器", plan.get("generator", "")],
                 ["构建类型", plan.get("build_type", "")],
                 ["CMake 参数", " ".join(plan.get("cmake_args", []))],
@@ -193,6 +214,21 @@ def render_adapt_report(out: str | Path) -> str:
             ]
         )
     lines.append(_table(["#", "阶段", "动作", "目标", "预期", "结果"], drows))
+
+    lines.append("\nLLM 调用（`audit/llm-calls.jsonl`）：\n")
+    arows = []
+    for row in audit_rows:
+        arows.append(
+            [
+                row.get("call_id", ""),
+                row.get("phase", ""),
+                row.get("model", ""),
+                row.get("status", ""),
+                row.get("latency_ms", ""),
+                "是" if row.get("fallback") else "否",
+            ]
+        )
+    lines.append(_table(["调用", "阶段", "模型", "状态", "耗时(ms)", "回退"], arows))
 
     # 5
     lines.append("## 5. 编译、安装与打包\n")
@@ -285,6 +321,7 @@ def render_adapt_report(out: str | Path) -> str:
                 ["安装冒烟", "PASS" if verify.get("install_ok") else ("SKIP" if verify.get("install_skipped") else "FAIL"), verify.get("install_log", "")],
                 ["启动版本", "PASS" if verify.get("version_output") else "SKIP", verify.get("version_output", "")],
                 ["desktop 校验", "PASS" if verify.get("desktop_ok") else ("SKIP" if verify.get("desktop_skipped") else "FAIL"), verify.get("desktop_log", "")],
+                ["LLM 诊断", ("%s 条" % len(diagnoses)) if diagnoses else "未触发", "diagnosis/"],
                 ["ldd 缺失库", "PASS" if not verify.get("ldd_missing") else "FAIL", "、".join(verify.get("ldd_missing", []))],
             ],
         )
@@ -296,6 +333,17 @@ def render_adapt_report(out: str | Path) -> str:
     lines.append("- `.deb` 由暂存树 + `dpkg-deb` 生成，未做签名与仓库发布；依赖字段由 `dpkg-shlibdeps` 或 `ldd` 回退生成。\n")
     lines.append("- 构建资源受限（3.8 GB 内存 + swap），默认 `-j2`，OOM 时自动降 `-j1` 并重试。\n")
     lines.append("- LLM 若启用，只发送 Tier-1 结构化字段，不发送源码与原始日志；调用审计见 `audit/llm-calls.jsonl`。\n")
+    if llm.get("calls"):
+        lines.append(
+            "- 本次使用的 LLM：%s / `%s`；调用 %s 次，采纳 %s 项，回退 %s 次；脱敏报告见 `audit/redaction-report.json`。\n"
+            % (
+                llm.get("provider", ""),
+                llm.get("model", ""),
+                llm.get("calls", 0),
+                llm.get("adopted", 0),
+                llm.get("fallback", 0),
+            )
+        )
     lines.append("- 复现命令：`bash run.sh --src <源码> --out <产物目录> --adapt --yes`。\n")
     lines.append("\n### 证据索引\n")
     lines.append(
@@ -307,6 +355,9 @@ def render_adapt_report(out: str | Path) -> str:
                 ["deps-diff.json", "依赖差异"],
                 ["plan.json", "构建计划"],
                 ["decision-log.jsonl", "决策五元组"],
+                ["audit/llm-calls.jsonl", "LLM 调用审计"],
+                ["audit/redaction-report.json", "脱敏规则命中统计"],
+                ["diagnosis/", "失败诊断 JSON"],
                 ["logs/", "配置/编译/安装/打包日志"],
                 ["artifacts.json", "产物识别"],
                 ["software-profile.json", "软件画像"],

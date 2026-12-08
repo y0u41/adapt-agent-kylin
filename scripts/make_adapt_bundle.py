@@ -76,7 +76,8 @@ README = """复赛工具包（解压到 ~/work/adapt-tools 后使用）
 说明：
 - 工具只依赖 Python 3 标准库；打包/依赖求解调用系统 dpkg-deb / dpkg-shlibdeps；
 - adapt 默认读取 <out>/../bootstrap/env-manifest.json，门禁不通过会拒绝构建；
-- 调试时才用 --allow-unverified 跳过门禁。
+- 调试时才用 --allow-unverified 跳过门禁；
+- Skill 安装：python3 scripts/install_skill.py --check / --install。
 """
 
 
@@ -92,6 +93,17 @@ def collect() -> list[tuple[Path, str]]:
         path = ROOT / extra
         if path.exists():
             entries.append((path, extra))
+    skill_dir = ROOT / "skill"
+    if skill_dir.exists():
+        for path in sorted(skill_dir.rglob("*")):
+            if path.is_file() and "__pycache__" not in path.parts:
+                entries.append((path, path.relative_to(ROOT).as_posix()))
+    installer = ROOT / "scripts" / "install_skill.py"
+    if installer.exists():
+        entries.append((installer, "scripts/install_skill.py"))
+    audit_checker = ROOT / "scripts" / "check_llm_audit.py"
+    if audit_checker.exists():
+        entries.append((audit_checker, "scripts/check_llm_audit.py"))
     return entries
 
 

@@ -71,6 +71,7 @@ scripts/        可复现脚本
 | `docs/Build.md` | 构建与运行：本工具 + 目标软件基线协议 |
 | `docs/plans/复赛M1.md` | M1 目标、评分映射、差距、里程碑、验收 |
 | `docs/plans/复赛M2.md` | M2 LLM/Agent 计划、Tier-1 契约、受控场景、验收门禁 |
+| `skill/SKILL.md` | 可安装的 Agent Skill（多目录适配） |
 | `docs/复赛执行卡.md` | VM 上跑通 M1 的操作步骤与排查 |
 | `docs/plans/初赛计划.md` | 初赛 14 天排期（历史） |
 | `docs/环境配置指南.md` | 麒麟虚拟机与工具链配置 |
