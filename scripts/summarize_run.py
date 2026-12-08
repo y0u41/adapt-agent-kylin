@@ -51,6 +51,7 @@ def summarize(out: str | Path) -> dict:
         "llm_adopted": (state.get("llm") or {}).get("adopted", 0),
         "diagnoses": len(diagnoses),
         "diagnosis_statuses": [d.get("status", "") for d in diagnoses],
+        "diagnosis_problems": [p for d in diagnoses for p in (d.get("problems") or [])],
         "decisions": len(decisions),
         "pending": sum(1 for d in decisions if d.get("result") == "pending"),
         "escalated": sum(1 for d in decisions if d.get("result") == "escalated"),

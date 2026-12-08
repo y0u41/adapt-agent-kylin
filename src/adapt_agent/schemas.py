@@ -77,9 +77,12 @@ def normalize_plan_review(data: dict) -> dict:
         if isinstance(changes, dict):
             review["changes"] = [changes]
         if isinstance(review.get("changes"), list):
+            normalized["source"] = "llm"
             for change in review["changes"]:
                 if not isinstance(change, dict):
                     continue
+                if not change.get("reason"):
+                    change["reason"] = "LLM 评审建议（模型未提供理由）"
                 if not change.get("target"):
                     target = (
                         change.get("package")
@@ -194,6 +197,69 @@ def _validate_action(
         if not action.get("reason"):
             problems.append("%s.escalate 缺少 reason" % prefix)
     return problems
+
+
+ERROR_NAME_TO_CODE = {
+    "missing_system_package": "E1",
+    "missing_package": "E1",
+    "missing_header_or_library": "E2",
+    "missing_header": "E2",
+    "missing_library": "E2",
+    "cmake_option_conflict": "E3",
+    "optional_feature_dependency": "E4",
+    "parallel_or_oom": "E5",
+    "oom": "E5",
+    "dirty_build_cache": "E6",
+    "toolchain_or_version": "E7",
+    "unknown": "E8",
+}
+
+ACTION_ALIASES = {
+    "install": "install_package",
+    "install_packages": "install_package",
+    "set_option": "set_cmake_option",
+    "disable_feature": "disable_optional_feature",
+    "lower_jobs": "lower_parallelism",
+    "clean": "rebuild_clean",
+}
+
+
+def normalize_diagnosis(data: dict) -> dict:
+    """兼容常见模型输出变体，再做严格校验。"""
+    if not isinstance(data, dict):
+        return data
+    normalized = dict(data)
+    raw_class = str(normalized.get("error_class", "")).strip()
+    if raw_class not in ERROR_CLASSES:
+        code = ERROR_NAME_TO_CODE.get(raw_class.lower(), "E8")
+        normalized["error_class"] = code
+    if not normalized.get("error_class_name"):
+        normalized["error_class_name"] = ERROR_CLASSES.get(
+            normalized.get("error_class", ""), "unknown"
+        )
+    evidence = normalized.get("evidence")
+    if isinstance(evidence, dict):
+        evidence = [evidence]
+        normalized["evidence"] = evidence
+    if isinstance(evidence, list):
+        for item in evidence:
+            if isinstance(item, dict) and item.get("file"):
+                item["file"] = PurePosixPath(str(item["file"]).replace("\\", "/")).name
+    actions = normalized.get("actions")
+    if isinstance(actions, dict):
+        actions = [actions]
+        normalized["actions"] = actions
+    if isinstance(actions, list):
+        for action in actions:
+            if not isinstance(action, dict):
+                continue
+            kind = str(action.get("type", ""))
+            action["type"] = ACTION_ALIASES.get(kind, kind)
+            if action["type"] == "disable_optional_feature" and not action.get("feature"):
+                action["feature"] = action.get("option", "")
+            if action["type"] == "set_cmake_option" and not action.get("option"):
+                action["option"] = action.get("target", "")
+    return normalized
 
 
 def validate_diagnosis(

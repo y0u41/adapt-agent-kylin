@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .context import build_diagnosis_context, request_fields
-from .schemas import validate_diagnosis
+from .schemas import normalize_diagnosis, validate_diagnosis
 
 DIAGNOSER_SYSTEM_PROMPT = """你是开源软件编译错误诊断器。只输出 JSON。
 
@@ -81,8 +81,9 @@ class Diagnoser:
                 latency_ms=result.latency_ms,
                 context=context,
             )
+        normalized = normalize_diagnosis(result.data)
         problems = validate_diagnosis(
-            result.data,
+            normalized,
             set(options),
             allowed_packages,
             required_features or set(),
@@ -99,7 +100,7 @@ class Diagnoser:
             )
         return DiagnosisResult(
             ok=True,
-            data=result.data,
+            data=normalized,
             status="ok",
             call_id=result.call_id,
             latency_ms=result.latency_ms,

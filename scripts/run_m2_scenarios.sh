@@ -41,6 +41,7 @@ run_case() {
   shift
   echo "==> $name"
   echo "## $name" >> "$SUMMARY"
+  rm -rf "$OUTROOT/$name"
   set +e
   "$@" 2>&1 | tee "$OUTROOT/$name.log"
   local rc=${PIPESTATUS[0]}

@@ -1,8 +1,25 @@
 from adapt_agent.schemas import (
+    normalize_diagnosis,
     normalize_plan_review,
     validate_diagnosis,
     validate_plan_review,
 )
+
+
+def test_normalize_diagnosis_aliases():
+    data = {
+        "error_class": "missing_system_package",
+        "evidence": {"file": "/data/work/src/CMakeLists.txt", "line": 12, "text": "x"},
+        "root_cause": "缺少包",
+        "actions": {"type": "install", "packages": ["qtbase5-dev"]},
+        "confidence": 0.9,
+    }
+    normalized = normalize_diagnosis(data)
+    assert normalized["error_class"] == "E1"
+    assert normalized["error_class_name"] == "missing_system_package"
+    assert normalized["evidence"][0]["file"] == "CMakeLists.txt"
+    assert normalized["actions"][0]["type"] == "install_package"
+    assert validate_diagnosis(normalized, set(), {"qtbase5-dev"}) == []
 
 
 def test_normalize_plan_review_accepts_top_level_changes():
