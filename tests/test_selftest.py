@@ -75,6 +75,16 @@ def test_selftest_ignores_timestamps(tmp_path):
     assert result["failures"] == []
 
 
+def test_selftest_ignores_desktop_file_path(tmp_path):
+    _write_run(tmp_path / "a")
+    _write_run(tmp_path / "b")
+    profile = json.loads((tmp_path / "b" / "software-profile.json").read_text(encoding="utf-8"))
+    profile["desktop"]["file"] = "/data/work/adapt/selftest-b/stage/usr/share/applications/x.desktop"
+    (tmp_path / "b" / "software-profile.json").write_text(json.dumps(profile), encoding="utf-8")
+    result = compare(tmp_path / "a", tmp_path / "b")
+    assert result["ok"] is True
+
+
 def test_selftest_flags_plan_difference(tmp_path):
     _write_run(tmp_path / "a")
     _write_run(tmp_path / "b", plan_extra={"install_packages": ["other"]})

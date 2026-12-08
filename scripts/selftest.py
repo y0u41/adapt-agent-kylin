@@ -78,6 +78,11 @@ def _normalize_artifacts(artifacts: dict) -> dict:
     return {"items": listing, "counts": counts}
 
 
+def _basename(value: str) -> str:
+    text = str(value or "").replace("\\", "/").rstrip("/")
+    return text.rsplit("/", 1)[-1] if "/" in text else text
+
+
 def _normalize_profile(profile: dict) -> dict:
     identity = profile.get("identity") or {}
     desktop = profile.get("desktop") or {}
@@ -87,7 +92,7 @@ def _normalize_profile(profile: dict) -> dict:
     return {
         "identity": {key: identity.get(key, "") for key in PROFILE_IDENTITY},
         "desktop": {
-            "file": desktop.get("file", ""),
+            "file": _basename(desktop.get("file", "")),
             "exec": (desktop.get("entry") or {}).get("Exec", ""),
             "icon": (desktop.get("entry") or {}).get("Icon", ""),
             "categories": (desktop.get("entry") or {}).get("Categories", ""),
