@@ -94,6 +94,9 @@ def _cmd_adapt(args: argparse.Namespace) -> int:
         kb=args.kb,
         manifest=args.manifest,
         allow_unverified=args.allow_unverified,
+        extra_cmake_args=args.extra_cmake_arg or [],
+        skip_install_packages=args.skip_package or [],
+        no_rule_repair=args.no_rule_repair,
         extra_packages=args.extra_package or [],
         configure_timeout=args.configure_timeout,
         build_timeout=args.build_timeout,
@@ -180,6 +183,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_adapt.add_argument("--kb", help="替换依赖知识库 JSON")
     p_adapt.add_argument("--manifest", help="bootstrap 生成的 env-manifest.json；缺省时自动查找 <out>/../bootstrap/")
     p_adapt.add_argument("--allow-unverified", action="store_true", help="跳过 bootstrap 门禁（仅调试用）")
+    p_adapt.add_argument("--extra-cmake-arg", action="append", help="额外 CMake 参数，可重复（受控场景用）")
+    p_adapt.add_argument("--skip-package", action="append", help="install 阶段跳过指定包，可重复（受控场景用）")
+    p_adapt.add_argument("--no-rule-repair", action="store_true", help="禁用确定性修复，强制走 LLM 诊断（受控场景用）")
     p_adapt.add_argument("--extra-package", action="append", help="额外 apt 包，可重复")
     p_adapt.add_argument("--configure-timeout", type=int, default=300)
     p_adapt.add_argument("--build-timeout", type=int, default=7200)

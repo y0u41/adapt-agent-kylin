@@ -98,12 +98,16 @@ def collect() -> list[tuple[Path, str]]:
         for path in sorted(skill_dir.rglob("*")):
             if path.is_file() and "__pycache__" not in path.parts:
                 entries.append((path, path.relative_to(ROOT).as_posix()))
-    installer = ROOT / "scripts" / "install_skill.py"
-    if installer.exists():
-        entries.append((installer, "scripts/install_skill.py"))
-    audit_checker = ROOT / "scripts" / "check_llm_audit.py"
-    if audit_checker.exists():
-        entries.append((audit_checker, "scripts/check_llm_audit.py"))
+    for extra_script in (
+        "scripts/install_skill.py",
+        "scripts/check_llm_audit.py",
+        "scripts/make_scenario_env.py",
+        "scripts/summarize_run.py",
+        "scripts/run_m2_scenarios.sh",
+    ):
+        path = ROOT / extra_script
+        if path.exists():
+            entries.append((path, extra_script))
     return entries
 
 

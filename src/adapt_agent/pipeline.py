@@ -74,6 +74,9 @@ class AdaptOptions:
     manifest: str | None = None
     allow_unverified: bool = False
     llm_client: object | None = None
+    extra_cmake_args: list[str] = field(default_factory=list)
+    skip_install_packages: list[str] = field(default_factory=list)
+    no_rule_repair: bool = False
     extra_packages: list[str] = field(default_factory=list)
     configure_timeout: int = 300
     build_timeout: int = 7200
@@ -637,6 +640,8 @@ class AdaptPipeline:
             feature_mode=self.opt.feature_mode,
             extra_packages=self.opt.extra_packages,
         )
+        if self.opt.extra_cmake_args:
+            self.plan.cmake_args.extend(self.opt.extra_cmake_args)
         llm_info = self._review_plan_with_llm(self.plan)
         dump_plan(self.plan, self.out / "plan.json")
         self.mark(
@@ -652,6 +657,9 @@ class AdaptPipeline:
         t0 = time.monotonic()
         assert self.plan is not None
         packages = list(self.plan.install_packages)
+        skipped_requested = set(self.opt.skip_install_packages)
+        if skipped_requested:
+            packages = [p for p in packages if p not in skipped_requested]
         if self.opt.dry_run:
             self.mark("install", "skipped", reason="dry-run")
             return
@@ -663,7 +671,10 @@ class AdaptPipeline:
         packages = [p for p in packages if p not in installed_apt]
         if not packages:
             self._backfill_installed_decisions()
-            self.mark("install", "skipped", reason="依赖均已安装")
+            reason = "依赖均已安装"
+            if skipped_requested:
+                reason = "跳过指定包: %s" % " ".join(sorted(skipped_requested))
+            self.mark("install", "skipped", reason=reason)
             return
         if which("sudo") is None:
             raise RuntimeError(
@@ -708,6 +719,8 @@ class AdaptPipeline:
             feature_mode=self.opt.feature_mode,
             extra_packages=self.opt.extra_packages,
         )
+        if self.opt.extra_cmake_args:
+            self.plan.cmake_args.extend(self.opt.extra_cmake_args)
         if previous_review:
             self.plan, _ = apply_llm_review(
                 self.plan,
@@ -832,6 +845,8 @@ class AdaptPipeline:
             raise RuntimeError("configure 失败，见 %s" % result.log)
 
     def _repair_configure(self, result, cmake_args: list[str]) -> bool:
+        if self.opt.no_rule_repair:
+            return False
         if not self.opt.install_deps:
             return False
         text = result.tail or ""
@@ -893,7 +908,7 @@ class AdaptPipeline:
                 jobs -= 1
                 attempts -= 1  # OOM 降并发不计入修复轮次
                 continue
-            packages = _diagnose_build_packages(result.tail or "")
+            packages = [] if self.opt.no_rule_repair else _diagnose_build_packages(result.tail or "")
             if packages and not self.opt.install_deps:
                 packages = []
             if packages and attempts < self.opt.max_repairs:

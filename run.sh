@@ -58,6 +58,9 @@ INSTALL_DEB=0
 VERIFY=1
 ALLOW_UNVERIFIED=0
 MANIFEST=""
+EXTRA_CMAKE_ARGS=()
+SKIP_PACKAGES=()
+NO_RULE_REPAIR=0
 EXTRA_PKGS=()
 
 while [ $# -gt 0 ]; do
@@ -78,6 +81,9 @@ while [ $# -gt 0 ]; do
     --no-verify) VERIFY=0; shift ;;
     --manifest)  MANIFEST="${2:?--manifest 需要参数}"; shift 2 ;;
     --allow-unverified) ALLOW_UNVERIFIED=1; shift ;;
+    --extra-cmake-arg) EXTRA_CMAKE_ARGS+=("${2:?--extra-cmake-arg 需要参数}"); shift 2 ;;
+    --skip-package) SKIP_PACKAGES+=("${2:?--skip-package 需要参数}"); shift 2 ;;
+    --no-rule-repair) NO_RULE_REPAIR=1; shift ;;
     --extra-package) EXTRA_PKGS+=("${2:?--extra-package 需要参数}"); shift 2 ;;
     --configure-timeout) CONFIGURE_TIMEOUT="${2:?需要参数}"; shift 2 ;;
     --build-timeout) BUILD_TIMEOUT="${2:?需要参数}"; shift 2 ;;
@@ -110,6 +116,13 @@ if [ "$ADAPT" = 1 ]; then
   [ "$VERIFY" = 0 ] && ARGS+=(--no-verify)
   [ -n "$MANIFEST" ] && ARGS+=(--manifest "$MANIFEST")
   [ "$ALLOW_UNVERIFIED" = 1 ] && ARGS+=(--allow-unverified)
+  [ "$NO_RULE_REPAIR" = 1 ] && ARGS+=(--no-rule-repair)
+  if [ ${#EXTRA_CMAKE_ARGS[@]} -gt 0 ]; then
+    for arg in "${EXTRA_CMAKE_ARGS[@]}"; do ARGS+=(--extra-cmake-arg "$arg"); done
+  fi
+  if [ ${#SKIP_PACKAGES[@]} -gt 0 ]; then
+    for pkg in "${SKIP_PACKAGES[@]}"; do ARGS+=(--skip-package "$pkg"); done
+  fi
   [ -n "$ENV_SNAP" ] && ARGS+=(--env "$ENV_SNAP")
   [ -n "$KB" ] && ARGS+=(--kb "$KB")
   [ -n "${CONFIGURE_TIMEOUT:-}" ] && ARGS+=(--configure-timeout "$CONFIGURE_TIMEOUT")

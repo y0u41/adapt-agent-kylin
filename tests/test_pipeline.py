@@ -298,6 +298,26 @@ def _diagnosis_pipe(tmp_path, action):
     return pipe, paths, result
 
 
+def test_planner_applies_extra_cmake_args(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    make_repo(src)
+    out = tmp_path / "out"
+    pipe = pipeline.AdaptPipeline(
+        AdaptOptions(
+            src=str(src),
+            out=str(out),
+            feature_mode="full",
+            env_replay=_env_replay(tmp_path),
+            extra_cmake_args=["-DWITH_COVERAGE=ON"],
+        )
+    )
+    pipe.analyze()
+    pipe.plan_build()
+    plan = json.loads((out / "plan.json").read_text(encoding="utf-8"))
+    assert "-DWITH_COVERAGE=ON" in plan["cmake_args"]
+
+
 def test_finalize_decisions_removes_pending(tmp_path):
     src = tmp_path / "src"
     src.mkdir()

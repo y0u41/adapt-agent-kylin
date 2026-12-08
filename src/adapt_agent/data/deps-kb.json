@@ -46,7 +46,8 @@
     {"find_package": "LZ4", "apt": ["liblz4-dev"], "pkg_config": ["liblz4"], "note": ""},
     {"find_package": "BZip2", "apt": ["libbz2-dev"], "pkg_config": ["bzip2"], "note": ""},
     {"find_package": "Gettext", "apt": ["gettext"], "pkg_config": [], "note": "构建期工具"},
-    {"find_package": "Asciidoctor", "apt": ["asciidoctor"], "pkg_config": [], "note": "生成手册页"}
+    {"find_package": "Asciidoctor", "apt": ["asciidoctor"], "pkg_config": [], "note": "生成手册页"},
+    {"find_package": "gcovr", "apt": ["gcovr"], "pkg_config": [], "note": "Coverage 场景的覆盖率工具"}
   ],
   "component_hints": {
     "Qt5": {
