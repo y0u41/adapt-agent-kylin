@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+﻿#!/usr/bin/env bash
 # 在 VM 上跑 M2 三个受控场景。
 #
 # 前置：
@@ -16,6 +16,7 @@ cd "$ROOT"
 
 SRC="${SRC:-/data/work/baseline/keepassxc-2.7.4}"
 OUTROOT="${OUTROOT:-/data/work/adapt/m2-scenarios}"
+MANIFEST="${MANIFEST:-/data/work/adapt/bootstrap/env-manifest.json}"
 mkdir -p "$OUTROOT"
 
 if [ "${ADAPT_LLM:-off}" != "on" ] || [ -z "${ADAPT_LLM_API_KEY:-}" ]; then
@@ -53,7 +54,7 @@ run_case() {
 run_case a-plan-llm \
   bash run.sh --src "$SRC" --out "$OUTROOT/a-plan-llm" \
   --adapt --yes --dry-run --feature-mode auto \
-  --env "$OUTROOT/env-missing-qt5.json"
+  --env "$OUTROOT/env-missing-qt5.json" --manifest "$MANIFEST"
 
 # B. KeeShare + minizip：移除开发包，install 阶段跳过它，强制 LLM 诊断
 if dpkg -s libminizip-dev >/dev/null 2>&1; then
@@ -64,12 +65,12 @@ fi
 run_case b-minizip-diagnose \
   bash run.sh --src "$SRC" --out "$OUTROOT/b-minizip-diagnose" \
   --adapt --yes --feature-mode full --jobs 2 --fresh --install-deb \
-  --skip-package libminizip-dev --no-rule-repair
+  --skip-package libminizip-dev --no-rule-repair --manifest "$MANIFEST"
 
 # C. Coverage + gcovr：注入 WITH_COVERAGE=ON，禁用确定性修复，强制 LLM 诊断
 run_case c-coverage-diagnose \
   bash run.sh --src "$SRC" --out "$OUTROOT/c-coverage-diagnose" \
   --adapt --yes --feature-mode full --jobs 2 --fresh --install-deb \
-  --extra-cmake-arg=-DWITH_COVERAGE=ON --no-rule-repair
+  --extra-cmake-arg=-DWITH_COVERAGE=ON --no-rule-repair --manifest "$MANIFEST"
 
 echo "完成。汇总：$SUMMARY"
