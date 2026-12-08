@@ -25,6 +25,13 @@ if [ "${ADAPT_LLM:-off}" != "on" ] || [ -z "${ADAPT_LLM_API_KEY:-}" ]; then
 fi
 
 PYTHON="${PYTHON:-python3}"
+
+echo "==> LLM 自检"
+if ! "$PYTHON" scripts/check_llm.py; then
+  echo "LLM 自检失败：检查 key、base_url、model 是否正确" >&2
+  exit 2
+fi
+
 SUMMARY="$OUTROOT/summary.md"
 : > "$SUMMARY"
 echo "# M2 受控场景（$(date -Is)）" >> "$SUMMARY"

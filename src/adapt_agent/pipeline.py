@@ -1186,6 +1186,9 @@ class AdaptPipeline:
                 func()
             except Exception as exc:  # noqa: BLE001 - 顶层需要落盘失败
                 self.state.setdefault("errors", []).append({"phase": name, "error": str(exc), "ts": _now()})
+                self.state["status"] = "fail"
+                self.state["failed_phase"] = name
+                self.state["finished_at"] = _now()
                 self.save_state()
                 try:
                     self.report()

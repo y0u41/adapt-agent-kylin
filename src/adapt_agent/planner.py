@@ -300,6 +300,11 @@ def should_llm_review(plan: BuildPlan, diff_result: DiffResult) -> bool:
         return True
     if plan.unknown_deps:
         return True
+    if any(
+        getattr(item, "status", "") in {"missing", "version_low"}
+        for item in diff_result.items
+    ):
+        return True
     if plan.feature_mode == "auto":
         if any(getattr(item, "status", "") == "optional" for item in diff_result.items):
             return True

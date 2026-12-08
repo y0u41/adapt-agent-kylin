@@ -68,6 +68,7 @@ def test_should_not_llm_review_for_clean_default(tmp_path):
     plan = build_plan(profile, result, feature_mode="default")
     plan.unknown_deps = []
     plan.confidence = 0.9
+    result.items = []
     assert should_llm_review(plan, result) is False
 
 

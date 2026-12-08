@@ -101,6 +101,7 @@ def collect() -> list[tuple[Path, str]]:
     for extra_script in (
         "scripts/install_skill.py",
         "scripts/check_llm_audit.py",
+        "scripts/check_llm.py",
         "scripts/make_scenario_env.py",
         "scripts/summarize_run.py",
         "scripts/run_m2_scenarios.sh",
