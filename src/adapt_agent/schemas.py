@@ -96,7 +96,11 @@ def validate_plan_review(
             if target not in allowed_packages:
                 problems.append("%s 包名不在允许集合: %s" % (prefix, target))
         elif action in {"set_cmake_option", "disable_optional_feature"}:
-            option = target.split("=", 1)[0]
+            option, sep, value = target.partition("=")
+            if action == "set_cmake_option" and (not sep or not value):
+                problems.append("%s set_cmake_option 的 target 必须是 OPTION=VALUE" % prefix)
+            if action == "disable_optional_feature" and sep:
+                problems.append("%s disable_optional_feature 的 target 不能带 =" % prefix)
             if option not in allowed_options:
                 problems.append("%s 选项不在工程声明中: %s" % (prefix, option))
             if action == "disable_optional_feature" and option in required:

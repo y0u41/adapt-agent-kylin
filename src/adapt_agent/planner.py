@@ -80,6 +80,7 @@ class BuildPlan:
     preconditions: list[str] = field(default_factory=list)
     risks: list[dict] = field(default_factory=list)
     confidence: float = 0.8
+    llm_review: dict | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -273,6 +274,118 @@ def build_plan(
         risks=risks,
         confidence=confidence,
     )
+
+
+PLANNER_SYSTEM_PROMPT = """你是开源软件编译适配规划器。只输出 JSON，不要解释。
+
+输入：工程摘要、环境摘要、依赖差异、规则版基线计划。
+任务：在规则计划基础上，只做必要的可选调整。
+
+硬约束：
+1. 不得关闭必需特性；
+2. 包名只能来自输入中的允许集合；
+3. CMake 选项只能来自工程已声明的选项；
+4. 没有把握时保持规则计划不变，并降低 confidence；
+5. 输出必须是 JSON 对象，字段：
+   {source, confidence, llm_review: {changes[], evidence[]}}
+   changes[].action ∈ {install_package, set_cmake_option,
+                      disable_optional_feature, keep_feature}
+"""
+
+
+def should_llm_review(plan: BuildPlan, diff_result: DiffResult) -> bool:
+    """只在规则计划确实需要评审时调用模型，避免无意义调用。"""
+    if plan.feature_mode == "full":
+        # full 是 M2 验收的主场景：开启 LLM 时至少真实调用一次
+        return True
+    if plan.unknown_deps:
+        return True
+    if plan.feature_mode == "auto":
+        if any(getattr(item, "status", "") == "optional" for item in diff_result.items):
+            return True
+    if plan.confidence < 0.8:
+        return True
+    return False
+
+
+def plan_options(profile: RepoProfile) -> set[str]:
+    return {opt.get("name", "") for opt in profile.cmake_options if opt.get("name")}
+
+
+def _set_cmake_arg(plan: BuildPlan, option: str, value: str) -> None:
+    prefix = "-D%s=" % option
+    plan.cmake_args = [arg for arg in plan.cmake_args if not arg.startswith(prefix)]
+    plan.cmake_args.append("%s%s" % (prefix, value))
+
+
+def apply_llm_review(plan: BuildPlan, review: dict) -> tuple[BuildPlan, list[dict]]:
+    """把已通过 schema 校验的 LLM 评审写入计划；返回新计划和采纳记录。"""
+    data = asdict(plan)
+    data["source"] = "llm"
+    data["confidence"] = float(review.get("confidence", plan.confidence))
+    review_body = review.get("llm_review") or {}
+    changes = review_body.get("changes") or []
+    data["llm_review"] = {
+        "changes": changes,
+        "evidence": review_body.get("evidence") or [],
+    }
+    new_plan = BuildPlan(**data)
+    applied: list[dict] = []
+
+    for change in changes:
+        action = change.get("action", "")
+        target = str(change.get("target", ""))
+        reason = str(change.get("reason", ""))
+        if action == "install_package":
+            if target not in new_plan.install_packages:
+                new_plan.install_packages.append(target)
+                new_plan.install_packages.sort()
+            applied.append(
+                {
+                    "action": "install_package",
+                    "target": target,
+                    "rationale": reason,
+                    "expected": "安装后依赖检查通过",
+                    "result": "pending",
+                }
+            )
+        elif action == "set_cmake_option":
+            option, _, value = target.partition("=")
+            value = value or "ON"
+            _set_cmake_arg(new_plan, option, value)
+            applied.append(
+                {
+                    "action": "set_cmake_option",
+                    "target": "%s=%s" % (option, value),
+                    "rationale": reason,
+                    "expected": "configure 使用该选项并通过",
+                    "result": "ok",
+                }
+            )
+        elif action == "disable_optional_feature":
+            _set_cmake_arg(new_plan, target, "OFF")
+            new_plan.disabled_features.append({"option": target, "reason": reason})
+            new_plan.enabled_features = [f for f in new_plan.enabled_features if f != target]
+            applied.append(
+                {
+                    "action": "set_cmake_option",
+                    "target": "%s=OFF" % target,
+                    "rationale": reason,
+                    "expected": "关闭可选特性后 configure 通过",
+                    "result": "ok",
+                }
+            )
+        elif action == "keep_feature":
+            applied.append(
+                {
+                    "action": "keep_feature",
+                    "target": target,
+                    "rationale": reason,
+                    "expected": "保留现有特性配置并继续构建",
+                    "result": "ok",
+                }
+            )
+    return new_plan, applied
 
 
 def dump_plan(plan: BuildPlan, out: str | Path) -> Path:

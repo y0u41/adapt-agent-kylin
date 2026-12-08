@@ -23,7 +23,10 @@ from pathlib import Path
 from . import builder
 from .adapt_report import write_adapt_report
 from .artifacts import collect_artifacts, ldd_missing
+from .audit import LLMCallAudit
+from .context import build_plan_context, request_fields
 from .differ import build_decisions, diff, dump_decisions, dump_diff, load_kb
+from .llm import LLMClient, LLMConfig
 from .packager import (
     DebMeta,
     build_deb,
@@ -35,7 +38,16 @@ from .packager import (
     ldd_depends,
     shlibs_depends,
 )
-from .planner import BuildPlan, build_plan, dump_plan
+from .planner import (
+    PLANNER_SYSTEM_PROMPT,
+    BuildPlan,
+    apply_llm_review,
+    build_plan,
+    dump_plan,
+    plan_options,
+    should_llm_review,
+)
+from .schemas import validate_plan_review
 from .prober import dump_env, probe
 from .profiler import dump_profile as dump_repo_profile
 from .profiler import profile_repo
@@ -59,6 +71,7 @@ class AdaptOptions:
     kb: str | None = None
     manifest: str | None = None
     allow_unverified: bool = False
+    llm_client: object | None = None
     extra_packages: list[str] = field(default_factory=list)
     configure_timeout: int = 300
     build_timeout: int = 7200
@@ -177,6 +190,7 @@ class AdaptPipeline:
         self.diff_result = None
         self.plan: BuildPlan | None = None
         self.decisions: list[dict] = []
+        self.manifest_data: dict | None = None
 
     # ---------- state ----------
     def _new_state(self) -> dict:
@@ -238,6 +252,7 @@ class AdaptPipeline:
         from .verify_env import verify
 
         manifest = load_manifest(manifest_path)
+        self.manifest_data = manifest
         problems = validate_manifest(manifest)
         if problems:
             raise RuntimeError("env-manifest 校验失败：%s" % "；".join(problems))
@@ -336,6 +351,116 @@ class AdaptPipeline:
         )
         self.mark("analyze", "ok", duration_s=round(time.monotonic() - t0, 3))
 
+    def _llm_allowed_packages(self, plan: BuildPlan) -> set[str]:
+        packages = set(plan.install_packages)
+        for entry in self.kb.get("mappings", []):
+            packages.update(entry.get("apt", []))
+        if self.manifest_data:
+            for profile in (self.manifest_data.get("profiles") or {}).values():
+                packages.update(profile.get("apt", []))
+        return packages
+
+    def _review_plan_with_llm(self, plan: BuildPlan) -> dict:
+        """规则计划为基线；满足条件时让 LLM 评审，失败/非法一律回退。"""
+        config = LLMConfig.from_env()
+        client = self.opt.llm_client
+        injected = client is not None
+        if not injected and not config.available:
+            info = {
+                "enabled": config.enabled,
+                "available": False,
+                "calls": 0,
+                "adopted": 0,
+                "fallback": 0,
+                "reason": "disabled_or_no_key",
+                "model": config.model,
+                "provider": config.provider,
+            }
+            self.state["llm"] = info
+            return info
+        assert self.profile is not None and self.diff_result is not None
+        if not should_llm_review(plan, self.diff_result):
+            info = {
+                "enabled": True,
+                "available": True,
+                "calls": 0,
+                "adopted": 0,
+                "fallback": 0,
+                "reason": "not_needed",
+                "model": getattr(getattr(client, "config", None), "model", config.model),
+                "provider": getattr(getattr(client, "config", None), "provider", config.provider),
+            }
+            self.state["llm"] = info
+            return info
+
+        audit = None
+        if not injected:
+            audit = LLMCallAudit(self.out / "audit", config.provider, config.model)
+            client = LLMClient(config, audit)
+        context = build_plan_context(self.profile, self.diff_result, plan)
+        user_text = json.dumps(context, ensure_ascii=False)
+        result = client.complete_json(
+            PLANNER_SYSTEM_PROMPT,
+            user_text,
+            "plan",
+            request_fields(context),
+            user_text,
+        )
+        client_config = getattr(client, "config", config)
+        info = {
+            "enabled": True,
+            "available": True,
+            "calls": 1,
+            "call_id": result.call_id,
+            "status": result.status,
+            "fallback": bool(result.fallback),
+            "adopted": 0,
+            "model": getattr(client_config, "model", config.model),
+            "provider": getattr(client_config, "provider", config.provider),
+            "audit": str(self.out / "audit" / "llm-calls.jsonl") if audit else "",
+        }
+        if not result.ok or result.data is None:
+            info["reason"] = "llm_failed"
+            info["error"] = result.error
+            self.state["llm"] = info
+            if audit:
+                audit.write_redaction_report()
+            return info
+
+        allowed_options = plan_options(self.profile)
+        allowed_packages = self._llm_allowed_packages(plan)
+        required_features = set(plan.enabled_features)
+        problems = validate_plan_review(
+            result.data, allowed_options, allowed_packages, required_features
+        )
+        if problems:
+            info["reason"] = "invalid_output"
+            info["validation_errors"] = problems
+            self.state["llm"] = info
+            if audit:
+                audit.write_redaction_report()
+            return info
+
+        new_plan, applied = apply_llm_review(plan, result.data)
+        self.plan = new_plan
+        for item in applied:
+            self._record_decision(
+                item["action"],
+                item["target"],
+                item["rationale"],
+                item["expected"],
+                result=item["result"],
+                phase="plan",
+                evidence="audit/llm-calls.jsonl#%s" % result.call_id,
+            )
+        info["adopted"] = len(applied)
+        info["changes"] = applied
+        info["reason"] = "adopted" if applied else "no_change"
+        self.state["llm"] = info
+        if audit:
+            audit.write_redaction_report()
+        return info
+
     def plan_build(self) -> None:
         t0 = time.monotonic()
         assert self.profile is not None and self.diff_result is not None
@@ -345,6 +470,7 @@ class AdaptPipeline:
             feature_mode=self.opt.feature_mode,
             extra_packages=self.opt.extra_packages,
         )
+        llm_info = self._review_plan_with_llm(self.plan)
         dump_plan(self.plan, self.out / "plan.json")
         self.mark(
             "plan",
@@ -352,6 +478,7 @@ class AdaptPipeline:
             duration_s=round(time.monotonic() - t0, 3),
             install_packages=self.plan.install_packages,
             feature_mode=self.plan.feature_mode,
+            llm=llm_info,
         )
 
     def install_deps(self) -> None:
@@ -362,11 +489,13 @@ class AdaptPipeline:
             self.mark("install", "skipped", reason="dry-run")
             return
         if not self.opt.install_deps:
+            self._backfill_installed_decisions()
             self.mark("install", "skipped", reason="--no-install-deps")
             return
         installed_apt = set((self.env or {}).get("apt", {}))
         packages = [p for p in packages if p not in installed_apt]
         if not packages:
+            self._backfill_installed_decisions()
             self.mark("install", "skipped", reason="依赖均已安装")
             return
         if which("sudo") is None:
@@ -404,13 +533,21 @@ class AdaptPipeline:
         new_decisions = build_decisions(self.diff_result)
         self.decisions = self._merge_decisions(self.decisions, new_decisions)
         dump_decisions(self.decisions, self.out / "decision-log.jsonl")
+        previous_review = self.plan.llm_review if self.plan else None
+        previous_confidence = self.plan.confidence if self.plan else 0.0
         self.plan = build_plan(
             self.profile,  # type: ignore[arg-type]
             self.diff_result,
             feature_mode=self.opt.feature_mode,
             extra_packages=self.opt.extra_packages,
         )
+        if previous_review:
+            self.plan, _ = apply_llm_review(
+                self.plan,
+                {"confidence": previous_confidence, "llm_review": previous_review},
+            )
         dump_plan(self.plan, self.out / "plan.json")
+        self._backfill_installed_decisions()
         self.mark(
             "install",
             "ok",
@@ -434,6 +571,22 @@ class AdaptPipeline:
                 d["result"] = "ok" if ok else "fail"
                 d["executed_at"] = _now()
         dump_decisions(self.decisions, self.out / "decision-log.jsonl")
+
+    def _backfill_installed_decisions(self) -> None:
+        """把目标包已经在环境里的 install_package 决策回填为 ok。"""
+        installed = set((self.env or {}).get("apt", {}))
+        changed = False
+        for decision in self.decisions:
+            if (
+                decision.get("action") == "install_package"
+                and decision.get("result") == "pending"
+                and decision.get("target") in installed
+            ):
+                decision["result"] = "ok"
+                decision["executed_at"] = _now()
+                changed = True
+        if changed:
+            dump_decisions(self.decisions, self.out / "decision-log.jsonl")
 
     @staticmethod
     def _merge_decisions(old: list[dict], new: list[dict]) -> list[dict]:
@@ -752,15 +905,24 @@ class AdaptPipeline:
         write_adapt_report(self.out)
         self.mark("report", "ok", duration_s=round(time.monotonic() - t0, 3))
 
-    def _record_decision(self, action: str, target: str, rationale: str, expected: str, result: str = "pending") -> None:
+    def _record_decision(
+        self,
+        action: str,
+        target: str,
+        rationale: str,
+        expected: str,
+        result: str = "pending",
+        phase: str = "repair",
+        evidence: str = "logs/configure.log 或 logs/build.log",
+    ) -> None:
         self.decisions.append(
             {
                 "seq": len(self.decisions) + 1,
                 "ts": _now(),
-                "phase": "repair",
+                "phase": phase,
                 "action": action,
                 "target": target,
-                "evidence": "logs/configure.log 或 logs/build.log",
+                "evidence": evidence,
                 "rationale": rationale,
                 "expected": expected,
                 "result": result,
