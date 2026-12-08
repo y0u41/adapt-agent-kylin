@@ -7,7 +7,7 @@ def _row(**overrides):
     row = {
         "call_id": "llm-0001",
         "status": "ok",
-        "model": "DeepSeek V4.1 Flash 1017",
+        "model": "deepseek-flash",
         "request_preview": '{"error":"Could NOT find Qt5"}',
     }
     row.update(overrides)

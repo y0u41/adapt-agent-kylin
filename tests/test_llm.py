@@ -5,7 +5,7 @@ from adapt_agent.llm import LLMClient, LLMConfig
 
 
 def _audit(tmp_path):
-    return LLMCallAudit(tmp_path / "audit", "deepseek", "DeepSeek V4.1 Flash 1017")
+    return LLMCallAudit(tmp_path / "audit", "deepseek", "deepseek-flash")
 
 
 def test_config_from_env_defaults():
@@ -13,7 +13,7 @@ def test_config_from_env_defaults():
     assert config.enabled is False
     assert config.provider == "deepseek"
     assert config.base_url == "https://api.deepseek.com/v1"
-    assert config.model == "DeepSeek V4.1 Flash 1017"
+    assert config.model == "deepseek-flash"
 
 
 def test_config_from_env_enabled():
@@ -35,7 +35,7 @@ def test_client_success_writes_audit_without_key(tmp_path):
 
     def transport(url, payload, headers, timeout):
         assert url.endswith("/chat/completions")
-        assert payload["model"] == "DeepSeek V4.1 Flash 1017"
+        assert payload["model"] == "deepseek-flash"
         return 200, {
             "choices": [{"message": {"content": json.dumps({"ok": True})}}],
             "usage": {"prompt_tokens": 10, "completion_tokens": 5},
@@ -53,7 +53,7 @@ def test_client_success_writes_audit_without_key(tmp_path):
     text = audit.path.read_text(encoding="utf-8")
     assert "secret-key" not in text
     row = json.loads(text.splitlines()[0])
-    assert row["model"] == "DeepSeek V4.1 Flash 1017"
+    assert row["model"] == "deepseek-flash"
     assert row["status"] == "ok"
     assert row["request_fields"] == ["missing"]
 

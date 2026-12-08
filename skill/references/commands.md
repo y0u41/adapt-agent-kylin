@@ -50,7 +50,7 @@ bash run.sh verify --out /data/work/adapt/full
 export ADAPT_LLM=on
 export ADAPT_LLM_PROVIDER=deepseek
 export ADAPT_LLM_BASE_URL=https://api.deepseek.com/v1
-export ADAPT_LLM_MODEL="DeepSeek V4.1 Flash 1017"
+export ADAPT_LLM_MODEL="deepseek-flash"
 export ADAPT_LLM_API_KEY=<key>
 ```
 

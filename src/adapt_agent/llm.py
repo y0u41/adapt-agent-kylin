@@ -2,7 +2,7 @@
 
 只依赖标准库：urllib + json。
 - 默认关闭；`ADAPT_LLM=on` 才启用；
-- 默认 DeepSeek OpenAI 兼容接口，模型 `DeepSeek V4.1 Flash 1017`；
+- 默认 DeepSeek OpenAI 兼容接口，API 模型 `deepseek-flash`（DeepSeek V4.1 Flash）；
 - 超时/重试/调用上限/JSON 解析/审计；
 - 任何失败都返回 `fallback=True`，由调用方回退规则版。
 """
@@ -22,7 +22,7 @@ from .context import redact
 
 DEFAULT_PROVIDER = "deepseek"
 DEFAULT_BASE_URL = "https://api.deepseek.com/v1"
-DEFAULT_MODEL = "DeepSeek V4.1 Flash 1017"
+DEFAULT_MODEL = "deepseek-flash"
 
 Transport = Callable[[str, dict, dict, int], Tuple[int, Union[dict, str]]]
 
