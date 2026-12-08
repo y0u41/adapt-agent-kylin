@@ -78,6 +78,38 @@ def test_adapt_refuses_without_bootstrap_manifest(tmp_path):
     assert not (out / "plan.json").exists()
 
 
+def test_input_hash_changes_with_feature_mode(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    make_repo(src)
+    pipe = pipeline.AdaptPipeline(AdaptOptions(src=str(src), out=str(tmp_path / "out"), feature_mode="full"))
+    first = pipe._input_hash("abc")
+    pipe.opt.feature_mode = "minimal"
+    second = pipe._input_hash("abc")
+    assert first != second
+    assert first["tool_version"]
+
+
+def test_can_resume_requires_input_hash_and_artifacts(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    make_repo(src)
+    out = tmp_path / "out"
+    (out / "build").mkdir(parents=True)
+    (out / "build" / "build.ninja").write_text("", encoding="utf-8")
+    pipe = pipeline.AdaptPipeline(AdaptOptions(src=str(src), out=str(out)))
+    pipe.state = {
+        "input_hash": {"source_sha256": "abc"},
+        "phases": {"configure": {"status": "ok"}},
+    }
+    assert pipe._can_resume("configure") is True
+    pipe.opt.fresh = True
+    assert pipe._can_resume("configure") is False
+    pipe.opt.fresh = False
+    pipe.state.pop("input_hash")
+    assert pipe._can_resume("configure") is False
+
+
 def test_manifest_gate_reads_bootstrap_and_blocks_not_ready(tmp_path, monkeypatch):
     import pytest
 

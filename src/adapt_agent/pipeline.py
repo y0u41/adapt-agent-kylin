@@ -20,6 +20,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import __version__
 from . import builder
 from .adapt_report import write_adapt_report
 from .artifacts import collect_artifacts, ldd_missing
@@ -233,6 +234,58 @@ class AdaptPipeline:
         self.save_state()
 
     # ---------- phases ----------
+    def _input_hash(self, src_hash: str) -> dict:
+        manifest_hash = ""
+        if self.manifest_data:
+            manifest_hash = self.manifest_data.get("manifest_hash", "")
+        return {
+            "source_sha256": src_hash,
+            "tool_version": __version__,
+            "manifest_hash": manifest_hash,
+            "feature_mode": self.opt.feature_mode,
+            "extra_cmake_args": list(self.opt.extra_cmake_args),
+            "extra_packages": sorted(self.opt.extra_packages),
+            "skip_install_packages": sorted(self.opt.skip_install_packages),
+            "install_deb": self.opt.install_deb,
+            "llm_enabled": LLMConfig.from_env().enabled,
+        }
+
+    def _can_resume(self, phase: str) -> bool:
+        if self.opt.fresh or not self.state.get("input_hash"):
+            return False
+        if phase in {"preflight", "analyze", "plan", "install", "report"}:
+            return False
+        if self.state.get("phases", {}).get(phase, {}).get("status") != "ok":
+            return False
+        out = self.out
+        if phase == "configure":
+            return (out / "build" / "build.ninja").exists() or (out / "build" / "CMakeCache.txt").exists()
+        if phase == "build":
+            return (out / "build").exists() and any((out / "build").iterdir())
+        if phase == "install-stage":
+            return (out / "stage").exists() and any((out / "stage").iterdir())
+        if phase == "package":
+            deb = (self.state.get("deb") or {}).get("path", "")
+            return bool(deb and Path(deb).exists())
+        if phase == "artifacts":
+            return (out / "artifacts.json").exists()
+        if phase == "software-profile":
+            return (out / "software-profile.json").exists()
+        if phase == "verify":
+            return (out / "verify.json").exists()
+        return False
+
+    def _record_resume(self, phase: str) -> None:
+        self._record_decision(
+            "resume_skip",
+            phase,
+            "input_hash 匹配且产物存在",
+            "跳过该阶段，复用已有产物",
+            result="skipped",
+            phase="resume",
+            evidence="state.json#input_hash",
+        )
+
     def _manifest_candidates(self) -> list[Path]:
         candidates: list[Path] = []
         if self.opt.manifest:
@@ -322,6 +375,14 @@ class AdaptPipeline:
         if not self.opt.dry_run:
             src_hash = hash_tree(self.src)
             self.state["source_sha256"] = src_hash
+            expected = self._input_hash(src_hash)
+            existing = self.state.get("input_hash")
+            if existing and existing != expected:
+                raise RuntimeError(
+                    "input_hash 不一致（源码/参数/manifest/工具版本变化）；"
+                    "请加 --fresh 重新开始，或恢复同一输入"
+                )
+            self.state["input_hash"] = expected
         self.state["environment"] = {
             "os_release": _os_release(),
             "kernel": os.uname().release if hasattr(os, "uname") else "",
@@ -1183,6 +1244,10 @@ class AdaptPipeline:
         if self.opt.dry_run:
             steps = [s for s in steps if s[0] in {"preflight", "analyze", "plan", "report"}]
         for name, func in steps:
+            if self._can_resume(name):
+                print("==> resume skip: %s" % name)
+                self._record_resume(name)
+                continue
             try:
                 func()
             except Exception as exc:  # noqa: BLE001 - 顶层需要落盘失败

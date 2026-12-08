@@ -104,6 +104,7 @@ def collect() -> list[tuple[Path, str]]:
         "scripts/check_llm.py",
         "scripts/make_scenario_env.py",
         "scripts/summarize_run.py",
+        "scripts/selftest.py",
         "scripts/run_m2_scenarios.sh",
     ):
         path = ROOT / extra_script
