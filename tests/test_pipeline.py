@@ -234,3 +234,112 @@ def test_planner_rejects_invalid_llm_review(tmp_path):
     assert "definitely-not-a-package" not in plan["install_packages"]
     state = json.loads((out / "state.json").read_text(encoding="utf-8"))
     assert state["llm"]["reason"] == "invalid_output"
+
+
+class _DiagnosisClient:
+    def __init__(self, data):
+        from types import SimpleNamespace
+
+        self.config = SimpleNamespace(provider="fake", model="fake-model")
+        self.data = data
+
+    def complete_json(self, *args, **kwargs):
+        from adapt_agent.llm import LLMResult
+
+        return LLMResult(ok=True, data=self.data, call_id="llm-0009", status="ok")
+
+
+def _diagnosis(**overrides):
+    data = {
+        "error_class": "E3",
+        "error_class_name": "cmake_option_conflict",
+        "evidence": [{"file": "CMakeLists.txt", "line": 12, "text": "CMake Error"}],
+        "root_cause": "选项冲突",
+        "actions": [{"type": "set_cmake_option", "option": "WITH_XC_DOCS", "value": "OFF"}],
+        "confidence": 0.9,
+    }
+    data.update(overrides)
+    return data
+
+
+def _diagnosis_pipe(tmp_path, action):
+    from types import SimpleNamespace
+
+    from adapt_agent.builder import BuildPaths
+    from adapt_agent.planner import BuildPlan
+
+    src = tmp_path / "src"
+    src.mkdir()
+    make_repo(src)
+    out = tmp_path / "out"
+    pipe = pipeline.AdaptPipeline(
+        AdaptOptions(
+            src=str(src),
+            out=str(out),
+            install_deps=True,
+            llm_client=_DiagnosisClient(_diagnosis(actions=[action])),
+        )
+    )
+    pipe.profile = SimpleNamespace(cmake_options=[{"name": "WITH_XC_DOCS"}])
+    pipe.diff_result = SimpleNamespace(items=[])
+    pipe.plan = BuildPlan(
+        schema_version=1,
+        source="rule",
+        feature_mode="auto",
+        build_system="cmake",
+        generator="Ninja",
+        build_type="Release",
+        cmake_args=["-DWITH_XC_DOCS=ON"],
+        install_packages=[],
+    )
+    paths = BuildPaths(src, out / "build", out / "stage")
+    paths.ensure()
+    result = SimpleNamespace(tail="CMake Error at CMakeLists.txt:12", log=str(tmp_path / "none.log"))
+    return pipe, paths, result
+
+
+def test_finalize_decisions_removes_pending(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    make_repo(src)
+    pipe = pipeline.AdaptPipeline(AdaptOptions(src=str(src), out=str(tmp_path / "out")))
+    pipe.env = {"apt": {}}
+    pipe.decisions = [
+        {"action": "escalate", "target": "Unknown", "result": "pending"},
+        {"action": "install_package", "target": "not-installed", "result": "pending"},
+    ]
+    pipe._finalize_decisions()
+    assert [d["result"] for d in pipe.decisions] == ["escalated", "skipped"]
+
+
+def test_diagnose_and_fix_sets_cmake_option(tmp_path):
+    pipe, paths, result = _diagnosis_pipe(
+        tmp_path, {"type": "set_cmake_option", "option": "WITH_XC_DOCS", "value": "OFF"}
+    )
+    action, _ = pipe._diagnose_and_fix("configure", result, paths, 0)
+    assert action == "configure"
+    assert "-DWITH_XC_DOCS=OFF" in pipe.plan.cmake_args
+    assert (pipe.out / "diagnosis" / "0001-configure.json").exists()
+    decisions = (pipe.out / "decision-log.jsonl").read_text(encoding="utf-8")
+    assert "set_cmake_option" in decisions
+
+
+def test_diagnose_and_fix_installs_package(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    pipe, paths, result = _diagnosis_pipe(
+        tmp_path, {"type": "install_package", "packages": ["libminizip-dev"]}
+    )
+    monkeypatch.setattr(pipe, "_apt_install", lambda *a, **k: SimpleNamespace(ok=True))
+    action, _ = pipe._diagnose_and_fix("configure", result, paths, 0)
+    assert action == "configure"
+    decisions = (pipe.out / "decision-log.jsonl").read_text(encoding="utf-8")
+    assert "libminizip-dev" in decisions
+
+
+def test_diagnose_and_fix_escalates_invalid_action(tmp_path):
+    pipe, paths, result = _diagnosis_pipe(tmp_path, {"type": "run_shell", "command": "rm -rf /"})
+    action, _ = pipe._diagnose_and_fix("configure", result, paths, 0)
+    assert action == "escalate"
+    decisions = (pipe.out / "decision-log.jsonl").read_text(encoding="utf-8")
+    assert "escalated" in decisions

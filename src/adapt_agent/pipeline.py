@@ -26,6 +26,8 @@ from .artifacts import collect_artifacts, ldd_missing
 from .audit import LLMCallAudit
 from .context import build_plan_context, request_fields
 from .differ import build_decisions, diff, dump_decisions, dump_diff, load_kb
+from .diagnoser import Diagnoser, save_diagnosis
+from .fixer import apply_plan, plan_fix
 from .llm import LLMClient, LLMConfig
 from .packager import (
     DebMeta,
@@ -191,6 +193,10 @@ class AdaptPipeline:
         self.plan: BuildPlan | None = None
         self.decisions: list[dict] = []
         self.manifest_data: dict | None = None
+        self.llm_client = options.llm_client
+        self.llm_audit = None
+        self.llm_config: LLMConfig | None = None
+        self.diagnosis_seq = 0
 
     # ---------- state ----------
     def _new_state(self) -> dict:
@@ -360,12 +366,27 @@ class AdaptPipeline:
                 packages.update(profile.get("apt", []))
         return packages
 
+    def _get_llm(self):
+        """共享一个客户端/审计，保证 plan 与 diagnose 的 call_id 连续。"""
+        if self.opt.llm_client is not None:
+            return self.opt.llm_client, self.llm_audit, self.llm_config
+        if self.llm_config is None:
+            self.llm_config = LLMConfig.from_env()
+        if not self.llm_config.available:
+            return None, None, self.llm_config
+        if self.llm_audit is None:
+            self.llm_audit = LLMCallAudit(
+                self.out / "audit", self.llm_config.provider, self.llm_config.model
+            )
+        if self.llm_client is None:
+            self.llm_client = LLMClient(self.llm_config, self.llm_audit)
+        return self.llm_client, self.llm_audit, self.llm_config
+
     def _review_plan_with_llm(self, plan: BuildPlan) -> dict:
         """规则计划为基线；满足条件时让 LLM 评审，失败/非法一律回退。"""
-        config = LLMConfig.from_env()
-        client = self.opt.llm_client
-        injected = client is not None
-        if not injected and not config.available:
+        client, audit, config = self._get_llm()
+        config = config or LLMConfig.from_env()
+        if client is None:
             info = {
                 "enabled": config.enabled,
                 "available": False,
@@ -393,10 +414,6 @@ class AdaptPipeline:
             self.state["llm"] = info
             return info
 
-        audit = None
-        if not injected:
-            audit = LLMCallAudit(self.out / "audit", config.provider, config.model)
-            client = LLMClient(config, audit)
         context = build_plan_context(self.profile, self.diff_result, plan)
         user_text = json.dumps(context, ensure_ascii=False)
         result = client.complete_json(
@@ -460,6 +477,156 @@ class AdaptPipeline:
         if audit:
             audit.write_redaction_report()
         return info
+
+    def _failure_text(self, result, max_bytes: int = 200_000) -> str:
+        try:
+            path = Path(result.log)
+            size = path.stat().st_size
+            with path.open("rb") as fh:
+                if size > max_bytes:
+                    fh.seek(-max_bytes, 2)
+                return fh.read().decode("utf-8", errors="replace")
+        except OSError:
+            return getattr(result, "tail", "") or ""
+
+    def _missing_packages(self) -> list[str]:
+        packages: set[str] = set()
+        for item in (self.diff_result.items if self.diff_result else []):
+            if getattr(item, "status", "") not in {"missing", "unknown"}:
+                continue
+            apt = getattr(item, "apt", []) or []
+            packages.update(apt or [getattr(item, "name", "")])
+        return sorted(p for p in packages if p)
+
+    def _diagnose_and_fix(self, phase: str, result, paths, jobs: int) -> tuple[str | None, int]:
+        """失败后调用 Diagnoser + Fixer；返回 (下一步, jobs)。
+
+        下一步：configure / build / escalate / None（表示没调用或无法处理）
+        """
+        client, audit, _ = self._get_llm()
+        if client is None or self.plan is None or self.profile is None:
+            return None, jobs
+        options = sorted(plan_options(self.profile))
+        diagnoser = Diagnoser(client)
+        diagnosis = diagnoser.diagnose(
+            phase=phase,
+            error_text=self._failure_text(result),
+            options=options,
+            allowed_packages=self._llm_allowed_packages(self.plan),
+            required_features=set(self.plan.enabled_features),
+            attempts=self.decisions[-5:],
+            missing_packages=self._missing_packages(),
+            target_count=0,
+        )
+        self.diagnosis_seq += 1
+        path = save_diagnosis(self.out / "diagnosis", self.diagnosis_seq, phase, diagnosis)
+        info = {
+            "seq": self.diagnosis_seq,
+            "phase": phase,
+            "path": str(path),
+            "ok": diagnosis.ok,
+            "status": diagnosis.status,
+            "call_id": diagnosis.call_id,
+            "problems": diagnosis.problems,
+        }
+        self.state.setdefault("diagnosis", []).append(info)
+        self.save_state()
+        if audit:
+            audit.write_redaction_report()
+
+        if not diagnosis.ok or diagnosis.data is None:
+            reason = diagnosis.error or "；".join(diagnosis.problems) or "诊断失败"
+            self._record_decision(
+                "escalate",
+                phase,
+                reason,
+                "人工查看诊断证据后处理",
+                result="escalated",
+                phase="diagnose",
+                evidence=str(path),
+            )
+            return "escalate", jobs
+
+        data = diagnosis.data
+        action = (data.get("actions") or [{}])[0]
+        try:
+            fix = plan_fix(action)
+        except ValueError as exc:
+            self._record_decision(
+                "escalate",
+                phase,
+                str(exc),
+                "人工查看诊断证据后处理",
+                result="escalated",
+                phase="diagnose",
+                evidence=str(path),
+            )
+            return "escalate", jobs
+
+        if fix.kind == "install":
+            if not self.opt.install_deps:
+                ok = False
+            else:
+                ok = self._apt_install(fix.packages, "logs/install-diagnose.log").ok
+            self._record_decision(
+                "install_package",
+                " ".join(fix.packages),
+                data.get("root_cause", ""),
+                "安装后重新 configure",
+                result="ok" if ok else "fail",
+                phase="diagnose",
+                evidence=str(path),
+            )
+            return ("configure" if ok else "escalate"), jobs
+        if fix.kind in {"cmake", "disable"}:
+            apply_plan(self.plan, fix, data.get("root_cause", ""))
+            dump_plan(self.plan, self.out / "plan.json")
+            target = fix.option if fix.kind == "cmake" else "%s=OFF" % fix.feature
+            self._record_decision(
+                "set_cmake_option",
+                target,
+                data.get("root_cause", ""),
+                "重新 configure",
+                result="ok",
+                phase="diagnose",
+                evidence=str(path),
+            )
+            return "configure", jobs
+        if fix.kind == "jobs":
+            self._record_decision(
+                "lower_parallelism",
+                "jobs=%d" % fix.jobs,
+                data.get("root_cause", ""),
+                "降低并发重试",
+                result="ok",
+                phase="diagnose",
+                evidence=str(path),
+            )
+            return "build", fix.jobs
+        if fix.kind == "clean":
+            paths.ensure(fresh=True)
+            self._record_decision(
+                "rebuild_clean",
+                "build/",
+                data.get("root_cause", ""),
+                "清理后重新 configure",
+                result="ok",
+                phase="diagnose",
+                evidence=str(path),
+            )
+            return "configure", jobs
+
+        reason = fix.reason or data.get("root_cause", "")
+        self._record_decision(
+            "escalate",
+            phase,
+            reason,
+            "人工处理；证据见 %s" % path,
+            result="escalated",
+            phase="diagnose",
+            evidence=str(path),
+        )
+        return "escalate", jobs
 
     def plan_build(self) -> None:
         t0 = time.monotonic()
@@ -588,6 +755,26 @@ class AdaptPipeline:
         if changed:
             dump_decisions(self.decisions, self.out / "decision-log.jsonl")
 
+    def _finalize_decisions(self) -> None:
+        """报告前收口：最终不允许 decision-log 残留 pending。"""
+        installed = set((self.env or {}).get("apt", {}))
+        changed = False
+        for decision in self.decisions:
+            if decision.get("result") != "pending":
+                continue
+            action = decision.get("action")
+            target = decision.get("target", "")
+            if action == "install_package" and target in installed:
+                decision["result"] = "ok"
+            elif action == "escalate":
+                decision["result"] = "escalated"
+            else:
+                decision["result"] = "skipped"
+            decision["executed_at"] = _now()
+            changed = True
+        if changed:
+            dump_decisions(self.decisions, self.out / "decision-log.jsonl")
+
     @staticmethod
     def _merge_decisions(old: list[dict], new: list[dict]) -> list[dict]:
         out: list[dict] = []
@@ -628,6 +815,11 @@ class AdaptPipeline:
             repaired = self._repair_configure(result, cmake_args)
             if repaired and attempts < self.opt.max_repairs:
                 continue
+            if attempts < self.opt.max_repairs:
+                action, _ = self._diagnose_and_fix("configure", result, paths, 0)
+                if action == "configure":
+                    cmake_args[:] = list(self.plan.cmake_args) if self.plan else cmake_args
+                    continue
             self.mark(
                 "configure",
                 "fail",
@@ -723,6 +915,21 @@ class AdaptPipeline:
                     if not cfg.ok:
                         break
                     continue
+            if attempts < self.opt.max_repairs:
+                action, new_jobs = self._diagnose_and_fix("build", result, paths, jobs)
+                if action == "build":
+                    jobs = max(1, new_jobs)
+                    continue
+                if action == "configure":
+                    cfg = builder.configure(
+                        paths,
+                        self.plan.cmake_args if self.plan else [],
+                        self.runner,
+                        timeout=self.opt.configure_timeout,
+                    )
+                    if cfg.ok:
+                        continue
+                    break
             self.mark(
                 "build",
                 "fail",
@@ -890,6 +1097,7 @@ class AdaptPipeline:
 
     def report(self) -> None:
         t0 = time.monotonic()
+        self._finalize_decisions()
         phases = self.state.get("phases", {})
         metrics = {
             "total_duration_s": round(

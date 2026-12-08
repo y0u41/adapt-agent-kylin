@@ -318,6 +318,17 @@ def _set_cmake_arg(plan: BuildPlan, option: str, value: str) -> None:
     plan.cmake_args.append("%s%s" % (prefix, value))
 
 
+def set_cmake_arg(plan: BuildPlan, option: str, value: str) -> None:
+    """供 fixer 使用：替换/追加一个 -D 选项。"""
+    _set_cmake_arg(plan, option, value)
+
+
+def disable_feature(plan: BuildPlan, feature: str, reason: str) -> None:
+    _set_cmake_arg(plan, feature, "OFF")
+    plan.disabled_features.append({"option": feature, "reason": reason})
+    plan.enabled_features = [f for f in plan.enabled_features if f != feature]
+
+
 def apply_llm_review(plan: BuildPlan, review: dict) -> tuple[BuildPlan, list[dict]]:
     """把已通过 schema 校验的 LLM 评审写入计划；返回新计划和采纳记录。"""
     data = asdict(plan)
@@ -363,9 +374,7 @@ def apply_llm_review(plan: BuildPlan, review: dict) -> tuple[BuildPlan, list[dic
                 }
             )
         elif action == "disable_optional_feature":
-            _set_cmake_arg(new_plan, target, "OFF")
-            new_plan.disabled_features.append({"option": target, "reason": reason})
-            new_plan.enabled_features = [f for f in new_plan.enabled_features if f != target]
+            disable_feature(new_plan, target, reason)
             applied.append(
                 {
                     "action": "set_cmake_option",
