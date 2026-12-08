@@ -12,6 +12,10 @@ artifacts/
 logs/
 docs/min/
 docs/full/
+docs/runs/**/build/
+docs/runs/**/stage/
+docs/runs/**/dist/
+docs/runs/**/logs/
 
 # 编辑器
 .vscode/

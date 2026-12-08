@@ -138,6 +138,12 @@ def _cmd_verify_env(args: argparse.Namespace) -> int:
     return 0 if result.get("ok") else 1
 
 
+def _cmd_verify_run(args: argparse.Namespace) -> int:
+    from .pipeline import run_verify_only
+
+    return run_verify_only(args.out, install_deb=args.install_deb)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="adapt-agent", description="AI 智能体驱动的编译适配工具（初赛 MVP）")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -200,6 +206,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_verify.add_argument("--src", help="覆盖 manifest 中的源码路径")
     p_verify.add_argument("--out", help="把结果写到 JSON 文件")
     p_verify.set_defaults(func=_cmd_verify_env)
+
+    p_verify_run = sub.add_parser("verify", help="对已有 out 重跑验证与报告（不重新编译）")
+    p_verify_run.add_argument("--out", required=True, help="已有 adapt 输出目录")
+    p_verify_run.add_argument("--install-deb", action="store_true", help="重新安装 deb 做冒烟")
+    p_verify_run.set_defaults(func=_cmd_verify_run)
 
     return parser
 

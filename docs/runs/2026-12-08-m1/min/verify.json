@@ -1,0 +1,22 @@
+{
+  "deb_readable": true,
+  "deb_fields": {
+    "Package": "keepassxc",
+    "Version": "2.7.4-1kylin1",
+    "Section": "utils",
+    "Priority": "optional",
+    "Architecture": "amd64",
+    "Maintainer": "Adapt Agent <adapt-agent@example.invalid>",
+    "Installed-Size": "23022",
+    "Depends": "libargon2-1 (>= 0~20171227), libbotan-2-12, libc6 (>= 2.29), libgcc-s1 (>= 3.0), libqrencode4 (>= 3.2.0), libqt5concurrent5 (>= 5.6.0~rc), libqt5core5a (>= 5.12.2), libqt5dbus5 (>= 5.0.2), libqt5gui5 (>= 5.11.0~rc1) | libqt5gui5-gles (>= 5.11.0~rc1), libqt5network5 (>= 5.0.2), libqt5svg5 (>= 5.6.0~beta), libqt5widgets5 (>= 5.11.0~rc1), libstdc++6 (>= 5.2), zlib1g (>= 1:1.1.4)",
+    "Description": "keepassxc 2.7.4 (built by adapt-agent) Built from source on Kylin V10 SP1 by adapt-agent."
+  },
+  "install_ok": true,
+  "install_skipped": false,
+  "install_log": "/data/work/adapt/min/logs/install-deb.log",
+  "version_output": "KeePassXC 2.7.4-snapshot",
+  "desktop_ok": true,
+  "desktop_skipped": false,
+  "desktop_log": "/data/work/adapt/min/stage/usr/share/applications/org.keepassxc.KeePassXC.desktop: hint: value item \"Security\" in key \"Categories\" in group \"Desktop Entry\" can be extended with another category among the following categories: Settings, or System",
+  "ldd_missing": []
+}

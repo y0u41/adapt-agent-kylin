@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-08T19:29:40+08:00",
+  "mode": "full",
+  "manifest_hash": "564cd1bf796eed42794e3051399b39b119d0499d06da46afbbfebb6f409b6bae",
+  "tool_version": "0.3.0",
+  "ok": true,
+  "failures": [],
+  "checks": {
+    "packages": {
+      "ok": true,
+      "required": 25,
+      "installed": 25,
+      "missing": []
+    },
+    "headers": {
+      "ok": true,
+      "missing": [],
+      "details": [
+        {
+          "package": "libargon2-dev",
+          "patterns": [
+            "/usr/include/argon2.h"
+          ],
+          "ok": true,
+          "matches": [
+            "/usr/include/argon2.h"
+          ]
+        },
+        {
+          "package": "libbotan-2-dev",
+          "patterns": [
+            "/usr/include/botan-2/botan/botan.h"
+          ],
+          "ok": true,
+          "matches": [
+            "/usr/include/botan-2/botan/botan.h"
+          ]
+        },
+        {
+          "package": "libminizip-dev",
+          "patterns": [
+            "/usr/include/minizip/unzip.h"
+          ],
+          "ok": true,
+          "matches": [
+            "/usr/include/minizip/unzip.h"
+          ]
+        },
+        {
+          "package": "libpcsclite-dev",
+          "patterns": [
+            "/usr/include/PCSC/winscard.h",
+            "/usr/include/PCSC/pcsclite.h"
+          ],
+          "ok": true,
+          "matches": [
+            "/usr/include/PCSC/winscard.h",
+            "/usr/include/PCSC/pcsclite.h"
+          ]
+        },
+        {
+          "package": "libqrencode-dev",
+          "patterns": [
+            "/usr/include/qrencode.h"
+          ],
+          "ok": true,
+          "matches": [
+            "/usr/include/qrencode.h"
+          ]
+        },
+        {
+          "package": "libqt5svg5-dev",
+          "patterns": [
+            "/usr/include/*/qt5/QtSvg/*.h"
+          ],
+          "ok": true,
+          "matches": [
+            "/usr/include/x86_64-linux-gnu/qt5/QtSvg/qgraphicssvgitem.h",
+            "/usr/include/x86_64-linux-gnu/qt5/QtSvg/qsvggenerator.h",
+            "/usr/include/x86_64-linux-gnu/qt5/QtSvg/qsvgrenderer.h"
+          ]
+        },
+        {
+          "package": "libqt5x11extras5-dev",
+          "patterns": [
+            "/usr/include/*/qt5/QtX11Extras/*.h"
+          ],
+          "ok": true,
+          "matches": [
+            "/usr/include/x86_64-linux-gnu/qt5/QtX11Extras/qtx11extrasglobal.h",
+            "/usr/include/x86_64-linux-gnu/qt5/QtX11Extras/qtx11extrasversion.h",
+            "/usr/include/x86_64-linux-gnu/qt5/QtX11Extras/qx11info_x11.h"
+          ]
+        },
+        {
+          "package": "libreadline-dev",
+          "patterns": [
+            "/usr/include/readline/readline.h"
+          ],
+          "ok": true,
+          "matches": [
+            "/usr/include/readline/readline.h"
+          ]
+        },
+        {
+          "package": "libusb-1.0-0-dev",
+          "patterns": [
+            "/usr/include/libusb-1.0/libusb.h"
+          ],
+          "ok": true,
+          "matches": [
+            "/usr/include/libusb-1.0/libusb.h"
+          ]
+        },
+        {
+          "package": "libx11-dev",
+          "patterns": [
+            "/usr/include/X11/Xlib.h"
+          ],
+          "ok": true,
+          "matches": [
+            "/usr/include/X11/Xlib.h"
+          ]
+        },
+        {
+          "package": "libxi-dev",
+          "patterns": [
+            "/usr/include/X11/extensions/XInput2.h"
+          ],
+          "ok": true,
+          "matches": [
+            "/usr/include/X11/extensions/XInput2.h"
+          ]
+        },
+        {
+          "package": "libxtst-dev",
+          "patterns": [
+            "/usr/include/X11/extensions/XTest.h"
+          ],
+          "ok": true,
+          "matches": [
+            "/usr/include/X11/extensions/XTest.h"
+          ]
+        },
+        {
+          "package": "qtbase5-dev",
+          "patterns": [
+            "/usr/include/*/qt5/QtCore/qglobal.h"
+          ],
+          "ok": true,
+          "matches": [
+            "/usr/include/x86_64-linux-gnu/qt5/QtCore/qglobal.h"
+          ]
+        },
+        {
+          "package": "qtbase5-private-dev",
+          "patterns": [
+            "/usr/include/*/qt5/QtGui/*/QtGui/qpa/qplatformnativeinterface.h"
+          ],
+          "ok": true,
+          "matches": [
+            "/usr/include/x86_64-linux-gnu/qt5/QtGui/5.12.12/QtGui/qpa/qplatformnativeinterface.h"
+          ]
+        },
+        {
+          "package": "qttools5-dev",
+          "patterns": [
+            "/usr/include/*/qt5/QtHelp/*.h"
+          ],
+          "ok": true,
+          "matches": [
+            "/usr/include/x86_64-linux-gnu/qt5/QtHelp/qhelp_global.h",
+            "/usr/include/x86_64-linux-gnu/qt5/QtHelp/qhelpcontentwidget.h",
+            "/usr/include/x86_64-linux-gnu/qt5/QtHelp/qhelpengine.h"
+          ]
+        },
+        {
+          "package": "zlib1g-dev",
+          "patterns": [
+            "/usr/include/zlib.h"
+          ],
+          "ok": true,
+          "matches": [
+            "/usr/include/zlib.h"
+          ]
+        }
+      ]
+    },
+    "commands": {
+      "ok": true,
+      "missing": [],
+      "found": {
+        "cmake": "/usr/bin/cmake",
+        "ninja": "/usr/bin/ninja",
+        "gcc": "/usr/bin/gcc",
+        "g++": "/usr/bin/g++",
+        "pkg-config": "/usr/bin/pkg-config",
+        "dpkg-deb": "/usr/bin/dpkg-deb",
+        "dpkg-shlibdeps": "/usr/bin/dpkg-shlibdeps",
+        "desktop-file-validate": "/usr/bin/desktop-file-validate",
+        "sha256sum": "/usr/bin/sha256sum"
+      }
+    },
+    "source": {
+      "ok": true,
+      "problems": [],
+      "root": "/data/work/baseline/keepassxc-2.7.4"
+    }
+  }
+}

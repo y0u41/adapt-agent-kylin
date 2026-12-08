@@ -4,6 +4,7 @@
 # 用法：
 #   bash run.sh bootstrap --src <源码目录> --out /data/work/adapt/bootstrap
 #   bash run.sh verify-env --manifest /data/work/adapt/bootstrap/env-manifest.json --profile full
+#   bash run.sh verify --out /data/work/adapt/full
 #   bash run.sh --src <源码目录> --out <产物目录> --adapt --yes
 #   bash run.sh --src <源码目录> --out <产物目录> --configure
 #   bash run.sh --src <源码目录> --out <产物目录> --adapt --dry-run
@@ -30,12 +31,12 @@ fi
 export PYTHONPATH="$AGENT_HOME${PYTHONPATH:+:$PYTHONPATH}"
 
 usage() {
-  sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
 }
 
-# bootstrap / verify-env 直接转发给 Python CLI，参数由 argparse 校验。
+# bootstrap / verify-env / verify 直接转发给 Python CLI，参数由 argparse 校验。
 case "${1:-}" in
-  bootstrap|verify-env)
+  bootstrap|verify-env|verify)
     CMD="$1"
     shift
     exec "$PYTHON" -m adapt_agent.cli "$CMD" "$@"

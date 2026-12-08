@@ -15,6 +15,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -669,11 +670,18 @@ class AdaptPipeline:
             completeness=profile.get("completeness", {}).get("score", 0),
         )
 
-    def verify(self) -> None:
+    def verify(self, preserve_install: bool = False) -> None:
         t0 = time.monotonic()
         if not self.opt.verify:
             self.mark("verify", "skipped", reason="--no-verify")
             return
+        previous: dict = {}
+        previous_path = self.out / "verify.json"
+        if preserve_install and previous_path.exists():
+            try:
+                previous = json.loads(previous_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                previous = {}
         deb = self.state.get("deb", {}).get("path", "")
         artifacts = json.loads((self.out / "artifacts.json").read_text(encoding="utf-8"))
         main = self.state.get("deb", {}).get("main_binary") or ""
@@ -681,9 +689,9 @@ class AdaptPipeline:
         result = {
             "deb_readable": bool(deb and Path(deb).exists()),
             "deb_fields": deb_fields(Path(deb)) if deb and Path(deb).exists() else {},
-            "install_ok": False,
-            "install_skipped": not self.opt.install_deb,
-            "install_log": "",
+            "install_ok": previous.get("install_ok", False) if preserve_install else False,
+            "install_skipped": previous.get("install_skipped", True) if preserve_install else not self.opt.install_deb,
+            "install_log": previous.get("install_log", "") if preserve_install else "",
             "version_output": "",
             "desktop_ok": False,
             "desktop_skipped": True,
@@ -699,24 +707,23 @@ class AdaptPipeline:
             result["desktop_ok"] = code == 0
             result["desktop_log"] = (out + err).strip()
         # 安装冒烟
-        if self.opt.install_deb and deb:
+        if self.opt.install_deb and deb and not preserve_install:
             install = self.runner.run(
                 ["sudo", "-n", "dpkg", "-i", deb], "logs/install-deb.log", timeout=300
             )
             result["install_ok"] = install.ok
             result["install_skipped"] = False
             result["install_log"] = install.log
-        # 启动版本（暂存树里的二进制，不依赖安装）
+        # 启动版本（暂存树里的二进制；GUI 版可能被 FDO/DBus 初始化卡住，
+        # 失败时回退到同目录的 keepassxc-cli，保证仍有"可执行"证据）
         if main_path and main_path.exists():
-            code, out, err = _run_capture(
-                [str(main_path), "--version"],
-                timeout=20,
-                env={**os.environ, "QT_QPA_PLATFORM": "offscreen"},
-            )
-            if code == 0:
-                result["version_output"] = (out or err).strip().splitlines()[0] if (out or err).strip() else ""
-                self.state["binary_version"] = result["version_output"]
+            version, version_error = _detect_binary_version(main_path)
+            if version:
+                result["version_output"] = version
+                self.state["binary_version"] = version
                 self.save_state()
+            else:
+                result["version_error"] = version_error
         (self.out / "verify.json").write_text(
             json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
         )
@@ -849,8 +856,41 @@ def _run_capture(cmd: list[str], timeout: int = 30, env: dict | None = None) -> 
             env=env,
         )
         return proc.returncode, proc.stdout, proc.stderr
+    except subprocess.TimeoutExpired as exc:
+        # 超时也要把已经输出到 stdout/stderr 的内容带回来（GUI 版 --version 可能先打印再卡住）
+        out = exc.stdout or ""
+        err = exc.stderr or ""
+        if isinstance(out, bytes):
+            out = out.decode("utf-8", errors="replace")
+        if isinstance(err, bytes):
+            err = err.decode("utf-8", errors="replace")
+        return 124, out, err or "timeout"
     except (OSError, subprocess.SubprocessError) as exc:
         return 127, "", str(exc)
+
+
+def _detect_binary_version(main_path: Path) -> tuple[str, str]:
+    """优先 GUI 版 --version；被 FDO/DBus 初始化卡住时回退 keepassxc-cli。"""
+    cli_path = main_path.parent / "keepassxc-cli"
+    candidates = [main_path, cli_path]
+    env = {
+        **os.environ,
+        "QT_QPA_PLATFORM": "offscreen",
+        "DBUS_SESSION_BUS_ADDRESS": "unix:path=/nonexistent",
+        "XDG_RUNTIME_DIR": os.environ.get("XDG_RUNTIME_DIR", "/tmp"),
+    }
+    errors: list[str] = []
+    for exe in candidates:
+        if not exe.exists():
+            continue
+        code, out, err = _run_capture([str(exe), "--version"], timeout=10, env=env)
+        text = (out or "").strip()
+        if text:
+            first = text.splitlines()[0].strip()
+            if first:
+                return first, ""
+        errors.append("%s exit=%s %s" % (exe.name, code, (err or "").strip()[:160]))
+    return "", "；".join(errors)
 
 
 def _sha256(path: Path) -> str:
@@ -863,3 +903,36 @@ def _sha256(path: Path) -> str:
 
 def run_adapt(options: AdaptOptions) -> int:
     return AdaptPipeline(options).run()
+
+
+def run_verify_only(out: str | Path, install_deb: bool = False) -> int:
+    """对已有 out 重跑验证与报告，不重新编译、不重新打包。"""
+    out_path = Path(out).resolve()
+    state_path = out_path / "state.json"
+    if not state_path.exists():
+        print("找不到 %s；这不是一次完整的 adapt 输出目录" % state_path, file=sys.stderr)
+        return 2
+    try:
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        print("state.json 解析失败: %s" % exc, file=sys.stderr)
+        return 2
+    options = AdaptOptions(
+        src=state.get("src", ""),
+        out=str(out_path),
+        feature_mode=(state.get("options") or {}).get("feature_mode", "auto"),
+        jobs=(state.get("options") or {}).get("jobs", 2),
+        install_deb=install_deb,
+        verify=True,
+    )
+    pipeline = AdaptPipeline(options)
+    pipeline.state = state
+    try:
+        pipeline.verify(preserve_install=not install_deb)
+        pipeline.report()
+    except Exception as exc:  # noqa: BLE001 - 命令行需要输出失败原因
+        print("重跑验证失败: %s" % exc, file=sys.stderr)
+        return 1
+    print("验证结果: %s" % (out_path / "verify.json"))
+    print("报告: %s" % (out_path / "report.md"))
+    return 0

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "source": "rule",
+  "feature_mode": "minimal",
+  "build_system": "cmake",
+  "generator": "Ninja",
+  "build_type": "Release",
+  "cmake_args": [
+    "-G",
+    "Ninja",
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DWITH_TESTS=OFF",
+    "-DWITH_XC_DOCS=OFF",
+    "-DWITH_XC_AUTOTYPE=OFF",
+    "-DWITH_XC_BROWSER=OFF",
+    "-DWITH_XC_FDOSECRETS=OFF",
+    "-DWITH_XC_KEESHARE=OFF",
+    "-DWITH_XC_NETWORKING=OFF",
+    "-DWITH_XC_SSHAGENT=OFF",
+    "-DWITH_XC_UPDATECHECK=OFF",
+    "-DWITH_XC_X11=OFF",
+    "-DWITH_XC_YUBIKEY=OFF"
+  ],
+  "install_packages": [
+    "cmake",
+    "desktop-file-utils",
+    "dpkg-dev",
+    "g++",
+    "gcc",
+    "libqt5svg5-dev",
+    "ninja-build",
+    "pkg-config"
+  ],
+  "disabled_features": [
+    {
+      "option": "WITH_XC_AUTOTYPE",
+      "reason": "minimal 模式只保留核心构建"
+    },
+    {
+      "option": "WITH_XC_BROWSER",
+      "reason": "minimal 模式只保留核心构建"
+    },
+    {
+      "option": "WITH_XC_FDOSECRETS",
+      "reason": "minimal 模式只保留核心构建"
+    },
+    {
+      "option": "WITH_XC_KEESHARE",
+      "reason": "minimal 模式只保留核心构建"
+    },
+    {
+      "option": "WITH_XC_NETWORKING",
+      "reason": "minimal 模式只保留核心构建"
+    },
+    {
+      "option": "WITH_XC_SSHAGENT",
+      "reason": "minimal 模式只保留核心构建"
+    },
+    {
+      "option": "WITH_XC_UPDATECHECK",
+      "reason": "minimal 模式只保留核心构建"
+    },
+    {
+      "option": "WITH_XC_X11",
+      "reason": "minimal 模式只保留核心构建"
+    },
+    {
+      "option": "WITH_XC_YUBIKEY",
+      "reason": "minimal 模式只保留核心构建"
+    }
+  ],
+  "enabled_features": [],
+  "unknown_deps": [],
+  "preconditions": [
+    "源码目录可读且包含 CMakeLists.txt",
+    "cmake >= 3.16，ninja 可用",
+    "gcc/g++ 可用",
+    "可执行 sudo apt-get install（或依赖已预装）"
+  ],
+  "risks": [],
+  "confidence": 0.9
+}

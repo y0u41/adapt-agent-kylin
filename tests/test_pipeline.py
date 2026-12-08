@@ -1,4 +1,5 @@
 import json
+import sys
 
 import adapt_agent.pipeline as pipeline
 from adapt_agent.pipeline import AdaptOptions, run_adapt
@@ -101,3 +102,12 @@ def test_manifest_gate_reads_bootstrap_and_blocks_not_ready(tmp_path, monkeypatc
     (boot / "bootstrap.json").write_text(json.dumps({"ready": False}), encoding="utf-8")
     with pytest.raises(RuntimeError, match="bootstrap 未通过"):
         pipeline.AdaptPipeline(opts)._check_manifest_gate()
+
+
+def test_run_capture_returns_partial_output_on_timeout():
+    code, out, _ = pipeline._run_capture(
+        [sys.executable, "-c", "import time; print('hello', flush=True); time.sleep(5)"],
+        timeout=1,
+    )
+    assert code == 124
+    assert "hello" in out

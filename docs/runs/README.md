@@ -38,6 +38,8 @@ docs/runs/
 - 日志只保留尾部摘要；
 - 源码不进仓库。
 
+`.gitignore` 已排除 `docs/runs/**/{build,stage,dist,logs}/`，因此即使误拷大目录也不会入库。
+
 ## 门禁检查（归档前自检）
 
 ```bash
