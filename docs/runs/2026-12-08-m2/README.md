@@ -33,7 +33,7 @@ audit/llm-calls.jsonl 通过合规扫描
 - [x] `decision-log.jsonl` 无 `pending`；
 - [x] 报告展示 provider + 模型名；
 - [x] 报告 8 章；
-- [ ] M1 离线回归（`ADAPT_LLM=off`，full 15/15）；
+- [x] M1 离线回归（`ADAPT_LLM=off`，full 15/15）；
 - [ ] Skill 安装检查（`install_skill.py --check`）。
 
 ## 证据
@@ -48,7 +48,28 @@ b-minizip-diagnose/
 c-coverage-diagnose/
   state.json plan.json verify.json software-profile.json report.md
   decision-log.jsonl audit/ diagnosis/0001-configure.json
+m1-offline/
+  state.json plan.json verify.json software-profile.json report.md
+  decision-log.jsonl logs/configure.log logs/build.log
 ```
+
+## M1 离线回归
+
+`ADAPT_LLM=off`，full 模式：
+
+```text
+status = ok
+build = ok
+llm.calls = 0
+profile = 15/15
+install_ok = true
+version = KeePassXC 2.7.4-snapshot
+ldd_missing = []
+report = 8 章
+pending = 0
+```
+
+证明 M2 的 LLM 接入没有改变无模型时的 M1 行为。
 
 ## 备注
 

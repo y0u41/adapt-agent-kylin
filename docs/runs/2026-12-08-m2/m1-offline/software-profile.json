@@ -1,0 +1,824 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "package": "keepassxc",
+    "id": "org.keepassxc.KeePassXC",
+    "name": "KeePassXC",
+    "generic_name": "Password Manager",
+    "version": "2.7.4",
+    "vendor": "KeePassXC Team",
+    "summary": "Community-driven port of the Windows application “KeePass Password Safe”",
+    "description": "KeePassXC is an application for people with extremely high demands on secure personal data management. It has a light interface, is cross-platform and published under the terms of the GNU General Public License. KeePassXC ist eine Anwendung für Menschen, die extrem hohe Anforderungen an die sichere Verwaltung von persönlichen Daten stellen. Sie hat eine leichtgewichtige Benutzeroberfläche, ist auf vielen verschiedenen Plattformen verfügbar und wird unter den Bedingungen der GNU General Public License veröffentlicht.",
+    "license": "GPL-3.0+",
+    "homepage": "https://keepassxc.org",
+    "categories": "Utility;Security;Qt;",
+    "mimetypes": "application/x-keepass2;"
+  },
+  "desktop": {
+    "file": "/data/work/adapt/m2-offline/stage/usr/share/applications/org.keepassxc.KeePassXC.desktop",
+    "entry": {
+      "Name": "KeePassXC",
+      "GenericName": "Password Manager",
+      "GenericName[ar]": "مدير كلمات المرور",
+      "GenericName[bg]": "Мениджър на пароли",
+      "GenericName[ca]": "Gestor de contrasenyes",
+      "GenericName[cs]": "Aplikace pro správu hesel",
+      "GenericName[da]": "Adgangskodehåndtering",
+      "GenericName[de]": "Passwortverwaltung",
+      "GenericName[es]": "Gestor de contraseñas",
+      "GenericName[et]": "Paroolihaldur",
+      "GenericName[fi]": "Salasanamanageri",
+      "GenericName[fr]": "Gestionnaire de mot de passe",
+      "GenericName[hu]": "Jelszókezelő",
+      "GenericName[id]": "Pengelola Sandi",
+      "GenericName[it]": "Gestione password",
+      "GenericName[ja]": "パスワードマネージャー",
+      "GenericName[ko]": "암호 관리자",
+      "GenericName[lt]": "Slaptažodžių tvarkytuvė",
+      "GenericName[nb]": "Passordhåndterer",
+      "GenericName[nl]": "Wachtwoordbeheer",
+      "GenericName[pl]": "Menedżer haseł",
+      "GenericName[pt_BR]": "Gerenciador de Senhas",
+      "GenericName[pt]": "Gestor de palavras-passe",
+      "GenericName[ro]": "Manager de parole",
+      "GenericName[ru]": "Менеджер паролей",
+      "GenericName[sk]": "Správca hesiel",
+      "GenericName[sv]": "Lösenordshanterare",
+      "GenericName[th]": "แอพจัดการรหัสผ่าน",
+      "GenericName[tr]": "Parola yöneticisi",
+      "GenericName[uk]": "Розпорядник паролів",
+      "GenericName[zh_CN]": "密码管理器",
+      "GenericName[zh_TW]": "密碼管理員",
+      "Comment": "Community-driven port of the Windows application “KeePass Password Safe”",
+      "Comment[da]": "Fællesskabsdrevet port af Windows-programmet “KeePass Password Safe”",
+      "Comment[et]": "Kogukonna arendatav port Windowsi programmist KeePass Password Safe",
+      "Comment[ru]": "Разработанный сообществом порт Windows-приложения KeePass Password Safe",
+      "Exec": "keepassxc %f",
+      "TryExec": "keepassxc",
+      "Icon": "keepassxc",
+      "StartupWMClass": "keepassxc",
+      "StartupNotify": "true",
+      "Terminal": "false",
+      "Type": "Application",
+      "Version": "1.0",
+      "Categories": "Utility;Security;Qt;",
+      "MimeType": "application/x-keepass2;"
+    },
+    "actions": []
+  },
+  "appdata": {
+    "file": "/data/work/adapt/m2-offline/stage/usr/share/metainfo/org.keepassxc.KeePassXC.appdata.xml",
+    "parse_fallback": "regex",
+    "id": "org.keepassxc.KeePassXC.desktop",
+    "name": "KeePassXC",
+    "summary": "Community-driven port of the Windows application “KeePass Password Safe”",
+    "description": "KeePassXC is an application for people with extremely high demands on secure personal data management. It has a light interface, is cross-platform and published under the terms of the GNU General Public License. KeePassXC ist eine Anwendung für Menschen, die extrem hohe Anforderungen an die sichere Verwaltung von persönlichen Daten stellen. Sie hat eine leichtgewichtige Benutzeroberfläche, ist auf vielen verschiedenen Plattformen verfügbar und wird unter den Bedingungen der GNU General Public License veröffentlicht.",
+    "project_license": "GPL-3.0+",
+    "metadata_license": "CC-BY-3.0",
+    "developer_name": "KeePassXC Team",
+    "urls": {
+      "homepage": "https://keepassxc.org"
+    },
+    "categories": []
+  },
+  "binaries": [
+    {
+      "path": "usr/bin/keepassxc",
+      "size": 8136120,
+      "sha256": "e527c730460cd800e49417ec1e9c792dcccc5087801ba8cfd3570cd6796ac21a",
+      "version_output": ""
+    },
+    {
+      "path": "usr/bin/keepassxc-cli",
+      "size": 8394336,
+      "sha256": "170e945e71b11f50d21a860461d3ba1793e712925f289e4979a35ad096c18961",
+      "version_output": ""
+    },
+    {
+      "path": "usr/bin/keepassxc-proxy",
+      "size": 48976,
+      "sha256": "466f3ca6523a8f6f2bdbbc3a10b019f97661166f0c85ffab5b946889c3040448",
+      "version_output": ""
+    }
+  ],
+  "libraries": [
+    {
+      "path": "usr/lib/keepassxc/libkeepassxc-autotype-xcb.so",
+      "kind": "libraries",
+      "size": 148064,
+      "sha256": "8fdbfe31d88eed6c9c879a7ea81b56bf93db81a1fe4a70af6fdb598b1b1df543",
+      "executable": false,
+      "target": ""
+    }
+  ],
+  "runtime": {
+    "binary": "/data/work/adapt/m2-offline/stage/usr/bin/keepassxc",
+    "libraries": [],
+    "needed": [
+      "libQt5Svg.so.5",
+      "libqrencode.so.4",
+      "libQt5Concurrent.so.5",
+      "libpcsclite.so.1",
+      "libargon2.so.1",
+      "libusb-1.0.so.0",
+      "libQt5Network.so.5",
+      "libQt5Widgets.so.5",
+      "libbotan-2.so.12",
+      "libz.so.1",
+      "libminizip.so.1",
+      "libQt5DBus.so.5",
+      "libQt5X11Extras.so.5",
+      "libQt5Gui.so.5",
+      "libQt5Core.so.5",
+      "libX11.so.6",
+      "libstdc++.so.6",
+      "libm.so.6",
+      "libgcc_s.so.1",
+      "libpthread.so.0",
+      "libc.so.6"
+    ],
+    "missing": [],
+    "packages": [],
+    "ldd_exit": 127,
+    "ldd_error": "Command '['ldd', '/data/work/adapt/m2-offline/stage/usr/bin/keepassxc']' timed out after 30 seconds"
+  },
+  "ui": {
+    "source": "static",
+    "files_scanned": 59,
+    "windows": [
+      {
+        "class": "QDialog",
+        "name": "AutoTypeSelectDialog",
+        "title": "Auto-Type - KeePassXC"
+      },
+      {
+        "class": "QDialog",
+        "name": "PickcharsDialog",
+        "title": "KeePassXC - Pick Characters"
+      },
+      {
+        "class": "QDialog",
+        "name": "BrowserAccessControlDialog",
+        "title": "KeePassXC - Browser Access Request"
+      },
+      {
+        "class": "QDialog",
+        "name": "BrowserEntrySaveDialog",
+        "title": "KeePassXC-Browser Save Entry"
+      },
+      {
+        "class": "QDialog",
+        "name": "AccessControlDialog",
+        "title": "KeePassXC -  Access Request"
+      },
+      {
+        "class": "QDialog",
+        "name": "AboutDialog",
+        "title": "About KeePassXC"
+      },
+      {
+        "class": "QDialog",
+        "name": "CloneDialog",
+        "title": "Clone Entry Options"
+      },
+      {
+        "class": "QDialog",
+        "name": "IconDownloaderDialog",
+        "title": "Download Favicons"
+      },
+      {
+        "class": "QMainWindow",
+        "name": "MainWindow",
+        "title": "KeePassXC"
+      },
+      {
+        "class": "QDialog",
+        "name": "TotpSetupDialog",
+        "title": "Setup TOTP"
+      },
+      {
+        "class": "QDialog",
+        "name": "UpdateCheckDialog",
+        "title": "Checking for updates"
+      },
+      {
+        "class": "QDialog",
+        "name": "ExportDialog",
+        "title": "Export options"
+      }
+    ],
+    "menus": [
+      {
+        "name": "menuFile",
+        "title": "&Database"
+      },
+      {
+        "name": "menuRecentDatabases",
+        "title": "&Recent Databases"
+      },
+      {
+        "name": "menuImport",
+        "title": "&Import"
+      },
+      {
+        "name": "menuExport",
+        "title": "&Export"
+      },
+      {
+        "name": "menu_Quit",
+        "title": "&Quit"
+      },
+      {
+        "name": "menuHelp",
+        "title": "&Help"
+      },
+      {
+        "name": "menuEntries",
+        "title": "&Entries"
+      },
+      {
+        "name": "menuEntryCopyAttribute",
+        "title": "Copy Att&ribute"
+      },
+      {
+        "name": "menuEntryTotp",
+        "title": "TOTP"
+      },
+      {
+        "name": "menuTags",
+        "title": "Tags"
+      },
+      {
+        "name": "menuGroups",
+        "title": "&Groups"
+      },
+      {
+        "name": "menuTools",
+        "title": "&Tools"
+      },
+      {
+        "name": "menuView",
+        "title": "View"
+      },
+      {
+        "name": "menuTheme",
+        "title": "Theme"
+      }
+    ],
+    "actions": [
+      {
+        "name": "searchIcon",
+        "text": "Search"
+      },
+      {
+        "name": "clearIcon",
+        "text": "Clear"
+      },
+      {
+        "name": "actionQuit",
+        "text": "&Quit"
+      },
+      {
+        "name": "actionAbout",
+        "text": "&About"
+      },
+      {
+        "name": "actionCheckForUpdates",
+        "text": "&Check for Updates"
+      },
+      {
+        "name": "actionDatabaseOpen",
+        "text": "&Open Database…"
+      },
+      {
+        "name": "actionDatabaseSave",
+        "text": "&Save Database"
+      },
+      {
+        "name": "actionDatabaseClose",
+        "text": "&Close Database"
+      },
+      {
+        "name": "actionDatabaseNew",
+        "text": "&New Database…"
+      },
+      {
+        "name": "actionDatabaseMerge",
+        "text": "&Merge From Database…"
+      },
+      {
+        "name": "actionEntryNew",
+        "text": "&New Entry…"
+      },
+      {
+        "name": "actionEntryEdit",
+        "text": "&Edit Entry…"
+      },
+      {
+        "name": "actionEntryDelete",
+        "text": "&Delete Entry…"
+      },
+      {
+        "name": "actionGroupNew",
+        "text": "&New Group…"
+      },
+      {
+        "name": "actionGroupEdit",
+        "text": "&Edit Group…"
+      },
+      {
+        "name": "actionGroupDelete",
+        "text": "&Delete Group…"
+      },
+      {
+        "name": "actionGroupDownloadFavicons",
+        "text": "Download All &Favicons…"
+      },
+      {
+        "name": "actionGroupSortAsc",
+        "text": "Sort &A-Z"
+      },
+      {
+        "name": "actionGroupSortDesc",
+        "text": "Sort &Z-A"
+      },
+      {
+        "name": "actionDatabaseSaveAs",
+        "text": "Sa&ve Database As…"
+      },
+      {
+        "name": "actionDatabaseSecurity",
+        "text": "Database &Security…"
+      },
+      {
+        "name": "actionReports",
+        "text": "Database &Reports…"
+      },
+      {
+        "name": "actionDatabaseSettings",
+        "text": "&Database Settings…"
+      },
+      {
+        "name": "actionEntryClone",
+        "text": "&Clone Entry…"
+      },
+      {
+        "name": "actionEntryMoveUp",
+        "text": "Move u&p"
+      },
+      {
+        "name": "actionEntryMoveDown",
+        "text": "Move do&wn"
+      },
+      {
+        "name": "actionEntryCopyUsername",
+        "text": "Copy &Username"
+      },
+      {
+        "name": "actionEntryCopyPassword",
+        "text": "Copy &Password"
+      },
+      {
+        "name": "actionSettings",
+        "text": "&Settings"
+      },
+      {
+        "name": "actionPasswordGenerator",
+        "text": "&Password Generator"
+      },
+      {
+        "name": "actionEntryAutoType",
+        "text": "Perform &Auto-Type"
+      },
+      {
+        "name": "actionEntryAutoTypeUsername",
+        "text": "{USERNAME}"
+      },
+      {
+        "name": "actionEntryAutoTypeUsernameEnter",
+        "text": "{USERNAME}{ENTER}"
+      },
+      {
+        "name": "actionEntryAutoTypePassword",
+        "text": "{PASSWORD}"
+      },
+      {
+        "name": "actionEntryAutoTypePasswordEnter",
+        "text": "{PASSWORD}{ENTER}"
+      },
+      {
+        "name": "actionEntryAutoTypeTOTP",
+        "text": "{TOTP}"
+      },
+      {
+        "name": "actionEntryDownloadIcon",
+        "text": "Download &Favicon"
+      },
+      {
+        "name": "actionEntryOpenUrl",
+        "text": "Open &URL"
+      },
+      {
+        "name": "actionLockDatabase",
+        "text": "&Lock Database"
+      },
+      {
+        "name": "actionLockAllDatabases",
+        "text": "Lock &All Databases"
+      },
+      {
+        "name": "actionEntryCopyTitle",
+        "text": "&Title"
+      },
+      {
+        "name": "actionEntryCopyURL",
+        "text": "&URL"
+      },
+      {
+        "name": "actionEntryCopyNotes",
+        "text": "&Notes"
+      },
+      {
+        "name": "actionExportCsv",
+        "text": "&CSV File…"
+      },
+      {
+        "name": "actionExportHtml",
+        "text": "&HTML File…"
+      },
+      {
+        "name": "actionImportKeePass1",
+        "text": "KeePass 1 Database…"
+      },
+      {
+        "name": "actionImportOpVault",
+        "text": "1Password Vault…"
+      },
+      {
+        "name": "actionImportCsv",
+        "text": "CSV File…"
+      },
+      {
+        "name": "actionEntryTotp",
+        "text": "Show TOTP"
+      },
+      {
+        "name": "actionEntryTotpQRCode",
+        "text": "Show QR Code"
+      },
+      {
+        "name": "actionEntrySetupTotp",
+        "text": "Set up TOTP…"
+      },
+      {
+        "name": "actionEntryCopyTotp",
+        "text": "Copy &TOTP"
+      },
+      {
+        "name": "actionEntryCopyPasswordTotp",
+        "text": "Copy Password and TOTP"
+      },
+      {
+        "name": "actionGroupEmptyRecycleBin",
+        "text": "E&mpty recycle bin"
+      },
+      {
+        "name": "actionDonate",
+        "text": "&Donate"
+      },
+      {
+        "name": "actionBugReport",
+        "text": "Report a &Bug"
+      },
+      {
+        "name": "actionGettingStarted",
+        "text": "&Getting Started"
+      },
+      {
+        "name": "actionOnlineHelp",
+        "text": "&Online Help"
+      },
+      {
+        "name": "actionUserGuide",
+        "text": "&User Guide"
+      },
+      {
+        "name": "actionKeyboardShortcuts",
+        "text": "&Keyboard Shortcuts"
+      },
+      {
+        "name": "actionDatabaseSaveBackup",
+        "text": "Save Database Backup…"
+      },
+      {
+        "name": "actionEntryAddToAgent",
+        "text": "Add key to SSH Agent"
+      },
+      {
+        "name": "actionEntryRemoveFromAgent",
+        "text": "Remove key from SSH Agent"
+      },
+      {
+        "name": "actionCompactMode",
+        "text": "Compact Mode"
+      },
+      {
+        "name": "actionThemeAuto",
+        "text": "Automatic"
+      },
+      {
+        "name": "actionThemeLight",
+        "text": "Light"
+      },
+      {
+        "name": "actionThemeDark",
+        "text": "Dark"
+      },
+      {
+        "name": "actionThemeClassic",
+        "text": "Classic (Platform-native)"
+      },
+      {
+        "name": "actionShowToolbar",
+        "text": "Show Toolbar"
+      },
+      {
+        "name": "actionShowPreviewPanel",
+        "text": "Show Preview Panel"
+      },
+      {
+        "name": "actionAlwaysOnTop",
+        "text": "Always on Top"
+      },
+      {
+        "name": "actionHideUsernames",
+        "text": "Hide Usernames"
+      },
+      {
+        "name": "actionHidePasswords",
+        "text": "Hide Passwords"
+      },
+      {
+        "name": "actionEntryAutoTypeSequence",
+        "text": "{USERNAME}{TAB}{PASSWORD}{ENTER}"
+      },
+      {
+        "name": "actionGroupClone",
+        "text": "Clone Group..."
+      },
+      {
+        "name": "actionEntryRestore",
+        "text": "Restore Entry(s)"
+      },
+      {
+        "name": "actionLockDatabaseToolbar",
+        "text": "&Lock Database"
+      },
+      {
+        "name": "actionExportXML",
+        "text": "&XML File…"
+      },
+      {
+        "name": "searchIcon",
+        "text": "Search"
+      },
+      {
+        "name": "helpIcon",
+        "text": "Search Help"
+      },
+      {
+        "name": "saveIcon",
+        "text": "Save Search"
+      }
+    ],
+    "widget_classes": {
+      "QLabel": 198,
+      "QCheckBox": 113,
+      "QWidget": 97,
+      "QPushButton": 86,
+      "QComboBox": 38,
+      "QGroupBox": 38,
+      "QLineEdit": 34,
+      "QSpinBox": 20,
+      "QToolButton": 19,
+      "QRadioButton": 18,
+      "MessageWidget": 14,
+      "QMenu": 14,
+      "QDialogButtonBox": 13,
+      "QTableView": 13,
+      "QDialog": 11,
+      "QProgressBar": 9,
+      "QStackedWidget": 9,
+      "PasswordWidget": 8,
+      "QScrollArea": 7,
+      "QTabWidget": 7,
+      "QPlainTextEdit": 5,
+      "ElidedLabel": 4,
+      "QListView": 4,
+      "CategoryListWidget": 3,
+      "QListWidget": 3,
+      "QSlider": 3,
+      "QTextEdit": 3,
+      "QTreeView": 3,
+      "EntryAttachmentsWidget": 2,
+      "QDateTimeEdit": 2,
+      "QFrame": 2,
+      "QTableWidget": 2,
+      "QTreeWidget": 2,
+      "TagsEdit": 2,
+      "ApplicationSettingsWidget": 1,
+      "AttributesListView": 1,
+      "AutoTypeMatchView": 1,
+      "DatabaseTabWidget": 1,
+      "KPToolBar": 1,
+      "Line": 1,
+      "PasswordGeneratorWidget": 1,
+      "QMainWindow": 1,
+      "QMenuBar": 1,
+      "QSplitter": 1,
+      "QWizardPage": 1,
+      "ShortcutWidget": 1,
+      "URLEdit": 1,
+      "WelcomeWidget": 1,
+      "WindowSelectComboBox": 1
+    },
+    "main_window_actions": {
+      "file": "/data/work/baseline/keepassxc-2.7.4/src/gui/MainWindow.cpp",
+      "menus": [],
+      "actions": [
+        "m_ui->actionEntryCopyUsername",
+        "m_ui->actionEntryCopyPassword",
+        "m_ui->menuEntryCopyAttribute->menuAction(",
+        "m_ui->menuEntryTotp->menuAction(",
+        "m_ui->menuTags->menuAction(",
+        "m_ui->actionEntryAutoType",
+        "m_ui->actionEntryEdit",
+        "m_ui->actionEntryClone",
+        "m_ui->actionEntryDelete",
+        "m_ui->actionEntryNew",
+        "m_ui->actionEntryMoveUp",
+        "m_ui->actionEntryMoveDown",
+        "m_ui->actionEntryOpenUrl",
+        "m_ui->actionEntryDownloadIcon",
+        "m_ui->actionEntryRestore",
+        "m_ui->actionEntryAutoTypeSequence",
+        "m_ui->actionEntryAutoTypeUsername",
+        "m_ui->actionEntryAutoTypeUsernameEnter",
+        "m_ui->actionEntryAutoTypePassword",
+        "m_ui->actionEntryAutoTypePasswordEnter",
+        "m_ui->actionEntryAutoTypeTOTP",
+        "m_ui->actionLockAllDatabases",
+        "m_ui->actionEntryAddToAgent",
+        "m_ui->actionEntryRemoveFromAgent",
+        "tr(\"Clear history",
+        "tr(\"Don't show again for this version",
+        "hidePreRelWarn",
+        "database",
+        "action",
+        "m_clearHistoryAction",
+        "key",
+        "icons(",
+        "tr(\"No Tags",
+        "tr(\"Toggle window",
+        "actionToggle",
+        "tr(\"Quit KeePassXC",
+        "actionQuit",
+        "m_ui->actionQuit",
+        "m_ui->actionThemeAuto",
+        "m_ui->actionThemeLight",
+        "m_ui->actionThemeDark",
+        "m_ui->actionThemeClassic"
+      ],
+      "window_titles": [
+        "windowTitle"
+      ]
+    },
+    "note": "静态解析 .ui 与源码，未启动 GUI；运行时控件树留作增强项"
+  },
+  "features": {
+    "feature_mode": "full",
+    "enabled": [
+      "WITH_XC_AUTOTYPE",
+      "WITH_XC_BROWSER",
+      "WITH_XC_FDOSECRETS",
+      "WITH_XC_KEESHARE",
+      "WITH_XC_NETWORKING",
+      "WITH_XC_SSHAGENT",
+      "WITH_XC_UPDATECHECK",
+      "WITH_XC_X11",
+      "WITH_XC_YUBIKEY"
+    ],
+    "disabled": [],
+    "cmake_args": [
+      "-G",
+      "Ninja",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DWITH_TESTS=OFF",
+      "-DWITH_XC_DOCS=OFF",
+      "-DWITH_XC_ALL=ON"
+    ]
+  },
+  "environment": {
+    "os_release": "NAME=\"Kylin\"\nVERSION=\"银河麒麟桌面操作系统V10 SP1\"\nVERSION_US=\"Kylin Linux Desktop V10 SP1\"\nID=kylin\nID_LIKE=debian\nPRETTY_NAME=\"Kylin V10 SP1\"\nVERSION_ID=\"v10\"\nHOME_URL=\"http://www.kylinos.cn/\"\nSUPPORT_URL=\"http://www.kylinos.cn/support/technology.html\"\nBUG_REPORT_URL=\"http://www.kylinos.cn/\"\nPRIVACY_POLICY_URL=\"http://www.kylinos.cn\"\nVERSION_CODENAME=kylin\nUBUNTU_CODENAME=kylin\nPROJECT_CODENAME=V10SP1\nKYLIN_RELEASE_ID=\"2503\"",
+    "kernel": "5.4.18-171-generic",
+    "qt": "5.12.12"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "share"
+  ],
+  "evidence": {
+    "repo_profile": "repo-profile.json",
+    "artifacts": "artifacts.json",
+    "ui_files": [
+      "src/autotype/AutoTypeSelectDialog.ui",
+      "src/autotype/PickcharsDialog.ui",
+      "src/browser/BrowserAccessControlDialog.ui",
+      "src/browser/BrowserEntrySaveDialog.ui",
+      "src/browser/BrowserSettingsWidget.ui",
+      "src/fdosecrets/widgets/AccessControlDialog.ui",
+      "src/fdosecrets/widgets/DatabaseSettingsWidgetFdoSecrets.ui",
+      "src/fdosecrets/widgets/SettingsWidgetFdoSecrets.ui",
+      "src/gui/AboutDialog.ui",
+      "src/gui/ApplicationSettingsWidgetGeneral.ui",
+      "src/gui/ApplicationSettingsWidgetSecurity.ui",
+      "src/gui/CategoryListWidget.ui",
+      "src/gui/CloneDialog.ui",
+      "src/gui/DatabaseOpenWidget.ui",
+      "src/gui/EditWidget.ui",
+      "src/gui/EditWidgetIcons.ui",
+      "src/gui/EditWidgetProperties.ui",
+      "src/gui/EntryPreviewWidget.ui",
+      "src/gui/IconDownloaderDialog.ui",
+      "src/gui/MainWindow.ui"
+    ]
+  },
+  "completeness": {
+    "score": 1.0,
+    "passed": 15,
+    "total": 15,
+    "items": [
+      {
+        "name": "identity.name",
+        "ok": true
+      },
+      {
+        "name": "identity.version",
+        "ok": true
+      },
+      {
+        "name": "identity.summary",
+        "ok": true
+      },
+      {
+        "name": "identity.license",
+        "ok": true
+      },
+      {
+        "name": "identity.homepage",
+        "ok": true
+      },
+      {
+        "name": "desktop.file",
+        "ok": true
+      },
+      {
+        "name": "desktop.exec",
+        "ok": true
+      },
+      {
+        "name": "desktop.icon",
+        "ok": true
+      },
+      {
+        "name": "desktop.categories",
+        "ok": true
+      },
+      {
+        "name": "binary.main",
+        "ok": true
+      },
+      {
+        "name": "binary.sha256",
+        "ok": true
+      },
+      {
+        "name": "runtime.deps",
+        "ok": true
+      },
+      {
+        "name": "ui.windows",
+        "ok": true
+      },
+      {
+        "name": "ui.actions",
+        "ok": true
+      },
+      {
+        "name": "features",
+        "ok": true
+      }
+    ]
+  }
+}
