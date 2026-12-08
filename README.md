@@ -57,7 +57,7 @@ src/adapt_agent/
   data/deps-kb.json  依赖映射知识库（可扩展）
 run.sh          一键入口（分析 + configure + adapt）
 tests/          单元测试（pytest）
-docs/           环境指南、复赛计划、执行卡、决策记录
+docs/           环境指南、复赛 M1/M2 计划、执行卡、决策记录
 scripts/        可复现脚本
 ```
 
@@ -69,7 +69,8 @@ scripts/        可复现脚本
 | `docs/Tech_Design.md` | 技术设计：架构、数据模型、错误分类、策略库、安全边界 |
 | `docs/AGENTS.md` | 智能体规范：角色、契约、上下文包、护栏、评估 |
 | `docs/Build.md` | 构建与运行：本工具 + 目标软件基线协议 |
-| `docs/plans/复赛计划.md` | 复赛目标、评分映射、差距、里程碑、验收 |
+| `docs/plans/复赛M1.md` | M1 目标、评分映射、差距、里程碑、验收 |
+| `docs/plans/复赛M2.md` | M2 LLM/Agent 计划、Tier-1 契约、受控场景、验收门禁 |
 | `docs/复赛执行卡.md` | VM 上跑通 M1 的操作步骤与排查 |
 | `docs/plans/初赛计划.md` | 初赛 14 天排期（历史） |
 | `docs/环境配置指南.md` | 麒麟虚拟机与工具链配置 |
