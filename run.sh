@@ -82,7 +82,9 @@ while [ $# -gt 0 ]; do
     --manifest)  MANIFEST="${2:?--manifest 需要参数}"; shift 2 ;;
     --allow-unverified) ALLOW_UNVERIFIED=1; shift ;;
     --extra-cmake-arg) EXTRA_CMAKE_ARGS+=("${2:?--extra-cmake-arg 需要参数}"); shift 2 ;;
+    --extra-cmake-arg=*) EXTRA_CMAKE_ARGS+=("${1#*=}"); shift ;;
     --skip-package) SKIP_PACKAGES+=("${2:?--skip-package 需要参数}"); shift 2 ;;
+    --skip-package=*) SKIP_PACKAGES+=("${1#*=}"); shift ;;
     --no-rule-repair) NO_RULE_REPAIR=1; shift ;;
     --extra-package) EXTRA_PKGS+=("${2:?--extra-package 需要参数}"); shift 2 ;;
     --configure-timeout) CONFIGURE_TIMEOUT="${2:?需要参数}"; shift 2 ;;

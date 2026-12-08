@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bash
+#!/usr/bin/env bash
 # 在 VM 上跑 M2 三个受控场景。
 #
 # 前置：

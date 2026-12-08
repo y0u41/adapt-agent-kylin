@@ -15,7 +15,7 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
-from typing import Callable
+from typing import Callable, Tuple, Union
 
 from .audit import LLMCallAudit, sha256_text
 from .context import redact
@@ -24,7 +24,7 @@ DEFAULT_PROVIDER = "deepseek"
 DEFAULT_BASE_URL = "https://api.deepseek.com/v1"
 DEFAULT_MODEL = "DeepSeek V4.1 Flash 1017"
 
-Transport = Callable[[str, dict, dict, int], tuple[int, dict | str]]
+Transport = Callable[[str, dict, dict, int], Tuple[int, Union[dict, str]]]
 
 
 @dataclass
