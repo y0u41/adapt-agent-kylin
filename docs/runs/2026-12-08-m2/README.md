@@ -34,7 +34,7 @@ audit/llm-calls.jsonl 通过合规扫描
 - [x] 报告展示 provider + 模型名；
 - [x] 报告 8 章；
 - [x] M1 离线回归（`ADAPT_LLM=off`，full 15/15）；
-- [ ] Skill 安装检查（`install_skill.py --check`）。
+- [x] Skill 安装检查（6 个目标全部 `present`）。
 
 ## 证据
 
@@ -51,6 +51,7 @@ c-coverage-diagnose/
 m1-offline/
   state.json plan.json verify.json software-profile.json report.md
   decision-log.jsonl logs/configure.log logs/build.log
+skill-check.md
 ```
 
 ## M1 离线回归
