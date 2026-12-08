@@ -12,6 +12,7 @@ LLM 版后续只替换 `source` 与 `confidence`，输出契约保持不变。
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -92,6 +93,27 @@ def _installed_dep_names(diff_result: DiffResult) -> set[str]:
     return {i.name for i in diff_result.items if i.status == "ok"}
 
 
+def _guard_by_name(profile: RepoProfile) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for dep in profile.find_packages:
+        if dep.guarded_by:
+            out.setdefault(dep.name, dep.guarded_by)
+    return out
+
+
+def _guard_disabled(guard: str, disabled: set[str], enabled: set[str], name: str) -> bool:
+    """依赖是否被本次关闭的特性守卫。"""
+    if name in {"X11", "Qt5X11Extras"} and disabled & {"WITH_XC_X11", "WITH_XC_AUTOTYPE"}:
+        return True
+    for option in re.findall(r"WITH_XC_[A-Z0-9_]+", guard or ""):
+        if option in disabled:
+            return True
+        # 默认关闭/本次未启用的特性，不应为它装依赖
+        if option in FEATURE_DEPS and option not in enabled:
+            return True
+    return False
+
+
 def _missing_optional_apt(diff_result: DiffResult, required: dict[str, bool]) -> list[str]:
     out: list[str] = []
     for item in diff_result.items:
@@ -136,6 +158,9 @@ def build_plan(
     # Qt5 工程普遍需要 Svg 组件；find_package 的 COMPONENTS 可能是变量，静态解析取不到
     if any(d.name == "Qt5" for d in profile.find_packages):
         install.add("libqt5svg5-dev")
+    # full/auto 会打开 YubiKey；其内置 ykcore 用 libusb-1.0，不属于 find_package 声明
+    if feature_mode in {"full", "auto"}:
+        install.add("libusb-1.0-0-dev")
     if extra_packages:
         install.update(extra_packages)
 
@@ -186,6 +211,20 @@ def build_plan(
                             "reason": "可选特性，依赖未满足：%s" % "、".join(missing),
                         }
                     )
+
+    # AutoType/X11 打开时，NixUtils.cpp 会 include Qt 私有头 qpa/qplatformnativeinterface.h
+    if {"WITH_XC_X11", "WITH_XC_AUTOTYPE"} & set(enabled):
+        install.add("qtbase5-private-dev")
+
+    # 关闭的特性不需要为它装依赖：例如 minimal 关掉 YubiKey 就不装 PCSC，
+    # 关掉 KeeShare 就不装 Minizip，关掉 AutoType/X11 就不装 X11 相关包。
+    disabled_options = {d["option"] for d in disabled}
+    enabled_options = set(enabled)
+    guards = _guard_by_name(profile)
+    for item in diff_result.items:
+        if _guard_disabled(guards.get(item.name, ""), disabled_options, enabled_options, item.name):
+            for pkg in item.apt:
+                install.discard(pkg)
 
     unknown = [
         {"name": i.name, "evidence": i.evidence, "note": i.note}

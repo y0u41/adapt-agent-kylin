@@ -56,6 +56,8 @@ class AdaptOptions:
     verify: bool = True
     env_replay: str | None = None
     kb: str | None = None
+    manifest: str | None = None
+    allow_unverified: bool = False
     extra_packages: list[str] = field(default_factory=list)
     configure_timeout: int = 300
     build_timeout: int = 7200
@@ -78,6 +80,7 @@ HEADER_PACKAGES = {
     "X11/": "libx11-dev",
     "X11/extensions/XTest.h": "libxtst-dev",
     "X11/extensions/XInput2.h": "libxi-dev",
+    "qpa/qplatformnativeinterface.h": "qtbase5-private-dev",
 }
 
 LIB_PACKAGES = {
@@ -206,8 +209,76 @@ class AdaptPipeline:
         self.save_state()
 
     # ---------- phases ----------
+    def _manifest_candidates(self) -> list[Path]:
+        candidates: list[Path] = []
+        if self.opt.manifest:
+            candidates.append(Path(self.opt.manifest))
+        candidates.append(self.out.parent / "bootstrap" / "env-manifest.json")
+        candidates.append(self.out / "env-manifest.json")
+        return candidates
+
+    def _check_manifest_gate(self) -> None:
+        """bootstrap 门禁：没有通过校验的 env-manifest 就不允许构建。"""
+        if self.opt.manifest:
+            manifest_path = Path(self.opt.manifest)
+            if not manifest_path.exists():
+                raise RuntimeError("指定的 env-manifest 不存在: %s" % manifest_path)
+        else:
+            manifest_path = next(
+                (p for p in self._manifest_candidates() if p.exists()), None
+            )
+        if manifest_path is None:
+            raise RuntimeError(
+                "缺少 env-manifest，拒绝构建。先运行：\n"
+                "  bash run.sh bootstrap --src %s --out %s"
+                % (self.src, self.out.parent / "bootstrap")
+            )
+        from .env_manifest import load_manifest, validate_manifest
+        from .verify_env import verify
+
+        manifest = load_manifest(manifest_path)
+        problems = validate_manifest(manifest)
+        if problems:
+            raise RuntimeError("env-manifest 校验失败：%s" % "；".join(problems))
+        expected_root = (manifest.get("source") or {}).get("root", "")
+        if expected_root and Path(expected_root).resolve() != self.src:
+            raise RuntimeError(
+                "env-manifest 对应源码 %s，与当前 %s 不一致；请重跑 bootstrap"
+                % (expected_root, self.src)
+            )
+
+        bootstrap_path = manifest_path.parent / "bootstrap.json"
+        if bootstrap_path.exists():
+            try:
+                bootstrap = json.loads(bootstrap_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                bootstrap = {}
+            if bootstrap and not bootstrap.get("ready", False):
+                raise RuntimeError(
+                    "bootstrap 未通过（%s）；先修复环境再构建" % bootstrap_path
+                )
+
+        mode = "full" if self.opt.feature_mode in {"full", "auto"} else "minimal"
+        result = verify(manifest, mode, src=self.src)
+        (self.out / "verify-env.json").write_text(
+            json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        self.state["manifest"] = {
+            "path": str(manifest_path),
+            "hash": manifest.get("manifest_hash", ""),
+            "tool_version": manifest.get("tool_version", ""),
+            "profile": mode,
+            "verify_ok": result.get("ok", False),
+        }
+        if not result.get("ok"):
+            raise RuntimeError(
+                "环境不满足 %s 构建：%s" % (mode, "；".join(result.get("failures", [])))
+            )
+
     def preflight(self) -> None:
         t0 = time.monotonic()
+        if not self.opt.dry_run and not self.opt.allow_unverified:
+            self._check_manifest_gate()
         problems: list[str] = []
         warnings: list[str] = []
         if not self.src.is_dir():
@@ -222,21 +293,7 @@ class AdaptPipeline:
         free = shutil.disk_usage(self.out).free if self.out.exists() else 0
         if free and free < 2 * 1024**3:
             problems.append("输出目录可用空间不足 2 GB")
-        if self.opt.install_deps and not self.opt.dry_run:
-            if which("sudo") is None:
-                problems.append("缺少 sudo，无法自动安装依赖")
-            else:
-                # 用与实际安装完全相同的命令风格探测，避免 sudoers 只放行 true 的假阳性
-                code, out, err = _run_capture(
-                    ["sudo", "-n", "env", "DEBIAN_FRONTEND=noninteractive", "true"]
-                )
-                if code != 0:
-                    detail = (err or out).strip().splitlines()
-                    detail_text = detail[-1] if detail else "sudo -n 失败"
-                    problems.append(
-                        "sudo 未配置免密（实际安装命令无法执行）：%s；"
-                        "请按 docs/复赛执行卡.md 第 0.4 节配置 NOPASSWD" % detail_text
-                    )
+
         if not self.opt.dry_run:
             src_hash = hash_tree(self.src)
             self.state["source_sha256"] = src_hash
@@ -306,15 +363,35 @@ class AdaptPipeline:
         if not self.opt.install_deps:
             self.mark("install", "skipped", reason="--no-install-deps")
             return
+        installed_apt = set((self.env or {}).get("apt", {}))
+        packages = [p for p in packages if p not in installed_apt]
         if not packages:
-            self.mark("install", "skipped", reason="无需安装")
+            self.mark("install", "skipped", reason="依赖均已安装")
             return
+        if which("sudo") is None:
+            raise RuntimeError(
+                "需要安装依赖但缺少 sudo：%s；请预装后加 --no-install-deps"
+                % " ".join(packages)
+            )
+        code, out, err = _run_capture(
+            ["sudo", "-n", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "--version"]
+        )
+        if code != 0:
+            detail = (err or out).strip().splitlines()
+            detail_text = detail[-1] if detail else "sudo -n 失败"
+            raise RuntimeError(
+                "需要安装依赖但 sudo 未配置免密：%s；"
+                "请按 docs/复赛执行卡.md 第 0.4 节配置 NOPASSWD，"
+                "或预装后加 --no-install-deps" % detail_text
+            )
         result = self._apt_install(packages, "logs/install-deps.log")
         installed = set(packages) if result.ok else set()
         self._backfill_decisions(installed, result.ok)
         if not result.ok:
             self.mark("install", "fail", duration_s=round(time.monotonic() - t0, 3), exit_code=result.exit_code, log=result.log)
-            raise RuntimeError("依赖安装失败，见 %s" % result.log)
+            tail = [line for line in (result.tail or "").splitlines() if line.strip()][-8:]
+            detail = "；".join(tail) if tail else "无日志输出"
+            raise RuntimeError("依赖安装失败（%s）：%s" % (result.log, detail))
         # 安装后重新探测、重新差异、重新计划
         env_dict = json.loads(
             dump_env(probe(), self.out / "env-snapshot.json").read_text(encoding="utf-8")
@@ -419,6 +496,9 @@ class AdaptPipeline:
         for pattern in MISSING_DEP_PATTERNS:
             names.extend(pattern.findall(text))
         packages: list[str] = []
+        # YubiKey 内置 ykcore 的 libusb 检查不是 find_package，单独兜底
+        if "libusb-1.0 dev package required" in text:
+            packages.append("libusb-1.0-0-dev")
         for name in dict.fromkeys(names):
             entry = _kb_lookup(self.kb, name)
             if entry:
@@ -689,6 +769,7 @@ class AdaptPipeline:
             "dry_run": self.opt.dry_run,
             "fresh": self.opt.fresh,
             "install_deb": self.opt.install_deb,
+            "manifest": self.opt.manifest or "",
         }
         self.save_state()
         steps = [

@@ -10,6 +10,8 @@ venv/
 artifacts/
 *.iso
 logs/
+docs/min/
+docs/full/
 
 # 编辑器
 .vscode/

@@ -81,6 +81,26 @@ def test_parse_desktop_and_ui(tmp_path):
     assert any(a["text"] == "Open" for a in ui["actions"])
 
 
+def test_parse_appdata_tolerates_malformed_tag(tmp_path):
+    path = tmp_path / "demo.appdata.xml"
+    _write(
+        path,
+        '<component type="desktop-application">'
+        "<id>org.demo.Demo.desktop</id><name>Demo</name>"
+        "<summary>A demo</summary>"
+        "<project_license>GPL-3.0+</project_license>"
+        '<url type="homepage">https://example.org</url>'
+        "<description>Demo description.</description"
+        '<release version="1.0"><description>old</description></release>'
+        "</component>",
+    )
+    data = parse_appdata(path)
+    assert data["parse_fallback"] == "regex"
+    assert data["project_license"] == "GPL-3.0+"
+    assert data["urls"]["homepage"] == "https://example.org"
+    assert data["id"] == "org.demo.Demo.desktop"
+
+
 def test_build_profile(tmp_path):
     src = make_src(tmp_path)
     stage = make_stage(tmp_path)

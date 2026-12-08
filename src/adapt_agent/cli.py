@@ -92,6 +92,8 @@ def _cmd_adapt(args: argparse.Namespace) -> int:
         verify=not args.no_verify,
         env_replay=args.env,
         kb=args.kb,
+        manifest=args.manifest,
+        allow_unverified=args.allow_unverified,
         extra_packages=args.extra_package or [],
         configure_timeout=args.configure_timeout,
         build_timeout=args.build_timeout,
@@ -99,6 +101,41 @@ def _cmd_adapt(args: argparse.Namespace) -> int:
         max_repairs=args.max_repairs,
     )
     return run_adapt(options)
+
+
+def _cmd_bootstrap(args: argparse.Namespace) -> int:
+    from .bootstrap import BootstrapOptions, run_bootstrap
+
+    try:
+        return run_bootstrap(
+            BootstrapOptions(
+                src=args.src,
+                out=args.out,
+                profile=args.profile,
+                install=not args.no_install,
+                check_only=args.check_only,
+                ensure_swap=not args.no_swap,
+                min_swap_gb=args.min_swap_gb,
+                archive=args.archive,
+                bundle=args.bundle,
+                extra_packages=args.extra_package or [],
+            )
+        )
+    except (RuntimeError, NotADirectoryError) as exc:
+        print("bootstrap 失败: %s" % exc, file=sys.stderr)
+        return 1
+
+
+def _cmd_verify_env(args: argparse.Namespace) -> int:
+    from .verify_env import verify_file
+
+    result = verify_file(args.manifest, args.profile, src=args.src)
+    text = json.dumps(result, ensure_ascii=False, indent=2)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(text, encoding="utf-8")
+    print(text)
+    return 0 if result.get("ok") else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -135,12 +172,34 @@ def build_parser() -> argparse.ArgumentParser:
     p_adapt.add_argument("--no-verify", action="store_true", help="跳过验证阶段")
     p_adapt.add_argument("--env", help="回放环境快照 JSON")
     p_adapt.add_argument("--kb", help="替换依赖知识库 JSON")
+    p_adapt.add_argument("--manifest", help="bootstrap 生成的 env-manifest.json；缺省时自动查找 <out>/../bootstrap/")
+    p_adapt.add_argument("--allow-unverified", action="store_true", help="跳过 bootstrap 门禁（仅调试用）")
     p_adapt.add_argument("--extra-package", action="append", help="额外 apt 包，可重复")
     p_adapt.add_argument("--configure-timeout", type=int, default=300)
     p_adapt.add_argument("--build-timeout", type=int, default=7200)
     p_adapt.add_argument("--install-timeout", type=int, default=300)
     p_adapt.add_argument("--max-repairs", type=int, default=3)
     p_adapt.set_defaults(func=_cmd_adapt)
+
+    p_boot = sub.add_parser("bootstrap", help="环境准备与硬门禁：建 manifest、装依赖、检查头文件/命令/swap")
+    p_boot.add_argument("--src", required=True, help="源码目录")
+    p_boot.add_argument("--out", default="/data/work/adapt/bootstrap", help="bootstrap 输出目录")
+    p_boot.add_argument("--profile", choices=["minimal", "full"], default="full", help="按哪个模式准备环境")
+    p_boot.add_argument("--no-install", action="store_true", help="只检查，不安装依赖")
+    p_boot.add_argument("--check-only", action="store_true", help="不装包、不造 swap，只做检查")
+    p_boot.add_argument("--no-swap", action="store_true", help="不自动创建 swap")
+    p_boot.add_argument("--min-swap-gb", type=int, default=4)
+    p_boot.add_argument("--archive", help="源码压缩包路径（记录 sha256）")
+    p_boot.add_argument("--bundle", help="工具包路径（记录 sha256）")
+    p_boot.add_argument("--extra-package", action="append", help="额外 apt 包，可重复")
+    p_boot.set_defaults(func=_cmd_bootstrap)
+
+    p_verify = sub.add_parser("verify-env", help="读取 env-manifest 校验当前环境")
+    p_verify.add_argument("--manifest", required=True, help="env-manifest.json")
+    p_verify.add_argument("--profile", choices=["minimal", "full"], default="full")
+    p_verify.add_argument("--src", help="覆盖 manifest 中的源码路径")
+    p_verify.add_argument("--out", help="把结果写到 JSON 文件")
+    p_verify.set_defaults(func=_cmd_verify_env)
 
     return parser
 

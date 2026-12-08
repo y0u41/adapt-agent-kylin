@@ -28,6 +28,13 @@ def _load_json(path: Path, default):
         return default
 
 
+def _pretty_os(text: str) -> str:
+    import re
+
+    match = re.search(r'PRETTY_NAME="?([^"\n]+)', text or "")
+    return match.group(1).strip() if match else (text or "").splitlines()[0] if text else ""
+
+
 def render_adapt_report(out: str | Path) -> str:
     out = Path(out)
     repo = _load_json(out / "repo-profile.json", {})
@@ -54,6 +61,17 @@ def render_adapt_report(out: str | Path) -> str:
     completeness = software.get("completeness", {})
     summary = diff.get("summary", {})
     counts = artifacts.get("summary", {}).get("counts", {})
+    resources = env.get("resources") or {}
+    state_env = state.get("environment") or {}
+    cpu = resources.get("cpu_count") or state_env.get("cpu_count") or ""
+    mem = resources.get("mem_total_gb") or state_env.get("mem_total") or ""
+    disk_root = resources.get("disk_root_free_gb")
+    disk_data = resources.get("disk_data_free_gb")
+    disk = ""
+    if disk_root is not None:
+        disk = "根 %s GB" % disk_root
+        if disk_data is not None:
+            disk += " / data %s GB" % disk_data
 
     lines: list[str] = []
     lines.append("# KeePassXC 复赛适配报告\n")
@@ -94,12 +112,12 @@ def render_adapt_report(out: str | Path) -> str:
         _table(
             ["项", "值"],
             [
-                ["OS", env.get("os_release", "")],
+                ["OS", _pretty_os(env.get("os_release", ""))],
                 ["内核", env.get("kernel", "")],
                 ["架构", env.get("platform", "")],
-                ["CPU", env.get("resources", {}).get("cpu", "")],
-                ["内存", env.get("resources", {}).get("mem", "")],
-                ["磁盘", env.get("resources", {}).get("disk", "")],
+                ["CPU", "%s 核" % cpu if cpu else ""],
+                ["内存", "%s GB" % mem if mem else ""],
+                ["磁盘", disk],
                 ["Qt5Core", env.get("pkg_config", {}).get("Qt5Core", "")],
                 ["源码 SHA256", state.get("source_sha256", "")],
             ],

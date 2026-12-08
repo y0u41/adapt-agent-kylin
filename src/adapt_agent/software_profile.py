@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import configparser
+import html
 import json
 import re
 import subprocess
@@ -57,12 +58,49 @@ def parse_desktop(path: str | Path) -> dict:
     }
 
 
+def _regex_first(text: str, tag: str) -> str:
+    match = re.search(r"<%s(?:\s[^>]*)?>(.*?)</%s>" % (tag, tag), text, re.S | re.I)
+    if not match:
+        return ""
+    value = re.sub(r"<[^>]+>", " ", match.group(1))
+    return html.unescape(" ".join(value.split()))
+
+
+def _parse_appdata_regex(text: str, path: Path) -> dict:
+    """上游 appdata 偶有畸形闭合标签（KeePassXC 2.7.4 的 </description 就缺 >），
+    这里用保守正则提取关键字段，保证 license/homepage 不丢。"""
+    urls: dict[str, str] = {}
+    homepage = re.search(
+        r'<url\s+type="homepage"[^>]*>(.*?)</url>', text, re.S | re.I
+    )
+    if homepage:
+        urls["homepage"] = html.unescape(homepage.group(1).strip())
+    categories = [
+        html.unescape(" ".join(re.sub(r"<[^>]+>", " ", c).split()))
+        for c in re.findall(r"<category[^>]*>(.*?)</category>", text, re.S | re.I)
+    ]
+    return {
+        "file": str(path),
+        "parse_fallback": "regex",
+        "id": _regex_first(text, "id"),
+        "name": _regex_first(text, "name"),
+        "summary": _regex_first(text, "summary"),
+        "description": _regex_first(text, "description"),
+        "project_license": _regex_first(text, "project_license"),
+        "metadata_license": _regex_first(text, "metadata_license"),
+        "developer_name": _regex_first(text, "developer_name"),
+        "urls": urls,
+        "categories": [c for c in categories if c],
+    }
+
+
 def parse_appdata(path: str | Path) -> dict:
     p = Path(path)
+    text = _read(p)
     try:
-        root = ET.fromstring(_read(p))
+        root = ET.fromstring(text)
     except ET.ParseError:
-        return {"file": str(p), "error": "parse_failed"}
+        return _parse_appdata_regex(text, p)
 
     def text_of(tag: str) -> str:
         for node in root.findall(tag):
@@ -179,11 +217,40 @@ def _run(cmd: list[str], timeout: int = 30) -> tuple[int, str, str]:
         return 127, "", str(exc)
 
 
+def _readelf_needed(binary: Path) -> list[str]:
+    """ldd 返回空/失败时，用 readelf/objdump 读 NEEDED 列表。"""
+    for tool in ("readelf", "objdump"):
+        if which(tool) is None:
+            continue
+        cmd = [tool, "-d" if tool == "readelf" else "-p", str(binary)]
+        code, out, _ = _run(cmd)
+        if code != 0:
+            continue
+        needed = []
+        for line in out.splitlines():
+            match = re.search(r"\bNEEDED\b\s+(\S+)", line)
+            if match:
+                needed.append(match.group(1))
+        if needed:
+            return needed
+    return []
+
+
 def runtime_deps(binary: str | Path) -> dict:
     binary = Path(binary)
-    if not binary.exists() or which("ldd") is None:
-        return {"binary": str(binary), "libraries": [], "missing": [], "packages": []}
-    code, out, _ = _run(["ldd", str(binary)])
+    if not binary.exists():
+        return {"binary": str(binary), "libraries": [], "needed": [], "missing": [], "packages": []}
+    if which("ldd") is None:
+        needed = _readelf_needed(binary)
+        return {
+            "binary": str(binary),
+            "libraries": [],
+            "needed": needed,
+            "missing": [],
+            "packages": [],
+            "ldd_error": "ldd 不可用",
+        }
+    code, out, err = _run(["ldd", str(binary)])
     libs: list[dict] = []
     missing: list[str] = []
     packages: set[str] = set()
@@ -212,11 +279,15 @@ def runtime_deps(binary: str | Path) -> dict:
                     if c2 == 0:
                         item["version"] = o2.strip()
             libs.append(item)
+    needed = [item["library"] for item in libs] or _readelf_needed(binary)
     return {
         "binary": str(binary),
         "libraries": libs,
+        "needed": needed,
         "missing": missing,
         "packages": sorted(packages),
+        "ldd_exit": code,
+        "ldd_error": (err or "").strip()[:300],
     }
 
 
@@ -402,7 +473,7 @@ def profile_completeness(profile: dict) -> dict:
         ("desktop.categories", bool(entry.get("Categories"))),
         ("binary.main", bool(binaries)),
         ("binary.sha256", any(b.get("sha256") for b in binaries)),
-        ("runtime.deps", bool(runtime.get("libraries"))),
+        ("runtime.deps", bool(runtime.get("libraries")) or bool(runtime.get("needed"))),
         ("ui.windows", bool(ui.get("windows"))),
         ("ui.actions", bool(ui.get("actions")) or bool(ui.get("main_window_actions", {}).get("actions"))),
         ("features", bool(features.get("cmake_args"))),

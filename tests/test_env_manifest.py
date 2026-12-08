@@ -1,0 +1,84 @@
+import json
+
+from adapt_agent.env_manifest import (
+    build_manifest,
+    dump_manifest,
+    load_manifest,
+    manifest_hash,
+    profile_packages,
+    validate_manifest,
+)
+
+from test_profiler import make_repo
+
+
+def _add_hidden_deps(src):
+    src.joinpath("src", "ykcore").mkdir(parents=True)
+    src.joinpath("src", "ykcore", "ykcore.c").write_text(
+        '#include <libusb.h>\n#include <qpa/qplatformnativeinterface.h>\n',
+        encoding="utf-8",
+    )
+
+
+def _make_repo(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    return make_repo(src)
+
+
+def test_manifest_contains_core_and_hidden_packages(tmp_path):
+    src = _make_repo(tmp_path)
+    _add_hidden_deps(src)
+    manifest = build_manifest(src)
+
+    assert manifest["manifest_hash"] == manifest_hash(manifest)
+    assert not validate_manifest(manifest)
+
+    minimal = profile_packages(manifest, "minimal")
+    full = profile_packages(manifest, "full")
+    assert "cmake" in minimal
+    assert "qtbase5-dev" in minimal
+    assert set(minimal) <= set(full)
+    assert "qtbase5-private-dev" in full
+    assert "libusb-1.0-0-dev" in full
+
+    hidden = {i["package"] for i in manifest["audit"]["hidden_packages"]}
+    assert "qtbase5-private-dev" in hidden
+    assert "libusb-1.0-0-dev" in hidden
+    assert manifest["audit"]["includes"]
+
+
+def test_manifest_roundtrip_and_tamper_detection(tmp_path):
+    src = _make_repo(tmp_path)
+    manifest = build_manifest(src)
+    path = dump_manifest(manifest, tmp_path / "env-manifest.json")
+    loaded = load_manifest(path)
+    assert loaded == manifest
+
+    loaded["profiles"]["full"]["apt"].append("evil-package")
+    problems = validate_manifest(loaded)
+    assert any("manifest_hash" in p for p in problems)
+
+
+def test_manifest_rejects_tool_version_mismatch(tmp_path):
+    src = _make_repo(tmp_path)
+    manifest = build_manifest(src)
+    manifest["tool_version"] = "0.0.0-other"
+    manifest["manifest_hash"] = manifest_hash(manifest)
+    problems = validate_manifest(manifest)
+    assert any("tool_version" in p for p in problems)
+
+
+def test_manifest_header_checks_cover_private_qt(tmp_path):
+    src = _make_repo(tmp_path)
+    manifest = build_manifest(src)
+    patterns = [h["pattern"] for h in manifest["profiles"]["full"]["headers"]]
+    assert any("qplatformnativeinterface.h" in p for p in patterns)
+    assert any("libusb-1.0/libusb.h" in p for p in patterns)
+
+
+def test_manifest_is_json_serializable(tmp_path):
+    src = _make_repo(tmp_path)
+    manifest = build_manifest(src)
+    text = json.dumps(manifest, ensure_ascii=False)
+    assert "manifest_hash" in text

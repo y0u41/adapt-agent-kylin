@@ -224,3 +224,26 @@
   文档需同步标注"脚本已提供、待目标环境复跑"。
 - **复审时机**：复赛接入 fixer 后，把 `result` 从 `pending` 回填为 `ok/fail/skipped`，
   并用 `decision-log.jsonl` 离线统计决策准确率。
+
+## ADR-0014 环境准备独立为 bootstrap，构建前必须有 env-manifest
+
+- **日期**：2026-12-08
+- **背景**：复赛 M1 在 VM 上多次"卡在某一步"：sudo 免密、libusb、Qt 私有头、
+  新快照目录丢失、旧 bundle、画像字段缺失。复盘发现根因不是编译链路，
+  而是**环境准备没有独立成阶段、依赖模型只覆盖 `find_package`**。
+- **决策**：
+  1. 新增 `bootstrap` 阶段：系统/swap/目录/包/头文件/命令/源码检查，产出
+     `env-manifest.json` 与 `bootstrap.json`；`ready=false` 时 `adapt` 拒绝启动；
+  2. 新增 `audit_deps`：扫描 `find_package` / `pkg_check_modules` / `find_library` /
+     外部 `#include` / `thirdparty`，把隐藏依赖写进 manifest；
+  3. 新增 `verify_env`：`adapt` preflight 读 manifest 并校验包/头文件/命令；
+  4. `env-manifest` 自带 `manifest_hash`，篡改或旧计划直接拒绝；
+  5. 每轮从 `10-clean` 重来，不保留里程碑快照，证据归档到 `docs/runs/<run-id>/`。
+- **理由**：
+  - 把失败点从"编译到一半"提前到"环境检查阶段"，报错直接给出缺哪个包/头文件；
+  - 依赖清单由源码审计生成，不靠"跑到哪补到哪"；
+  - 版本戳避免旧 bundle 跑新计划；
+  - clean 重来牺牲速度，换取评委可复现的最高可信度。
+- **代价**：每轮跑 full 都要重新装依赖、重新构建（约 1.5 小时）；bootstrap 需要 sudo 免密。
+- **复审时机**：若环境已稳定且需要频繁迭代，可在 clean 之上临时保留 `bootstrap` 快照，
+  但提交证据必须来自一次完整 clean 轮次。

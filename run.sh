@@ -1,23 +1,46 @@
 #!/usr/bin/env bash
-# 一键入口：依赖分析（默认）+ 可选 configure + 复赛全链路 adapt。
+# 一键入口：bootstrap 门禁 + 依赖分析（默认）+ 复赛全链路 adapt。
 #
 # 用法：
-#   bash run.sh --src ~/work/baseline/keepassxc-2.7.4 --out artifacts/keepassxc
-#   bash run.sh --src <源码目录> --out <产物目录> --configure
+#   bash run.sh bootstrap --src <源码目录> --out /data/work/adapt/bootstrap
+#   bash run.sh verify-env --manifest /data/work/adapt/bootstrap/env-manifest.json --profile full
 #   bash run.sh --src <源码目录> --out <产物目录> --adapt --yes
-#   bash run.sh --src <源码目录> --env snapshot.json --kb demo-kb.json
+#   bash run.sh --src <源码目录> --out <产物目录> --configure
+#   bash run.sh --src <源码目录> --out <产物目录> --adapt --dry-run
 #
-# 默认只读分析，不安装任何软件包；--configure 只做配置，不进入编译。
-# --adapt 会安装依赖、完整编译、打 .deb、生成软件画像与适配报告。
+# adapt 默认要求 bootstrap 通过（<out>/../bootstrap/env-manifest.json）；
+# 调试时可加 --allow-unverified 跳过门禁。
 # 退出码：0 成功；1 阶段失败；2 参数错误；3 工具缺失。
 set -Eeuo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PYTHON="${PYTHON:-python3}"
 
+# 兼容两种布局：
+#   仓库内：  <root>/src/adapt_agent
+#   解包后：  <root>/adapt_agent（bundle 把包放在根目录）
+if [ -d "$ROOT/src/adapt_agent" ]; then
+  AGENT_HOME="$ROOT/src"
+elif [ -d "$ROOT/adapt_agent" ]; then
+  AGENT_HOME="$ROOT"
+else
+  echo "找不到 adapt_agent 包：$ROOT/src 或 $ROOT/adapt_agent" >&2
+  exit 3
+fi
+export PYTHONPATH="$AGENT_HOME${PYTHONPATH:+:$PYTHONPATH}"
+
 usage() {
-  sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
 }
+
+# bootstrap / verify-env 直接转发给 Python CLI，参数由 argparse 校验。
+case "${1:-}" in
+  bootstrap|verify-env)
+    CMD="$1"
+    shift
+    exec "$PYTHON" -m adapt_agent.cli "$CMD" "$@"
+    ;;
+esac
 
 SRC=""
 OUT=""
@@ -32,6 +55,8 @@ DRY_RUN=0
 FRESH=0
 INSTALL_DEB=0
 VERIFY=1
+ALLOW_UNVERIFIED=0
+MANIFEST=""
 EXTRA_PKGS=()
 
 while [ $# -gt 0 ]; do
@@ -50,6 +75,8 @@ while [ $# -gt 0 ]; do
     --fresh)     FRESH=1; shift ;;
     --install-deb) INSTALL_DEB=1; shift ;;
     --no-verify) VERIFY=0; shift ;;
+    --manifest)  MANIFEST="${2:?--manifest 需要参数}"; shift 2 ;;
+    --allow-unverified) ALLOW_UNVERIFIED=1; shift ;;
     --extra-package) EXTRA_PKGS+=("${2:?--extra-package 需要参数}"); shift 2 ;;
     --configure-timeout) CONFIGURE_TIMEOUT="${2:?需要参数}"; shift 2 ;;
     --build-timeout) BUILD_TIMEOUT="${2:?需要参数}"; shift 2 ;;
@@ -72,8 +99,6 @@ if [ -z "$OUT" ]; then
 fi
 mkdir -p "$OUT/logs"
 
-export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
-
 if [ "$ADAPT" = 1 ]; then
   echo "==> 复赛全链路 adapt（特性模式=$FEATURE_MODE，并行=$JOBS）"
   ARGS=(adapt --src "$SRC" --out "$OUT" --feature-mode "$FEATURE_MODE" --jobs "$JOBS")
@@ -82,6 +107,8 @@ if [ "$ADAPT" = 1 ]; then
   [ "$FRESH" = 1 ] && ARGS+=(--fresh)
   [ "$INSTALL_DEB" = 1 ] && ARGS+=(--install-deb)
   [ "$VERIFY" = 0 ] && ARGS+=(--no-verify)
+  [ -n "$MANIFEST" ] && ARGS+=(--manifest "$MANIFEST")
+  [ "$ALLOW_UNVERIFIED" = 1 ] && ARGS+=(--allow-unverified)
   [ -n "$ENV_SNAP" ] && ARGS+=(--env "$ENV_SNAP")
   [ -n "$KB" ] && ARGS+=(--kb "$KB")
   [ -n "${CONFIGURE_TIMEOUT:-}" ] && ARGS+=(--configure-timeout "$CONFIGURE_TIMEOUT")

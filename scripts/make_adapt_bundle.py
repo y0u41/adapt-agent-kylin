@@ -23,39 +23,60 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC_PKG = ROOT / "src" / "adapt_agent"
 OUT = ROOT / "artifacts" / "adapt" / "adapt-bundle.tar.gz"
 
-README = """复赛 M1 工具包（解压到 ~/work/adapt-tools 后使用）
-====================================================
+README = """复赛工具包（解压到 ~/work/adapt-tools 后使用）
+=================================================
 
-0) 依赖（只需一次）
-   sudo apt install -y build-essential cmake ninja-build pkg-config dpkg-dev desktop-file-utils
-
-1) 解压
+0) 解压
    mkdir -p ~/work/adapt-tools
    tar xzf adapt-bundle.tar.gz -C ~/work/adapt-tools
-
-2) 干跑（只分析 + 计划，不编译）
    cd ~/work/adapt-tools
-   bash run.sh --src ~/work/baseline/keepassxc-2.7.4 \
-       --out /data/work/adapt-dry --adapt --dry-run --yes
 
-3) 全链路（先 minimal，证明链路通）
-   bash run.sh --src ~/work/baseline/keepassxc-2.7.4 \
-       --out /data/work/adapt-min --adapt --yes \
-       --feature-mode minimal --jobs 2 --fresh
+1) 放源码
+   mkdir -p /data/work/baseline
+   tar xf keepassxc-2.7.4.tar.gz -C /data/work/baseline
+   test -f /data/work/baseline/keepassxc-2.7.4/CMakeLists.txt && echo OK
 
-4) 全特性（对齐官方安装包，时间更长）
-   bash run.sh --src ~/work/baseline/keepassxc-2.7.4 \
-       --out /data/work/adapt-full --adapt --yes \
-       --feature-mode full --jobs 2 --fresh
+2) 环境准备（硬门禁；不通过就不允许编译）
+   bash run.sh bootstrap \
+     --src /data/work/baseline/keepassxc-2.7.4 \
+     --out /data/work/adapt/bootstrap \
+     --profile full \
+     --archive /data/work/baseline/keepassxc-2.7.4.tar.gz
+   通过判据：bootstrap.json 中 "ready": true
+
+   可选：只检查不装包
+   bash run.sh bootstrap ... --check-only
+
+   可选：复核环境
+   bash run.sh verify-env \
+     --manifest /data/work/adapt/bootstrap/env-manifest.json --profile full
+
+3) 干跑（只分析 + 计划，不编译）
+   bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
+       --out /data/work/adapt/dry --adapt --dry-run --yes
+
+4) 全链路 minimal（先证明链路通）
+   bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
+       --out /data/work/adapt/min --adapt --yes \
+       --feature-mode minimal --jobs 2 --fresh --install-deb
+
+5) 全特性 full（对齐官方安装包，时间更长）
+   bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
+       --out /data/work/adapt/full --adapt --yes \
+       --feature-mode full --jobs 2 --fresh --install-deb
 
 产物：
-   <out>/report.md            8 章适配报告
-   <out>/dist/*.deb           安装包
-   <out>/software-profile.json 软件画像
-   <out>/logs/                过程日志
-   <out>/decision-log.jsonl   决策五元组
+   <out>/report.md             8 章适配报告
+   <out>/dist/*.deb            安装包
+   <out>/software-profile.json 软件画像（目标 15/15）
+   <out>/verify.json           安装/desktop/ldd 验证
+   <out>/logs/                 过程日志
+   <out>/decision-log.jsonl    决策五元组
 
-说明：工具只依赖 Python 3 标准库；打包/依赖求解调用系统的 dpkg-deb / dpkg-shlibdeps。
+说明：
+- 工具只依赖 Python 3 标准库；打包/依赖求解调用系统 dpkg-deb / dpkg-shlibdeps；
+- adapt 默认读取 <out>/../bootstrap/env-manifest.json，门禁不通过会拒绝构建；
+- 调试时才用 --allow-unverified 跳过门禁。
 """
 
 

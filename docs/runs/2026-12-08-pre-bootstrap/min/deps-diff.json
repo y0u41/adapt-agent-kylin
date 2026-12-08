@@ -1,0 +1,187 @@
+{
+  "summary": {
+    "required_ok": 12,
+    "missing": 0,
+    "version_low": 0,
+    "unknown": 0,
+    "optional": 0,
+    "blocking": 0,
+    "install_plan": []
+  },
+  "items": [
+    {
+      "name": "argon2",
+      "source": "cmake",
+      "status": "ok",
+      "apt": [
+        "libargon2-dev"
+      ],
+      "required_version": null,
+      "installed": {
+        "libargon2-dev": "0~20171227-0.2"
+      },
+      "note": "find_library 声明：缺库通常在链接期报错",
+      "evidence": "CMakeLists.txt [library]"
+    },
+    {
+      "name": "Botan2",
+      "source": "cmake",
+      "status": "ok",
+      "apt": [
+        "libbotan-2-dev"
+      ],
+      "required_version": null,
+      "installed": {
+        "libbotan-2-dev": "2.12.1-2kylin1k2"
+      },
+      "note": "KeePassXC 2.7 加密后端；要求 ≥ 2.11",
+      "evidence": "CMakeLists.txt [cmake]"
+    },
+    {
+      "name": "Minizip",
+      "source": "cmake",
+      "status": "ok",
+      "apt": [
+        "libminizip-dev"
+      ],
+      "required_version": null,
+      "installed": {
+        "libminizip-dev": "1.1-8build1-kord4"
+      },
+      "note": "KeeShare 压缩",
+      "evidence": "src/keeshare/CMakeLists.txt [cmake] (guarded by if(WITH_XC_KEESHARE))"
+    },
+    {
+      "name": "OpenMP",
+      "source": "cmake",
+      "status": "ok",
+      "apt": [],
+      "required_version": null,
+      "installed": {},
+      "note": "由 GCC 提供，无需安装",
+      "evidence": "CMakeLists.txt [cmake]"
+    },
+    {
+      "name": "PCSC",
+      "source": "cmake",
+      "status": "ok",
+      "apt": [
+        "libpcsclite-dev"
+      ],
+      "required_version": null,
+      "installed": {
+        "libpcsclite-dev": "1.8.26-3"
+      },
+      "note": "YubiKey 智能卡",
+      "evidence": "CMakeLists.txt [cmake] (guarded by if(WITH_XC_YUBIKEY))"
+    },
+    {
+      "name": "PkgConfig",
+      "source": "cmake",
+      "status": "ok",
+      "apt": [
+        "pkg-config"
+      ],
+      "required_version": null,
+      "installed": {
+        "pkg-config": "0.29.1-1kylin4"
+      },
+      "note": "",
+      "evidence": "cmake/FindPCSC.cmake [cmake] (guarded by if(NOT WIN32))"
+    },
+    {
+      "name": "QREncode",
+      "source": "cmake",
+      "status": "ok",
+      "apt": [
+        "libqrencode-dev"
+      ],
+      "required_version": null,
+      "installed": {
+        "libqrencode-dev": "4.0.2-2"
+      },
+      "note": "TOTP 二维码（可选功能）",
+      "evidence": "src/qrcode/CMakeLists.txt [cmake]"
+    },
+    {
+      "name": "Qt5",
+      "source": "cmake",
+      "status": "ok",
+      "apt": [
+        "qtbase5-dev",
+        "qtbase5-dev-tools",
+        "qttools5-dev",
+        "qttools5-dev-tools"
+      ],
+      "required_version": null,
+      "installed": {
+        "qtbase5-dev": "5.12.12+dfsg-0kylin1k1.66",
+        "qtbase5-dev-tools": "5.12.12+dfsg-0kylin1k1.66",
+        "qttools5-dev": "5.12.12-0kylin1k0.2",
+        "qttools5-dev-tools": "5.12.12-0kylin1k0.2"
+      },
+      "note": "Qt5 核心；SVG 组件需 libqt5svg5-dev",
+      "evidence": "CMakeLists.txt [cmake] (guarded by if(UNIX AND NOT APPLE))"
+    },
+    {
+      "name": "Qt5X11Extras",
+      "source": "cmake",
+      "status": "ok",
+      "apt": [
+        "libqt5x11extras5-dev"
+      ],
+      "required_version": "5.2",
+      "installed": {
+        "libqt5x11extras5-dev": "5.12.12-0kylin1k0.2"
+      },
+      "note": "Auto-Type 窗口识别",
+      "evidence": "src/autotype/CMakeLists.txt [cmake] (guarded by if(UNIX AND NOT APPLE AND NOT HAIKU))"
+    },
+    {
+      "name": "Readline",
+      "source": "cmake",
+      "status": "ok",
+      "apt": [
+        "libreadline-dev"
+      ],
+      "required_version": null,
+      "installed": {
+        "libreadline-dev": "8.0-4"
+      },
+      "note": "",
+      "evidence": "src/cli/CMakeLists.txt [cmake]"
+    },
+    {
+      "name": "X11",
+      "source": "cmake",
+      "status": "ok",
+      "apt": [
+        "libx11-dev",
+        "libxi-dev",
+        "libxtst-dev"
+      ],
+      "required_version": null,
+      "installed": {
+        "libx11-dev": "2:1.6.9-2kylin1.6",
+        "libxi-dev": "2:1.7.10-0kylin1",
+        "libxtst-dev": "2:1.2.3-1"
+      },
+      "note": "Auto-Type 需要 Xi 与 XTest 组件",
+      "evidence": "src/autotype/CMakeLists.txt [cmake] (guarded by if(UNIX AND NOT APPLE AND NOT HAIKU))"
+    },
+    {
+      "name": "ZLIB",
+      "source": "cmake",
+      "status": "ok",
+      "apt": [
+        "zlib1g-dev"
+      ],
+      "required_version": null,
+      "installed": {
+        "zlib1g-dev": "1:1.2.11.dfsg-2kylin1.5k0.2"
+      },
+      "note": "",
+      "evidence": "CMakeLists.txt [cmake]"
+    }
+  ]
+}

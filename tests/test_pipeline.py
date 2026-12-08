@@ -54,3 +54,50 @@ def test_dry_run_pipeline(tmp_path, monkeypatch):
     assert state["phases"]["plan"]["status"] == "ok"
     assert state["phases"]["report"]["status"] == "ok"
     assert state["status"] == "ok"
+
+
+def test_adapt_refuses_without_bootstrap_manifest(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    make_repo(src)
+
+    out = tmp_path / "out"
+    rc = run_adapt(
+        AdaptOptions(
+            src=str(src),
+            out=str(out),
+            install_deps=False,
+            feature_mode="minimal",
+        )
+    )
+    assert rc == 1
+    state = json.loads((out / "state.json").read_text(encoding="utf-8"))
+    errors = " ".join(e["error"] for e in state.get("errors", []))
+    assert "env-manifest" in errors
+    assert not (out / "plan.json").exists()
+
+
+def test_manifest_gate_reads_bootstrap_and_blocks_not_ready(tmp_path, monkeypatch):
+    import pytest
+
+    from adapt_agent.env_manifest import build_manifest, dump_manifest
+
+    src = tmp_path / "src"
+    src.mkdir()
+    make_repo(src)
+    boot = tmp_path / "bootstrap"
+    boot.mkdir()
+    dump_manifest(build_manifest(src), boot / "env-manifest.json")
+
+    monkeypatch.setattr(
+        "adapt_agent.verify_env.verify",
+        lambda *args, **kwargs: {"ok": True, "failures": []},
+    )
+    opts = AdaptOptions(src=str(src), out=str(tmp_path / "min"))
+
+    (boot / "bootstrap.json").write_text(json.dumps({"ready": True}), encoding="utf-8")
+    pipeline.AdaptPipeline(opts)._check_manifest_gate()
+
+    (boot / "bootstrap.json").write_text(json.dumps({"ready": False}), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="bootstrap 未通过"):
+        pipeline.AdaptPipeline(opts)._check_manifest_gate()
