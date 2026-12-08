@@ -258,7 +258,9 @@ class Bootstrap:
         )
 
     def _sudo_ok(self) -> bool:
-        code, _, _ = _run(["sudo", "-n", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "--version"])
+        # 先清掉当前 tty 的 sudo 时间戳，避免"刚才输过密码"被误判成 NOPASSWD。
+        _run(["sudo", "-k"])
+        code, _, _ = _run(["sudo", "-n", "true"], timeout=10)
         return code == 0
 
     def install_packages(self) -> None:

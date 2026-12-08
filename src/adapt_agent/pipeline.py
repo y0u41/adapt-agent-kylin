@@ -373,6 +373,7 @@ class AdaptPipeline:
                 "需要安装依赖但缺少 sudo：%s；请预装后加 --no-install-deps"
                 % " ".join(packages)
             )
+        _run_capture(["sudo", "-k"])
         code, out, err = _run_capture(
             ["sudo", "-n", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "--version"]
         )
