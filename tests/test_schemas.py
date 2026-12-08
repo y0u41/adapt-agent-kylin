@@ -1,7 +1,34 @@
 from adapt_agent.schemas import (
+    normalize_plan_review,
     validate_diagnosis,
     validate_plan_review,
 )
+
+
+def test_normalize_plan_review_accepts_top_level_changes():
+    data = {
+        "confidence": 0.8,
+        "changes": [
+            {"action": "install_package", "package": "libminizip-dev", "reason": "x"}
+        ],
+    }
+    normalized = normalize_plan_review(data)
+    assert normalized["source"] == "llm"
+    assert normalized["llm_review"]["changes"][0]["target"] == "libminizip-dev"
+
+
+def test_normalize_plan_review_option_value():
+    data = {
+        "source": "llm",
+        "confidence": 0.8,
+        "llm_review": {
+            "changes": [
+                {"action": "set_cmake_option", "option": "WITH_XC_DOCS", "value": "OFF", "reason": "x"}
+            ]
+        },
+    }
+    normalized = normalize_plan_review(data)
+    assert normalized["llm_review"]["changes"][0]["target"] == "WITH_XC_DOCS=OFF"
 
 OPTIONS = {"WITH_XC_KEESHARE", "WITH_XC_YUBIKEY", "WITH_XC_X11"}
 PACKAGES = {"libminizip-dev", "libpcsclite-dev", "qtbase5-dev"}

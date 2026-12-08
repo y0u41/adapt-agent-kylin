@@ -45,6 +45,8 @@ def summarize(out: str | Path) -> dict:
         "build": (state.get("phases") or {}).get("build", {}).get("status", ""),
         "llm_calls": len(audit),
         "llm_reason": (state.get("llm") or {}).get("reason", ""),
+        "llm_error": (state.get("llm") or {}).get("error", ""),
+        "llm_validation_errors": (state.get("llm") or {}).get("validation_errors", []),
         "llm_statuses": sorted({r.get("status", "") for r in audit}),
         "llm_adopted": (state.get("llm") or {}).get("adopted", 0),
         "diagnoses": len(diagnoses),

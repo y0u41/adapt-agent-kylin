@@ -72,12 +72,12 @@ fi
 run_case b-minizip-diagnose \
   bash run.sh --src "$SRC" --out "$OUTROOT/b-minizip-diagnose" \
   --adapt --yes --feature-mode full --jobs 2 --fresh --install-deb \
-  --skip-package libminizip-dev --no-rule-repair --manifest "$MANIFEST"
+  --skip-package libminizip-dev --no-rule-repair --allow-unverified --manifest "$MANIFEST"
 
 # C. Coverage + gcovr：注入 WITH_COVERAGE=ON，禁用确定性修复，强制 LLM 诊断
 run_case c-coverage-diagnose \
   bash run.sh --src "$SRC" --out "$OUTROOT/c-coverage-diagnose" \
   --adapt --yes --feature-mode full --jobs 2 --fresh --install-deb \
-  --extra-cmake-arg=-DWITH_COVERAGE=ON --no-rule-repair --manifest "$MANIFEST"
+  --extra-cmake-arg "-DWITH_COVERAGE=ON" --no-rule-repair --manifest "$MANIFEST"
 
 echo "完成。汇总：$SUMMARY"

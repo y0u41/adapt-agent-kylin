@@ -59,6 +59,43 @@ def _check_confidence(value, minimum: float, problems: list[str]) -> None:
         problems.append("confidence %.2f 低于阈值 %.2f" % (confidence, minimum))
 
 
+def normalize_plan_review(data: dict) -> dict:
+    """兼容常见的模型输出变体，再做严格校验。"""
+    if not isinstance(data, dict):
+        return data
+    normalized = dict(data)
+    normalized.setdefault("source", "llm")
+    review = normalized.get("llm_review")
+    if not isinstance(review, dict):
+        changes = normalized.get("changes")
+        if isinstance(changes, list):
+            review = {"changes": changes, "evidence": normalized.get("evidence", [])}
+            normalized["llm_review"] = review
+    review = normalized.get("llm_review")
+    if isinstance(review, dict):
+        changes = review.get("changes")
+        if isinstance(changes, dict):
+            review["changes"] = [changes]
+        if isinstance(review.get("changes"), list):
+            for change in review["changes"]:
+                if not isinstance(change, dict):
+                    continue
+                if not change.get("target"):
+                    target = (
+                        change.get("package")
+                        or change.get("option")
+                        or change.get("feature")
+                        or ""
+                    )
+                    change["target"] = target
+                if change.get("action") == "set_cmake_option" and "=" not in str(change.get("target", "")):
+                    option = change.get("option")
+                    value = change.get("value")
+                    if option and value is not None:
+                        change["target"] = "%s=%s" % (option, value)
+    return normalized
+
+
 def validate_plan_review(
     data: dict,
     allowed_options: set[str],

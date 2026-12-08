@@ -49,7 +49,7 @@ from .planner import (
     plan_options,
     should_llm_review,
 )
-from .schemas import validate_plan_review
+from .schemas import normalize_plan_review, validate_plan_review
 from .prober import dump_env, probe
 from .profiler import dump_profile as dump_repo_profile
 from .profiler import profile_repo
@@ -450,8 +450,9 @@ class AdaptPipeline:
         allowed_options = plan_options(self.profile)
         allowed_packages = self._llm_allowed_packages(plan)
         required_features = set(plan.enabled_features)
+        review = normalize_plan_review(result.data)
         problems = validate_plan_review(
-            result.data, allowed_options, allowed_packages, required_features
+            review, allowed_options, allowed_packages, required_features
         )
         if problems:
             info["reason"] = "invalid_output"
@@ -461,7 +462,7 @@ class AdaptPipeline:
                 audit.write_redaction_report()
             return info
 
-        new_plan, applied = apply_llm_review(plan, result.data)
+        new_plan, applied = apply_llm_review(plan, review)
         self.plan = new_plan
         for item in applied:
             self._record_decision(
