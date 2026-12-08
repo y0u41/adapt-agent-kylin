@@ -233,10 +233,10 @@ def normalize_diagnosis(data: dict) -> dict:
     if raw_class not in ERROR_CLASSES:
         code = ERROR_NAME_TO_CODE.get(raw_class.lower(), "E8")
         normalized["error_class"] = code
-    if not normalized.get("error_class_name"):
-        normalized["error_class_name"] = ERROR_CLASSES.get(
-            normalized.get("error_class", ""), "unknown"
-        )
+    # 类别名以 error_class 为准，避免模型给出同义名称时被误判
+    normalized["error_class_name"] = ERROR_CLASSES.get(
+        normalized.get("error_class", ""), "unknown"
+    )
     evidence = normalized.get("evidence")
     if isinstance(evidence, dict):
         evidence = [evidence]
@@ -250,13 +250,27 @@ def normalize_diagnosis(data: dict) -> dict:
         actions = [actions]
         normalized["actions"] = actions
     if isinstance(actions, list):
-        for action in actions:
+        for index, action in enumerate(actions):
+            if isinstance(action, str):
+                action = {"type": action}
+                actions[index] = action
             if not isinstance(action, dict):
                 continue
+            if not action.get("type"):
+                action["type"] = (
+                    action.get("action")
+                    or action.get("name")
+                    or action.get("kind")
+                    or ""
+                )
             kind = str(action.get("type", ""))
             action["type"] = ACTION_ALIASES.get(kind, kind)
+            if action["type"] == "install_package" and not action.get("packages"):
+                package = action.get("package") or action.get("target")
+                if package:
+                    action["packages"] = [package]
             if action["type"] == "disable_optional_feature" and not action.get("feature"):
-                action["feature"] = action.get("option", "")
+                action["feature"] = action.get("option") or action.get("target", "")
             if action["type"] == "set_cmake_option" and not action.get("option"):
                 action["option"] = action.get("target", "")
     return normalized

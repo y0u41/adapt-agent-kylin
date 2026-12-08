@@ -22,6 +22,21 @@ def test_normalize_diagnosis_aliases():
     assert validate_diagnosis(normalized, set(), {"qtbase5-dev"}) == []
 
 
+def test_normalize_diagnosis_action_field_and_single_package():
+    data = {
+        "error_class": "E2",
+        "error_class_name": "some_model_name",
+        "evidence": [{"file": "CMakeLists.txt", "line": 1, "text": "Could NOT find Minizip"}],
+        "root_cause": "缺少 Minizip",
+        "actions": [{"action": "install_package", "package": "libminizip-dev"}],
+        "confidence": 0.8,
+    }
+    normalized = normalize_diagnosis(data)
+    assert normalized["error_class_name"] == "missing_header_or_library"
+    assert normalized["actions"][0]["type"] == "install_package"
+    assert normalized["actions"][0]["packages"] == ["libminizip-dev"]
+
+
 def test_normalize_plan_review_accepts_top_level_changes():
     data = {
         "confidence": 0.8,
