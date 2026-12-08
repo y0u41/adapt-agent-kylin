@@ -120,7 +120,7 @@ if [ "$ADAPT" = 1 ]; then
   [ "$ALLOW_UNVERIFIED" = 1 ] && ARGS+=(--allow-unverified)
   [ "$NO_RULE_REPAIR" = 1 ] && ARGS+=(--no-rule-repair)
   if [ ${#EXTRA_CMAKE_ARGS[@]} -gt 0 ]; then
-    for arg in "${EXTRA_CMAKE_ARGS[@]}"; do ARGS+=(--extra-cmake-arg "$arg"); done
+    for arg in "${EXTRA_CMAKE_ARGS[@]}"; do ARGS+=("--extra-cmake-arg=$arg"); done
   fi
   if [ ${#SKIP_PACKAGES[@]} -gt 0 ]; then
     for pkg in "${SKIP_PACKAGES[@]}"; do ARGS+=(--skip-package "$pkg"); done
