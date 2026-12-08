@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "src": "/data/work/baseline/keepassxc-2.7.4",
+  "out": "/data/work/adapt/m2-scenarios/a-plan-llm",
+  "started_at": "2026-12-08T21:40:32+08:00",
+  "phases": {
+    "preflight": {
+      "status": "ok",
+      "updated_at": "2026-12-08T21:40:32+08:00",
+      "duration_s": 0.001
+    },
+    "analyze": {
+      "status": "ok",
+      "updated_at": "2026-12-08T21:40:32+08:00",
+      "duration_s": 0.051
+    },
+    "plan": {
+      "status": "ok",
+      "updated_at": "2026-12-08T21:40:36+08:00",
+      "duration_s": 4.031,
+      "install_packages": [
+        "cmake",
+        "desktop-file-utils",
+        "dpkg-dev",
+        "g++",
+        "gcc",
+        "libqt5svg5-dev",
+        "libusb-1.0-0-dev",
+        "ninja-build",
+        "pkg-config",
+        "qtbase5-dev",
+        "qtbase5-dev-tools",
+        "qtbase5-private-dev",
+        "qttools5-dev",
+        "qttools5-dev-tools"
+      ],
+      "feature_mode": "auto",
+      "llm": {
+        "enabled": true,
+        "available": true,
+        "calls": 1,
+        "call_id": "llm-0001",
+        "status": "ok",
+        "fallback": false,
+        "adopted": 0,
+        "model": "deepseek-flash",
+        "provider": "deepseek",
+        "audit": "/data/work/adapt/m2-scenarios/a-plan-llm/audit/llm-calls.jsonl",
+        "changes": [],
+        "reason": "no_change"
+      }
+    },
+    "report": {
+      "status": "ok",
+      "updated_at": "2026-12-08T21:40:36+08:00",
+      "duration_s": 0.002
+    }
+  },
+  "options": {
+    "feature_mode": "auto",
+    "jobs": 2,
+    "install_deps": true,
+    "dry_run": true,
+    "fresh": false,
+    "install_deb": false,
+    "manifest": "/data/work/adapt/bootstrap/env-manifest.json"
+  },
+  "updated_at": "2026-12-08T21:40:36+08:00",
+  "environment": {
+    "os_release": "Kylin V10 SP1",
+    "kernel": "5.4.18-171-generic",
+    "arch": "x86_64",
+    "mem_total": "3.8 GB",
+    "disk": "14.4 GB free / 15.8 GB",
+    "tools": {
+      "cmake": "/usr/bin/cmake",
+      "ninja": "/usr/bin/ninja",
+      "gcc": "/usr/bin/gcc",
+      "g++": "/usr/bin/g++",
+      "pkg-config": "/usr/bin/pkg-config",
+      "dpkg-deb": "/usr/bin/dpkg-deb",
+      "dpkg-shlibdeps": "/usr/bin/dpkg-shlibdeps"
+    }
+  },
+  "preflight": {
+    "problems": [],
+    "warnings": []
+  },
+  "llm": {
+    "enabled": true,
+    "available": true,
+    "calls": 1,
+    "call_id": "llm-0001",
+    "status": "ok",
+    "fallback": false,
+    "adopted": 0,
+    "model": "deepseek-flash",
+    "provider": "deepseek",
+    "audit": "/data/work/adapt/m2-scenarios/a-plan-llm/audit/llm-calls.jsonl",
+    "changes": [],
+    "reason": "no_change"
+  },
+  "finished_at": "2026-12-08T21:40:36+08:00",
+  "status": "ok"
+}

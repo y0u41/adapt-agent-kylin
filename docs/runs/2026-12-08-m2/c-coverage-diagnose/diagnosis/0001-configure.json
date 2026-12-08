@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "seq": 1,
+  "phase": "configure",
+  "status": "ok",
+  "ok": true,
+  "call_id": "llm-0002",
+  "latency_ms": 2395,
+  "problems": [],
+  "error": "",
+  "diagnosis": {
+    "error_class": "E1",
+    "error_class_name": "missing_system_package",
+    "evidence": [
+      {
+        "file": "CMakeLists.txt",
+        "line": 51,
+        "text": "CMake Error at cmake/CodeCoverage.cmake:101 (message):"
+      },
+      {
+        "file": "CMakeLists.txt",
+        "line": 52,
+        "text": "gcovr not found! Aborting..."
+      },
+      {
+        "file": "CMakeLists.txt",
+        "line": 54,
+        "text": "CMakeLists.txt:465 (setup_target_for_coverage_gcovr)"
+      }
+    ],
+    "root_cause": "工程启用了 WITH_COVERAGE（由 CMakeLists.txt:446 的 include(cmake/CodeCoverage.cmake) 与 465 行 setup_target_for_coverage_gcovr 触发），覆盖度模块在 configure 阶段强制查找外部工具 gcovr，未安装即 message(FATAL_ERROR) 中止；这属于可选功能引入的外部工具依赖缺失，而非编译器/链接错误。",
+    "actions": [
+      {
+        "type": "disable_optional_feature",
+        "target": "WITH_COVERAGE=OFF",
+        "feature": "WITH_COVERAGE"
+      }
+    ],
+    "confidence": 0.85
+  },
+  "context": {
+    "task": {
+      "phase": "diagnose",
+      "goal": "判断错误类别并给出一个动作"
+    },
+    "error": {
+      "phase": "configure",
+      "first_error_line": 51,
+      "excerpt": [
+        {
+          "line": 46,
+          "text": "Call Stack (most recent call first):"
+        },
+        {
+          "line": 47,
+          "text": "CMakeLists.txt:446 (include)"
+        },
+        {
+          "line": 50,
+          "text": "-- Appending code coverage compiler flags: -g -O0 --coverage -fprofile-arcs -ftest-coverage"
+        },
+        {
+          "line": 51,
+          "text": "CMake Error at cmake/CodeCoverage.cmake:101 (message):"
+        },
+        {
+          "line": 52,
+          "text": "gcovr not found! Aborting..."
+        },
+        {
+          "line": 53,
+          "text": "Call Stack (most recent call first):"
+        },
+        {
+          "line": 54,
+          "text": "CMakeLists.txt:465 (setup_target_for_coverage_gcovr)"
+        }
+      ],
+      "excerpt_chars": 325
+    },
+    "project": {
+      "cmake_options": [
+        "WITH_APP_BUNDLE",
+        "WITH_ASAN",
+        "WITH_CCACHE",
+        "WITH_COVERAGE",
+        "WITH_DEV_BUILD",
+        "WITH_GUI_TESTS",
+        "WITH_TESTS",
+        "WITH_XC_AUTOTYPE",
+        "WITH_XC_BROWSER",
+        "WITH_XC_DOCS",
+        "WITH_XC_FDOSECRETS",
+        "WITH_XC_KEESHARE",
+        "WITH_XC_NETWORKING",
+        "WITH_XC_SSHAGENT",
+        "WITH_XC_UPDATECHECK",
+        "WITH_XC_YUBIKEY"
+      ],
+      "target_count": 0
+    },
+    "env": {
+      "missing_packages": []
+    },
+    "history": [
+      {
+        "action": "set_cmake_option",
+        "target": "WITH_XC_KEESHARE=ON",
+        "result": "ok"
+      },
+      {
+        "action": "set_cmake_option",
+        "target": "WITH_XC_NETWORKING=ON",
+        "result": "ok"
+      },
+      {
+        "action": "set_cmake_option",
+        "target": "WITH_XC_SSHAGENT=ON",
+        "result": "ok"
+      },
+      {
+        "action": "set_cmake_option",
+        "target": "WITH_XC_UPDATECHECK=ON",
+        "result": "ok"
+      },
+      {
+        "action": "set_cmake_option",
+        "target": "WITH_XC_YUBIKEY=ON",
+        "result": "ok"
+      }
+    ],
+    "constraints": [
+      "evidence 必须引用输入片段",
+      "只能给一个动作",
+      "包名必须来自依赖知识库",
+      "证据不足输出 escalate"
+    ]
+  }
+}

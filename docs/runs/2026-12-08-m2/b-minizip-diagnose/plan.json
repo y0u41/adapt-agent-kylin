@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "source": "llm",
+  "feature_mode": "full",
+  "build_system": "cmake",
+  "generator": "Ninja",
+  "build_type": "Release",
+  "cmake_args": [
+    "-G",
+    "Ninja",
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DWITH_TESTS=OFF",
+    "-DWITH_XC_DOCS=OFF",
+    "-DWITH_XC_ALL=ON",
+    "-DWITH_XC_AUTOTYPE=ON",
+    "-DWITH_XC_BROWSER=ON",
+    "-DWITH_XC_FDOSECRETS=ON",
+    "-DWITH_XC_KEESHARE=ON",
+    "-DWITH_XC_NETWORKING=ON",
+    "-DWITH_XC_SSHAGENT=ON",
+    "-DWITH_XC_UPDATECHECK=ON",
+    "-DWITH_XC_YUBIKEY=ON"
+  ],
+  "install_packages": [
+    "cmake",
+    "desktop-file-utils",
+    "dpkg-dev",
+    "g++",
+    "gcc",
+    "libminizip-dev",
+    "libqt5svg5-dev",
+    "libusb-1.0-0-dev",
+    "ninja-build",
+    "pkg-config",
+    "qtbase5-private-dev"
+  ],
+  "disabled_features": [],
+  "enabled_features": [
+    "WITH_XC_AUTOTYPE",
+    "WITH_XC_BROWSER",
+    "WITH_XC_FDOSECRETS",
+    "WITH_XC_KEESHARE",
+    "WITH_XC_NETWORKING",
+    "WITH_XC_SSHAGENT",
+    "WITH_XC_UPDATECHECK",
+    "WITH_XC_X11",
+    "WITH_XC_YUBIKEY"
+  ],
+  "unknown_deps": [],
+  "preconditions": [
+    "源码目录可读且包含 CMakeLists.txt",
+    "cmake >= 3.16，ninja 可用",
+    "gcc/g++ 可用",
+    "可执行 sudo apt-get install（或依赖已预装）"
+  ],
+  "risks": [],
+  "confidence": 0.82,
+  "llm_review": {
+    "changes": [
+      {
+        "action": "install_package",
+        "package": "libminizip-dev",
+        "reason": "LLM 评审建议（模型未提供理由）",
+        "target": "libminizip-dev"
+      },
+      {
+        "action": "set_cmake_option",
+        "option": "WITH_XC_AUTOTYPE",
+        "value": "ON",
+        "reason": "LLM 评审建议（模型未提供理由）",
+        "target": "WITH_XC_AUTOTYPE=ON"
+      },
+      {
+        "action": "set_cmake_option",
+        "option": "WITH_XC_BROWSER",
+        "value": "ON",
+        "reason": "LLM 评审建议（模型未提供理由）",
+        "target": "WITH_XC_BROWSER=ON"
+      },
+      {
+        "action": "set_cmake_option",
+        "option": "WITH_XC_FDOSECRETS",
+        "value": "ON",
+        "reason": "LLM 评审建议（模型未提供理由）",
+        "target": "WITH_XC_FDOSECRETS=ON"
+      },
+      {
+        "action": "set_cmake_option",
+        "option": "WITH_XC_KEESHARE",
+        "value": "ON",
+        "reason": "LLM 评审建议（模型未提供理由）",
+        "target": "WITH_XC_KEESHARE=ON"
+      },
+      {
+        "action": "set_cmake_option",
+        "option": "WITH_XC_NETWORKING",
+        "value": "ON",
+        "reason": "LLM 评审建议（模型未提供理由）",
+        "target": "WITH_XC_NETWORKING=ON"
+      },
+      {
+        "action": "set_cmake_option",
+        "option": "WITH_XC_SSHAGENT",
+        "value": "ON",
+        "reason": "LLM 评审建议（模型未提供理由）",
+        "target": "WITH_XC_SSHAGENT=ON"
+      },
+      {
+        "action": "set_cmake_option",
+        "option": "WITH_XC_UPDATECHECK",
+        "value": "ON",
+        "reason": "LLM 评审建议（模型未提供理由）",
+        "target": "WITH_XC_UPDATECHECK=ON"
+      },
+      {
+        "action": "set_cmake_option",
+        "option": "WITH_XC_YUBIKEY",
+        "value": "ON",
+        "reason": "LLM 评审建议（模型未提供理由）",
+        "target": "WITH_XC_YUBIKEY=ON"
+      }
+    ],
+    "evidence": [
+      "env.missing contains Minizip and project.required contains Minizip; libminizip-dev is the Minizip development package already present in the rule install list.",
+      "project.options does not declare WITH_XC_ALL; the rule cmake_args uses -DWITH_XC_ALL=ON, so full XC feature intent must be expressed via individually declared WITH_XC_* options.",
+      "Declared XC options to preserve are WITH_XC_AUTOTYPE, WITH_XC_BROWSER, WITH_XC_FDOSECRETS, WITH_XC_KEESHARE, WITH_XC_NETWORKING, WITH_XC_SSHAGENT, WITH_XC_UPDATECHECK, and WITH_XC_YUBIKEY.",
+      "WITH_XC_DOCS and WITH_TESTS were explicitly OFF in the rule plan and are not required features; no confident evidence justifies reversing them.",
+      "All other required dependencies appear installed in env.installed_versions, so no additional package changes are justified."
+    ]
+  }
+}

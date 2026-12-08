@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "seq": 1,
+  "phase": "configure",
+  "status": "ok",
+  "ok": true,
+  "call_id": "llm-0002",
+  "latency_ms": 2036,
+  "problems": [],
+  "error": "",
+  "diagnosis": {
+    "error_class": "E1",
+    "error_class_name": "missing_system_package",
+    "evidence": [
+      {
+        "file": "FindPackageHandleStandardArgs.cmake",
+        "line": 70,
+        "text": "CMake Error at FindPackageHandleStandardArgs.cmake:146 (message):"
+      },
+      {
+        "file": "FindPackageHandleStandardArgs.cmake",
+        "line": 71,
+        "text": "Could NOT find Minizip (missing: MINIZIP_LIBRARIES MINIZIP_INCLUDE_DIR)"
+      },
+      {
+        "file": "FindMinizip.cmake",
+        "line": 74,
+        "text": "cmake/FindMinizip.cmake:9 (<redacted-token>)"
+      }
+    ],
+    "root_cause": "CMake 在 configure 阶段通过 FindMinizip.cmake 查找 Minizip，但系统中缺少 Minizip 的开发头文件与库（MINIZIP_INCLUDE_DIR / MINIZIP_LIBRARIES 均为空），与已开启的 GUI/KeeShare 等功能无关，属于依赖包未安装。",
+    "actions": [
+      {
+        "type": "install_package",
+        "package": "libminizip-dev",
+        "packages": [
+          "libminizip-dev"
+        ]
+      }
+    ],
+    "confidence": 0.92
+  },
+  "context": {
+    "task": {
+      "phase": "diagnose",
+      "goal": "判断错误类别并给出一个动作"
+    },
+    "error": {
+      "phase": "configure",
+      "first_error_line": 70,
+      "excerpt": [
+        {
+          "line": 65,
+          "text": "-- Looking for remove - found"
+        },
+        {
+          "line": 66,
+          "text": "-- Looking for shmat"
+        },
+        {
+          "line": 67,
+          "text": "-- Looking for shmat - found"
+        },
+        {
+          "line": 68,
+          "text": "-- Found Readline: include"
+        },
+        {
+          "line": 69,
+          "text": "-- Found QREncode: libqrencode.so"
+        },
+        {
+          "line": 70,
+          "text": "CMake Error at FindPackageHandleStandardArgs.cmake:146 (message):"
+        },
+        {
+          "line": 71,
+          "text": "Could NOT find Minizip (missing: MINIZIP_LIBRARIES MINIZIP_INCLUDE_DIR)"
+        },
+        {
+          "line": 72,
+          "text": "Call Stack (most recent call first):"
+        },
+        {
+          "line": 73,
+          "text": "FindPackageHandleStandardArgs.cmake:393 (_FPHSA_FAILURE_MESSAGE)"
+        },
+        {
+          "line": 74,
+          "text": "cmake/FindMinizip.cmake:9 (<redacted-token>)"
+        }
+      ],
+      "excerpt_chars": 416
+    },
+    "project": {
+      "cmake_options": [
+        "WITH_APP_BUNDLE",
+        "WITH_ASAN",
+        "WITH_CCACHE",
+        "WITH_COVERAGE",
+        "WITH_DEV_BUILD",
+        "WITH_GUI_TESTS",
+        "WITH_TESTS",
+        "WITH_XC_AUTOTYPE",
+        "WITH_XC_BROWSER",
+        "WITH_XC_DOCS",
+        "WITH_XC_FDOSECRETS",
+        "WITH_XC_KEESHARE",
+        "WITH_XC_NETWORKING",
+        "WITH_XC_SSHAGENT",
+        "WITH_XC_UPDATECHECK",
+        "WITH_XC_YUBIKEY"
+      ],
+      "target_count": 0
+    },
+    "env": {
+      "missing_packages": [
+        "libminizip-dev"
+      ]
+    },
+    "history": [
+      {
+        "action": "set_cmake_option",
+        "target": "WITH_XC_KEESHARE=ON",
+        "result": "ok"
+      },
+      {
+        "action": "set_cmake_option",
+        "target": "WITH_XC_NETWORKING=ON",
+        "result": "ok"
+      },
+      {
+        "action": "set_cmake_option",
+        "target": "WITH_XC_SSHAGENT=ON",
+        "result": "ok"
+      },
+      {
+        "action": "set_cmake_option",
+        "target": "WITH_XC_UPDATECHECK=ON",
+        "result": "ok"
+      },
+      {
+        "action": "set_cmake_option",
+        "target": "WITH_XC_YUBIKEY=ON",
+        "result": "ok"
+      }
+    ],
+    "constraints": [
+      "evidence 必须引用输入片段",
+      "只能给一个动作",
+      "包名必须来自依赖知识库",
+      "证据不足输出 escalate"
+    ]
+  }
+}

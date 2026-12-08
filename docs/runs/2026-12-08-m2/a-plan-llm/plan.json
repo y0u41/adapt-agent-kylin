@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "source": "llm",
+  "feature_mode": "auto",
+  "build_system": "cmake",
+  "generator": "Ninja",
+  "build_type": "Release",
+  "cmake_args": [
+    "-G",
+    "Ninja",
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DWITH_TESTS=OFF",
+    "-DWITH_XC_DOCS=OFF",
+    "-DWITH_XC_KEESHARE=ON",
+    "-DWITH_XC_YUBIKEY=ON"
+  ],
+  "install_packages": [
+    "cmake",
+    "desktop-file-utils",
+    "dpkg-dev",
+    "g++",
+    "gcc",
+    "libqt5svg5-dev",
+    "libusb-1.0-0-dev",
+    "ninja-build",
+    "pkg-config",
+    "qtbase5-dev",
+    "qtbase5-dev-tools",
+    "qtbase5-private-dev",
+    "qttools5-dev",
+    "qttools5-dev-tools"
+  ],
+  "disabled_features": [],
+  "enabled_features": [
+    "WITH_XC_AUTOTYPE",
+    "WITH_XC_KEESHARE",
+    "WITH_XC_UPDATECHECK",
+    "WITH_XC_X11",
+    "WITH_XC_YUBIKEY"
+  ],
+  "unknown_deps": [],
+  "preconditions": [
+    "源码目录可读且包含 CMakeLists.txt",
+    "cmake >= 3.16，ninja 可用",
+    "gcc/g++ 可用",
+    "可执行 sudo apt-get install（或依赖已预装）"
+  ],
+  "risks": [],
+  "confidence": 0.75,
+  "llm_review": {
+    "changes": [],
+    "evidence": [
+      "环境报告 Qt5 缺失，但已安装版本中包含 qtbase5-dev-tools、qttools5-dev 等 Qt5 开发组件，且规则计划已安装 qtbase5-dev、qtbase5-dev-tools、qtbase5-private-dev、qttools5-dev、qttools5-dev-tools；未发现允许集合内需要新增的包。",
+      "规则计划关闭的是 WITH_TESTS 和 WITH_XC_DOCS，不属于输入中的必需特性；未关闭 Botan2、Minizip、PCSC、QREncode、Qt5、Qt5X11Extras、X11、ZLIB、argon2 等必需依赖。",
+      "CMake 选项只能来自工程已声明选项；规则计划中的选项均来自工程声明集合，未做额外推断。",
+      "未对可选特性 OpenMP、PkgConfig、Readline 做关闭或启用调整；保持规则计划不变并降低 confidence 以反映 Qt5 缺失报告的不确定性。"
+    ]
+  }
+}

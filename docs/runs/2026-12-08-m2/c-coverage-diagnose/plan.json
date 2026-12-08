@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "source": "llm",
+  "feature_mode": "full",
+  "build_system": "cmake",
+  "generator": "Ninja",
+  "build_type": "Release",
+  "cmake_args": [
+    "-G",
+    "Ninja",
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DWITH_TESTS=OFF",
+    "-DWITH_XC_DOCS=OFF",
+    "-DWITH_XC_ALL=ON",
+    "-DWITH_XC_AUTOTYPE=ON",
+    "-DWITH_XC_BROWSER=ON",
+    "-DWITH_XC_FDOSECRETS=ON",
+    "-DWITH_XC_KEESHARE=ON",
+    "-DWITH_XC_NETWORKING=ON",
+    "-DWITH_XC_SSHAGENT=ON",
+    "-DWITH_XC_UPDATECHECK=ON",
+    "-DWITH_XC_YUBIKEY=ON",
+    "-DWITH_COVERAGE=OFF"
+  ],
+  "install_packages": [
+    "cmake",
+    "desktop-file-utils",
+    "dpkg-dev",
+    "g++",
+    "gcc",
+    "libqt5svg5-dev",
+    "libusb-1.0-0-dev",
+    "ninja-build",
+    "pkg-config",
+    "qtbase5-private-dev"
+  ],
+  "disabled_features": [
+    {
+      "option": "WITH_COVERAGE",
+      "reason": "工程启用了 WITH_COVERAGE（由 CMakeLists.txt:446 的 include(cmake/CodeCoverage.cmake) 与 465 行 setup_target_for_coverage_gcovr 触发），覆盖度模块在 configure 阶段强制查找外部工具 gcovr，未安装即 message(FATAL_ERROR) 中止；这属于可选功能引入的外部工具依赖缺失，而非编译器/链接错误。"
+    }
+  ],
+  "enabled_features": [
+    "WITH_XC_AUTOTYPE",
+    "WITH_XC_BROWSER",
+    "WITH_XC_FDOSECRETS",
+    "WITH_XC_KEESHARE",
+    "WITH_XC_NETWORKING",
+    "WITH_XC_SSHAGENT",
+    "WITH_XC_UPDATECHECK",
+    "WITH_XC_X11",
+    "WITH_XC_YUBIKEY"
+  ],
+  "unknown_deps": [],
+  "preconditions": [
+    "源码目录可读且包含 CMakeLists.txt",
+    "cmake >= 3.16，ninja 可用",
+    "gcc/g++ 可用",
+    "可执行 sudo apt-get install（或依赖已预装）"
+  ],
+  "risks": [],
+  "confidence": 0.86,
+  "llm_review": {
+    "changes": [
+      {
+        "action": "set_cmake_option",
+        "option": "WITH_XC_AUTOTYPE",
+        "value": "ON",
+        "reason": "Replace undeclared WITH_XC_ALL while preserving full XC feature set.",
+        "target": "WITH_XC_AUTOTYPE=ON"
+      },
+      {
+        "action": "set_cmake_option",
+        "option": "WITH_XC_BROWSER",
+        "value": "ON",
+        "reason": "Declared option; preserves full feature mode without using undeclared WITH_XC_ALL.",
+        "target": "WITH_XC_BROWSER=ON"
+      },
+      {
+        "action": "set_cmake_option",
+        "option": "WITH_XC_FDOSECRETS",
+        "value": "ON",
+        "reason": "Declared option; preserves full feature mode without using undeclared WITH_XC_ALL.",
+        "target": "WITH_XC_FDOSECRETS=ON"
+      },
+      {
+        "action": "set_cmake_option",
+        "option": "WITH_XC_KEESHARE",
+        "value": "ON",
+        "reason": "Declared option; preserves full feature mode without using undeclared WITH_XC_ALL.",
+        "target": "WITH_XC_KEESHARE=ON"
+      },
+      {
+        "action": "set_cmake_option",
+        "option": "WITH_XC_NETWORKING",
+        "value": "ON",
+        "reason": "Declared option; preserves full feature mode without using undeclared WITH_XC_ALL.",
+        "target": "WITH_XC_NETWORKING=ON"
+      },
+      {
+        "action": "set_cmake_option",
+        "option": "WITH_XC_SSHAGENT",
+        "value": "ON",
+        "reason": "Declared option; preserves full feature mode without using undeclared WITH_XC_ALL.",
+        "target": "WITH_XC_SSHAGENT=ON"
+      },
+      {
+        "action": "set_cmake_option",
+        "option": "WITH_XC_UPDATECHECK",
+        "value": "ON",
+        "reason": "Declared option; preserves full feature mode without using undeclared WITH_XC_ALL.",
+        "target": "WITH_XC_UPDATECHECK=ON"
+      },
+      {
+        "action": "set_cmake_option",
+        "option": "WITH_XC_YUBIKEY",
+        "value": "ON",
+        "reason": "Declared option; preserves full feature mode without using undeclared WITH_XC_ALL.",
+        "target": "WITH_XC_YUBIKEY=ON"
+      }
+    ],
+    "evidence": [
+      "Rule plan uses -DWITH_XC_ALL=ON, but WITH_XC_ALL is not in project.options; hard constraint forbids undeclared CMake options.",
+      "Individual WITH_XC_* options are declared and preserve full feature mode without disabling required features.",
+      "Required dependencies are either already installed or covered by rule plan install_packages; no missing package adjustments needed.",
+      "Keep WITH_TESTS=OFF and WITH_XC_DOCS=OFF from rule plan; neither is a required feature."
+    ]
+  }
+}
