@@ -37,6 +37,19 @@ def test_normalize_diagnosis_action_field_and_single_package():
     assert normalized["actions"][0]["packages"] == ["libminizip-dev"]
 
 
+def test_normalize_diagnosis_strips_equals_from_feature():
+    data = {
+        "error_class": "E4",
+        "evidence": [{"file": "CMakeLists.txt", "line": 1, "text": "gcovr not found"}],
+        "root_cause": "覆盖率工具缺失",
+        "actions": [{"type": "disable_optional_feature", "feature": "WITH_COVERAGE=OFF"}],
+        "confidence": 0.8,
+    }
+    normalized = normalize_diagnosis(data)
+    assert normalized["actions"][0]["feature"] == "WITH_COVERAGE"
+    assert validate_diagnosis(normalized, {"WITH_COVERAGE"}, set()) == []
+
+
 def test_normalize_plan_review_accepts_top_level_changes():
     data = {
         "confidence": 0.8,

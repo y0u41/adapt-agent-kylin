@@ -269,10 +269,24 @@ def normalize_diagnosis(data: dict) -> dict:
                 package = action.get("package") or action.get("target")
                 if package:
                     action["packages"] = [package]
-            if action["type"] == "disable_optional_feature" and not action.get("feature"):
-                action["feature"] = action.get("option") or action.get("target", "")
-            if action["type"] == "set_cmake_option" and not action.get("option"):
-                action["option"] = action.get("target", "")
+            if action["type"] == "disable_optional_feature":
+                feature = str(
+                    action.get("feature")
+                    or action.get("option")
+                    or action.get("target")
+                    or ""
+                )
+                action["feature"] = feature.split("=", 1)[0]
+            if action["type"] == "set_cmake_option":
+                option = str(
+                    action.get("option") or action.get("target") or ""
+                )
+                value = action.get("value")
+                if "=" in option and value is None:
+                    option, value = option.split("=", 1)
+                action["option"] = option
+                if value is not None:
+                    action["value"] = value
     return normalized
 
 
