@@ -144,6 +144,7 @@ docs/                  方案、计划、报告、运行证据
 | `docs/复赛/适配报告.pdf` | 8 章适配报告（提交版） |
 | `docs/复赛/统一镜像自测.pdf` | 两次 clean 运行与对比 |
 | `docs/复赛/复赛视频脚本.pdf` | 视频分镜与旁白 |
+| `docs/复赛/录制执行卡.pdf` | 录制前检查、掐表与故障速查 |
 | `docs/PRD.md` | 产品需求与验收 |
 | `docs/Tech_Design.md` | 技术设计 |
 | `docs/AGENTS.md` | 智能体规范 |
