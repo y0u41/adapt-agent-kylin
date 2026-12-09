@@ -10,12 +10,9 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime
 from pathlib import Path
 
-
-def _now() -> str:
-    return datetime.now().astimezone().isoformat(timespec="seconds")
+from .timeutil import now_iso as _now
 
 
 def sha256_text(text: str) -> str:

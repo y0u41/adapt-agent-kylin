@@ -73,7 +73,7 @@ def detect_version(src: Path) -> str:
         if m:
             return m.group(1)
         # KeePassXC 风格：KEEPASSXC_VERSION_MAJOR / MINOR / PATCH
-        parts = []
+        parts: list[str] = []
         for key in ("MAJOR", "MINOR", "PATCH"):
             m = re.search(
                 r"set\s*\(\s*[A-Za-z0-9_]+_VERSION_%s\s+\"?([0-9]+)\"?" % key,

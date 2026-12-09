@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from pathlib import Path
+from typing import Sequence
 
 from .differ import DiffResult
 from .profiler import RepoProfile
@@ -20,7 +21,7 @@ STATUS_LABEL = {
 }
 
 
-def _table(headers: list[str], rows: list[list[str]]) -> str:
+def _table(headers: "Sequence[str]", rows: "Sequence[Sequence[object]]") -> str:
     lines = ["| " + " | ".join(headers) + " |"]
     lines.append("|" + "|".join(["---"] * len(headers)) + "|")
     for row in rows:

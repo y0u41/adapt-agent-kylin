@@ -26,7 +26,7 @@ from .adapt_report import write_adapt_report
 from .artifacts import collect_artifacts, ldd_missing
 from .audit import LLMCallAudit
 from .context import build_plan_context, request_fields
-from .differ import build_decisions, diff, dump_decisions, dump_diff, load_kb
+from .differ import DiffResult, build_decisions, diff, dump_decisions, dump_diff, load_kb
 from .diagnoser import Diagnoser, save_diagnosis
 from .fixer import apply_plan, plan_fix
 from .llm import LLMClient, LLMConfig
@@ -52,11 +52,12 @@ from .planner import (
 )
 from .schemas import normalize_plan_review, validate_plan_review
 from .prober import dump_env, probe
-from .profiler import dump_profile as dump_repo_profile
+from .profiler import RepoProfile, dump_profile as dump_repo_profile
 from .profiler import profile_repo
 from .reporter import render, write_report
-from .runner import CommandRunner, now_iso, which
+from .runner import CommandRunner, which
 from .software_profile import build_software_profile, dump_profile
+from .timeutil import now_iso as _now
 
 
 @dataclass
@@ -127,10 +128,6 @@ MISSING_DEP_PATTERNS = [
 ]
 
 
-def _now() -> str:
-    return now_iso()
-
-
 HASH_SKIP_DIRS = {
     ".git", ".svn", ".hg", "build", "_build", "node_modules",
     "__pycache__", ".pytest_cache", "dist", "stage",
@@ -191,9 +188,9 @@ class AdaptPipeline:
             default_timeout=600,
         )
         self.kb = load_kb(Path(options.kb)) if options.kb else load_kb()
-        self.profile = None
-        self.env = None
-        self.diff_result = None
+        self.profile: RepoProfile | None = None
+        self.env: dict | None = None
+        self.diff_result: DiffResult | None = None
         self.plan: BuildPlan | None = None
         self.decisions: list[dict] = []
         self.manifest_data: dict | None = None
@@ -296,6 +293,7 @@ class AdaptPipeline:
 
     def _check_manifest_gate(self) -> None:
         """bootstrap 门禁：没有通过校验的 env-manifest 就不允许构建。"""
+        manifest_path: Path | None
         if self.opt.manifest:
             manifest_path = Path(self.opt.manifest)
             if not manifest_path.exists():
@@ -556,12 +554,20 @@ class AdaptPipeline:
 
     def _missing_packages(self) -> list[str]:
         packages: set[str] = set()
-        for item in (self.diff_result.items if self.diff_result else []):
+        diff_result = self.diff_result
+        items = list(diff_result.items) if diff_result is not None else []
+        for item in items:
             if getattr(item, "status", "") not in {"missing", "unknown"}:
                 continue
             apt = getattr(item, "apt", []) or []
             packages.update(apt or [getattr(item, "name", "")])
         return sorted(p for p in packages if p)
+
+    def _installed_apt(self) -> set[str]:
+        """当前环境里已安装的 apt 包集合（env 可能尚未探测）。"""
+        env = self.env or {}
+        apt = env.get("apt") if isinstance(env, dict) else None
+        return set(apt) if isinstance(apt, dict) else set()
 
     def _diagnose_and_fix(self, phase: str, result, paths, jobs: int) -> tuple[str | None, int]:
         """失败后调用 Diagnoser + Fixer；返回 (下一步, jobs)。
@@ -718,6 +724,7 @@ class AdaptPipeline:
     def install_deps(self) -> None:
         t0 = time.monotonic()
         assert self.plan is not None
+        assert self.profile is not None
         packages = list(self.plan.install_packages)
         skipped_requested = set(self.opt.skip_install_packages)
         if skipped_requested:
@@ -729,7 +736,7 @@ class AdaptPipeline:
             self._backfill_installed_decisions()
             self.mark("install", "skipped", reason="--no-install-deps")
             return
-        installed_apt = set((self.env or {}).get("apt", {}))
+        installed_apt = self._installed_apt()
         packages = [p for p in packages if p not in installed_apt]
         if not packages:
             self._backfill_installed_decisions()
@@ -748,8 +755,8 @@ class AdaptPipeline:
             ["sudo", "-n", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "--version"]
         )
         if code != 0:
-            detail = (err or out).strip().splitlines()
-            detail_text = detail[-1] if detail else "sudo -n 失败"
+            detail_lines = (err or out).strip().splitlines()
+            detail_text = detail_lines[-1] if detail_lines else "sudo -n 失败"
             raise RuntimeError(
                 "需要安装依赖但 sudo 未配置免密：%s；"
                 "请按 docs/复赛执行卡.md 第 0.4 节配置 NOPASSWD，"
@@ -761,14 +768,14 @@ class AdaptPipeline:
         if not result.ok:
             self.mark("install", "fail", duration_s=round(time.monotonic() - t0, 3), exit_code=result.exit_code, log=result.log)
             tail = [line for line in (result.tail or "").splitlines() if line.strip()][-8:]
-            detail = "；".join(tail) if tail else "无日志输出"
-            raise RuntimeError("依赖安装失败（%s）：%s" % (result.log, detail))
+            tail_text = "；".join(tail) if tail else "无日志输出"
+            raise RuntimeError("依赖安装失败（%s）：%s" % (result.log, tail_text))
         # 安装后重新探测、重新差异、重新计划
         env_dict = json.loads(
             dump_env(probe(), self.out / "env-snapshot.json").read_text(encoding="utf-8")
         )
         self.env = env_dict
-        self.diff_result = diff(self.profile, env_dict, self.kb)  # type: ignore[arg-type]
+        self.diff_result = diff(self.profile, env_dict, self.kb)
         dump_diff(self.diff_result, self.out / "deps-diff-after-install.json")
         new_decisions = build_decisions(self.diff_result)
         self.decisions = self._merge_decisions(self.decisions, new_decisions)
@@ -816,7 +823,7 @@ class AdaptPipeline:
 
     def _backfill_installed_decisions(self) -> None:
         """把目标包已经在环境里的 install_package 决策回填为 ok。"""
-        installed = set((self.env or {}).get("apt", {}))
+        installed = self._installed_apt()
         changed = False
         for decision in self.decisions:
             if (
@@ -832,7 +839,7 @@ class AdaptPipeline:
 
     def _finalize_decisions(self) -> None:
         """报告前收口：最终不允许 decision-log 残留 pending。"""
-        installed = set((self.env or {}).get("apt", {}))
+        installed = self._installed_apt()
         changed = False
         for decision in self.decisions:
             if decision.get("result") != "pending":

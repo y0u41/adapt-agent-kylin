@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STEPS = [
     ("测试", [sys.executable, "-m", "pytest", "-q"]),
+    ("类型检查", [sys.executable, "-m", "mypy", "src/adapt_agent", "--ignore-missing-imports"]),
     ("Python 3.8", [sys.executable, "scripts/check_py38.py"]),
     ("文档一致性", [sys.executable, "scripts/check_docs.py"]),
     ("安全扫描", [sys.executable, "scripts/scan_repo.py"]),

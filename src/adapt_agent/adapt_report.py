@@ -246,7 +246,7 @@ def render_adapt_report(out: str | Path) -> str:
     lines.append(_table(["阶段", "状态", "退出码", "耗时(s)", "日志"], phase_rows))
     lines.append("\n`.deb` 信息：\n")
     deb = artifacts.get("deb", "")
-    fields = {}
+    fields: dict[str, object] = {}
     if deb:
         fields = verify.get("deb_fields", {}) or {}
     lines.append(

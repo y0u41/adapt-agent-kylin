@@ -16,12 +16,11 @@ import signal
 import subprocess
 import time
 from dataclasses import asdict, dataclass, field
-from datetime import datetime
 from pathlib import Path
 
+from .timeutil import now_iso
 
-def now_iso() -> str:
-    return datetime.now().astimezone().isoformat(timespec="seconds")
+__all__ = ["CommandRunner", "CommandResult", "CommandError", "now_iso", "which", "tail_text"]
 
 
 def which(name: str) -> str | None:
@@ -183,7 +182,7 @@ def _kill_tree(proc: subprocess.Popen) -> None:
         proc.kill()
         return
     try:
-        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)  # type: ignore[attr-defined]  # 仅 POSIX 分支
     except (ProcessLookupError, PermissionError):
         try:
             proc.kill()

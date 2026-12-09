@@ -1,5 +1,6 @@
 import json
 import sys
+from types import SimpleNamespace
 
 import adapt_agent.pipeline as pipeline
 from adapt_agent.pipeline import AdaptOptions, run_adapt
@@ -395,3 +396,38 @@ def test_diagnose_and_fix_escalates_invalid_action(tmp_path):
     assert action == "escalate"
     decisions = (pipe.out / "decision-log.jsonl").read_text(encoding="utf-8")
     assert "escalated" in decisions
+
+
+def _pipe(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    make_repo(src)
+    return pipeline.AdaptPipeline(AdaptOptions(src=str(src), out=str(tmp_path / "out")))
+
+
+def test_installed_apt_defaults_empty(tmp_path):
+    assert _pipe(tmp_path)._installed_apt() == set()
+
+
+def test_installed_apt_reads_env(tmp_path):
+    pipe = _pipe(tmp_path)
+    pipe.env = {"apt": {"a": "1", "b": "2"}}
+    assert pipe._installed_apt() == {"a", "b"}
+
+
+def test_installed_apt_ignores_malformed(tmp_path):
+    pipe = _pipe(tmp_path)
+    pipe.env = {"apt": ["x"]}
+    assert pipe._installed_apt() == set()
+
+
+def test_missing_packages_uses_apt_then_name(tmp_path):
+    pipe = _pipe(tmp_path)
+    pipe.diff_result = SimpleNamespace(
+        items=[
+            SimpleNamespace(status="missing", apt=["libminizip-dev"], name="Minizip"),
+            SimpleNamespace(status="unknown", apt=[], name="Foo"),
+            SimpleNamespace(status="ok", apt=["skip"], name="Bar"),
+        ]
+    )
+    assert pipe._missing_packages() == ["Foo", "libminizip-dev"]

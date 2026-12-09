@@ -13,13 +13,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime
 from pathlib import Path
 
 from .audit_deps import audit_source
 from .differ import diff, load_kb
 from .planner import build_plan
 from .profiler import profile_repo
+from .timeutil import now_iso as _now
 
 SCHEMA_VERSION = 1
 
@@ -95,10 +95,6 @@ REQUIRED_COMMANDS = [
     "desktop-file-validate",
     "sha256sum",
 ]
-
-
-def _now() -> str:
-    return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
 def _plan_packages(src: Path, extra_packages: list[str] | None = None) -> dict:

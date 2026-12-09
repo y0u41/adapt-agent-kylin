@@ -162,7 +162,7 @@ py scripts/make_submit_bundle.py --dry-run
 当前结果：
 
 ```text
-157 passed, 1 skipped（覆盖率 70%）
+161 passed, 1 skipped（覆盖率 70%）
 86 个文件，0 个问题
 文档检查通过
 367 个文件，命中 0 处（含 .docx/.pptx 内部 XML）

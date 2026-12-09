@@ -13,7 +13,6 @@ import glob
 import shutil
 import subprocess
 import sys
-from datetime import datetime
 from pathlib import Path
 
 from .env_manifest import (
@@ -21,10 +20,7 @@ from .env_manifest import (
     profile_packages,
     validate_manifest,
 )
-
-
-def _now() -> str:
-    return datetime.now().astimezone().isoformat(timespec="seconds")
+from .timeutil import now_iso as _now
 
 
 def _run(cmd: list[str], timeout: int = 60) -> tuple[int, str, str]:

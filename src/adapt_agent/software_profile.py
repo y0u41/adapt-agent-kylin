@@ -39,7 +39,7 @@ def _read(path: Path) -> str:
 def parse_desktop(path: str | Path) -> dict:
     p = Path(path)
     parser = configparser.RawConfigParser(interpolation=None, strict=False)
-    parser.optionxform = str  # 保留 Name/Exec 等大小写
+    parser.optionxform = str  # type: ignore[method-assign,assignment]  # 保留 Name/Exec 等大小写
     text = _read(p)
     # configparser 不接受没有值的键；desktop 文件一般都有值
     try:

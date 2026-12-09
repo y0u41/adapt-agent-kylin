@@ -14,10 +14,10 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import asdict, dataclass, field
-from datetime import datetime
 from pathlib import Path
 
 from .profiler import RepoProfile
+from .timeutil import now_iso as _now
 
 KB_PATH = Path(__file__).parent / "data" / "deps-kb.json"
 VERSION_RE = re.compile(r"^\d+(?:\.\d+)*$")
@@ -184,10 +184,6 @@ def dump_diff(result: DiffResult, out: str | Path) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(result.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
     return path
-
-
-def _now() -> str:
-    return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
 def _installed_text(item: DiffItem) -> str:

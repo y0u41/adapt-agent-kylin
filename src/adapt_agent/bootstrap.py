@@ -26,17 +26,13 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass, field
-from datetime import datetime
 from pathlib import Path
 
 from . import env_manifest
 from .env_manifest import build_manifest, dump_manifest, profile_packages, sha256_file
 from .runner import CommandRunner, which
+from .timeutil import now_iso as _now
 from .verify_env import check_swap, installed_packages, verify
-
-
-def _now() -> str:
-    return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
 def _run(cmd: list[str], timeout: int = 60) -> tuple[int, str, str]:
@@ -331,7 +327,7 @@ class Bootstrap:
 
     def record_source(self) -> None:
         t0 = time.monotonic()
-        info = {"root": str(self.src)}
+        info: dict[str, object] = {"root": str(self.src)}
         try:
             info["source_sha256"] = _tree_sha256(self.src) if self.src.is_dir() else ""
         except OSError as exc:
