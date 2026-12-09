@@ -323,6 +323,13 @@ def convert(md_text: str) -> Document:
             _add_code_block(doc, code)
             continue
 
+        if stripped == "<!-- pagebreak -->":
+            flush_para()
+            flush_quote()
+            doc.add_page_break()
+            i += 1
+            continue
+
         if re.fullmatch(r"(-{3,}|\*{3,}|_{3,})", stripped):
             flush_para()
             flush_quote()

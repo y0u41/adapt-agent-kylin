@@ -293,7 +293,7 @@ def build(prs) -> None:
     slide = _blank_slide(prs)
     _title(slide, "环境与构建分离：门禁不通过就不启动", "方案")
     _panel(
-        slide, 0.67, 1.45, 5.6, 3.5, "bootstrap · 环境准备",
+        slide, 0.67, 1.45, 5.6, 3.4, "bootstrap · 环境准备",
         [
             "• 系统 / 内存 / 磁盘 / swap 检查",
             "• 源码依赖审计：CMake 模块、pkg-config、库",
@@ -305,7 +305,7 @@ def build(prs) -> None:
         ],
     )
     _panel(
-        slide, 7.07, 1.45, 5.6, 3.5, "adapt · 全链路",
+        slide, 7.07, 1.45, 5.6, 3.4, "adapt · 全链路",
         [
             "• preflight：校验 manifest 哈希与工具版本",
             "• analyze / plan：源码感知 + 构建计划",
@@ -313,13 +313,20 @@ def build(prs) -> None:
             "• install-stage / package：暂存树 → .deb",
             "• artifacts / software-profile",
             "• verify / report：安装冒烟 + 8 章报告",
+            "• 失败：首错 ±10 行 → 诊断 → 修复（≤3 次）",
         ],
         color=ORANGE,
     )
     _text(
-        slide, 0.67, 5.35, 11.9, 0.6,
+        slide, 0.67, 5.25, 11.9, 0.6,
         [("bootstrap.ready = false  →  adapt 直接拒绝启动（本次两轮均为 true）",
           {"size": 16, "bold": True, "color": ACCENT_DARK})],
+    )
+    _text(
+        slide, 0.67, 5.85, 11.9, 0.9,
+        [("本次两轮各补装 5 个包：libminizip-dev、libpcsclite-dev、libreadline-dev、"
+          "libusb-1.0-0-dev、qtbase5-private-dev。",
+          {"size": 12.5, "color": GREY})],
     )
     _footer(slide, 4)
     _notes(
@@ -574,22 +581,24 @@ def build(prs) -> None:
     slide = _blank_slide(prs)
     _title(slide, "把边界说清楚，比多报一个数字更重要", "边界")
     _panel(
-        slide, 0.67, 1.5, 5.6, 2.95, "没有承诺的",
+        slide, 0.67, 1.5, 5.6, 3.0, "没有承诺的",
         [
             "• deb 字节级可复现（包内含构建时间）",
             "• GUI 运行时控件树（画像为静态解析）",
             "• OOM 真机触发（降并发仅单测覆盖）",
             "• 干净快照是裸系统（10-clean 含工具链）",
+            "• GUI 自动化测试（属决赛范围）",
         ],
         color=ORANGE,
     )
     _panel(
-        slide, 7.07, 1.5, 5.6, 2.95, "下一步",
+        slide, 7.07, 1.5, 5.6, 3.0, "下一步",
         [
             "• 字节级可复现的可行性验证",
             "• 重试 / OOM 做成可回放的受控场景",
             "• 支持 rpm 与更多发行版",
             "• 把画像扩展到运行时控件树",
+            "• 决赛：用例生成 + GUI 无人值守",
         ],
     )
     bar = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.67), Inches(4.8), Inches(11.9), Inches(1.15))
