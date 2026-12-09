@@ -58,3 +58,20 @@ def test_convert_bold_and_code_runs(tmp_path):
     runs = {r.text: r for r in paragraph.runs}
     assert runs["粗体"].font.bold is True
     assert runs["code"].font.name == "Consolas"
+
+
+def test_soft_wrap_lines_join_into_one_paragraph(tmp_path):
+    text = "这是一段没有空行的长文字，\n继续写在第二行。\n\n下一段。\n"
+    doc = convert(text)
+    paragraphs = [p.text for p in doc.paragraphs if p.text.strip()]
+    assert paragraphs[0] == "这是一段没有空行的长文字，继续写在第二行。"
+    assert paragraphs[1] == "下一段。"
+
+
+def test_numbered_list_keeps_own_numbers(tmp_path):
+    text = "1. 第一\n2. 第二\n\n正文\n\n1. 另一个列表\n2. 还是从一开始\n"
+    doc = convert(text)
+    texts = [p.text for p in doc.paragraphs if p.text.strip()]
+    assert "1. 第一" in texts
+    assert "2. 第二" in texts
+    assert "1. 另一个列表" in texts
