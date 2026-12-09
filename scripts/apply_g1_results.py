@@ -10,7 +10,7 @@ from docx.oxml.ns import qn
 from docx.shared import Cm
 from PIL import Image
 
-ROOT = Path(r"D:\基于AI智能体的开源软件编译适配与自动化测试工具")
+ROOT = Path(__file__).resolve().parents[1]
 IMG = ROOT / "图片"
 DOCX = ROOT / "docs" / "方案" / "技术方案.docx"
 ASSETS = ROOT / "docs" / "方案" / "assets"

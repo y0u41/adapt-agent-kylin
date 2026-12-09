@@ -22,7 +22,7 @@
 | 依赖 | 无运行时第三方包 | 知识库为 JSON |
 
 Windows 本机已验证路径：
-`C:\Users\<用户>\AppData\Local\Programs\Python\Python312\python.exe`
+`%LOCALAPPDATA%\Programs\Python\Python312\python.exe`
 
 ### 1.2 安装（开发模式）
 
