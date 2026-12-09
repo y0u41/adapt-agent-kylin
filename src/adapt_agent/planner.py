@@ -314,6 +314,7 @@ def should_llm_review(plan: BuildPlan, diff_result: DiffResult) -> bool:
 
 
 def plan_options(profile: RepoProfile) -> set[str]:
+    """根据特性模式与源码开关，生成 -D 参数与装包清单。"""
     return {opt.get("name", "") for opt in profile.cmake_options if opt.get("name")}
 
 

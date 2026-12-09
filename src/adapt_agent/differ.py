@@ -74,6 +74,7 @@ def _lookup(kb: dict, name: str) -> dict | None:
 
 
 def diff(profile: RepoProfile, env: dict, kb: dict | None = None) -> DiffResult:
+    """把源码依赖与环境快照做差，分出阻塞/未知/可选三类。"""
     kb = kb or load_kb()
     apt_installed: dict[str, str] = env.get("apt", {})
     pkg_config: dict[str, str] = env.get("pkg_config", {})

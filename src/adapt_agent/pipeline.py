@@ -135,6 +135,7 @@ HASH_SKIP_DIRS = {
 
 
 def hash_tree(root: Path) -> str:
+    """计算源码树的内容哈希（跳过构建目录与 VCS 目录）。"""
     h = hashlib.sha256()
     for path in sorted(root.rglob("*")):
         if not path.is_file() or path.is_symlink():
@@ -218,12 +219,14 @@ class AdaptPipeline:
         return self._new_state()
 
     def save_state(self) -> None:
+        """把当前状态写入 state.json，并刷新 updated_at。"""
         self.state["updated_at"] = _now()
         self.state_path.write_text(
             json.dumps(self.state, ensure_ascii=False, indent=2), encoding="utf-8"
         )
 
     def mark(self, name: str, status: str, **extra) -> None:
+        """记录阶段状态与附加字段；None 值不写入，避免污染历史字段。"""
         info = self.state.setdefault("phases", {}).setdefault(name, {})
         info["status"] = status
         info["updated_at"] = _now()
@@ -352,6 +355,7 @@ class AdaptPipeline:
             )
 
     def preflight(self) -> None:
+        """启动前检查：目录、工具链、env-manifest 门禁与输入指纹。"""
         t0 = time.monotonic()
         if not self.opt.dry_run and not self.opt.allow_unverified:
             self._check_manifest_gate()
@@ -396,6 +400,7 @@ class AdaptPipeline:
         self.mark("preflight", "ok", duration_s=round(time.monotonic() - t0, 3))
 
     def analyze(self) -> None:
+        """源码感知与环境探测，产出 repo-profile、env-snapshot、deps-diff 与决策日志。"""
         t0 = time.monotonic()
         self.profile = profile_repo(str(self.src))
         dump_repo_profile(self.profile, self.out / "repo-profile.json")
@@ -700,6 +705,7 @@ class AdaptPipeline:
         return "escalate", jobs
 
     def plan_build(self) -> None:
+        """基于差异结果生成构建计划，并在允许时做一次 LLM 评审。"""
         t0 = time.monotonic()
         assert self.profile is not None and self.diff_result is not None
         self.plan = build_plan(
@@ -722,6 +728,7 @@ class AdaptPipeline:
         )
 
     def install_deps(self) -> None:
+        """按计划补齐 apt 依赖；装完重新探测、重算差异并复评计划。"""
         t0 = time.monotonic()
         assert self.plan is not None
         assert self.profile is not None
@@ -873,6 +880,7 @@ class AdaptPipeline:
         return out
 
     def configure(self) -> None:
+        """执行 CMake 配置；失败时按策略做受控修复或升级。"""
         t0 = time.monotonic()
         assert self.plan is not None
         paths = builder.BuildPaths(self.src, self.out / "build", self.out / "stage")
@@ -948,6 +956,7 @@ class AdaptPipeline:
         return install.ok
 
     def build(self) -> None:
+        """执行编译；OOM 时降并发重试，并把尝试次数写入状态。"""
         t0 = time.monotonic()
         paths = builder.BuildPaths(self.src, self.out / "build", self.out / "stage")
         jobs = max(1, self.opt.jobs)
@@ -1027,6 +1036,7 @@ class AdaptPipeline:
             raise RuntimeError("build 失败，见 %s" % result.log)
 
     def install_stage(self) -> None:
+        """把构建产物安装到暂存树（DESTDIR），不改动宿主系统。"""
         t0 = time.monotonic()
         paths = builder.BuildPaths(self.src, self.out / "build", self.out / "stage")
         paths.ensure(fresh=False)
@@ -1037,6 +1047,7 @@ class AdaptPipeline:
         self.mark("install-stage", "ok", duration_s=round(time.monotonic() - t0, 3), exit_code=0, log=result.log)
 
     def package(self) -> None:
+        """由暂存树生成 .deb，控制字段与依赖由 dpkg 工具链计算。"""
         t0 = time.monotonic()
         stage = self.out / "stage"
         package = detect_package_name(self.src)
@@ -1079,6 +1090,7 @@ class AdaptPipeline:
         )
 
     def artifacts(self) -> None:
+        """识别暂存树中的产物并分类落盘。"""
         t0 = time.monotonic()
         deb = self.state.get("deb", {}).get("path")
         report = collect_artifacts(self.out / "stage", deb)
@@ -1095,6 +1107,7 @@ class AdaptPipeline:
         )
 
     def software_profile(self) -> None:
+        """生成软件画像：元数据、桌面入口、UI 静态结构、运行时依赖。"""
         t0 = time.monotonic()
         assert self.plan is not None
         artifacts = json.loads((self.out / "artifacts.json").read_text(encoding="utf-8"))
@@ -1115,6 +1128,7 @@ class AdaptPipeline:
         )
 
     def verify(self, preserve_install: bool = False) -> None:
+        """安装冒烟：dpkg -i、版本输出、desktop 校验与依赖闭包。"""
         t0 = time.monotonic()
         if not self.opt.verify:
             self.mark("verify", "skipped", reason="--no-verify")
@@ -1180,6 +1194,7 @@ class AdaptPipeline:
         )
 
     def report(self) -> None:
+        """生成 8 章适配报告，并把指标写入 state。"""
         t0 = time.monotonic()
         self._finalize_decisions()
         phases = self.state.get("phases", {})
@@ -1224,6 +1239,7 @@ class AdaptPipeline:
 
     # ---------- main ----------
     def run(self) -> int:
+        """按阶段顺序执行；输入指纹一致且产物存在时跳过已完成阶段。"""
         self.state["options"] = {
             "feature_mode": self.opt.feature_mode,
             "jobs": self.opt.jobs,
@@ -1363,6 +1379,7 @@ def _sha256(path: Path) -> str:
 
 
 def run_adapt(options: AdaptOptions) -> int:
+    """命令行入口：构造 pipeline 并执行全链路。"""
     return AdaptPipeline(options).run()
 
 

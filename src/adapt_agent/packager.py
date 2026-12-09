@@ -209,6 +209,7 @@ def build_deb(
     meta: DebMeta,
     runner: CommandRunner | None = None,
 ) -> CommandResult:
+    """由暂存树构建 .deb；失败时保留日志与中间产物。"""
     if which("dpkg-deb") is None:
         raise RuntimeError("dpkg-deb 不可用；请在 Debian/麒麟环境运行打包")
     write_control(stage, meta)
