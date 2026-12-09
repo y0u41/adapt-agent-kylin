@@ -41,6 +41,7 @@ WHITELIST_FILES = [
     "docs/plans/复赛M3.md",
     "docs/plans/复赛M4.md",
     "docs/plans/项目自检与优化.md",
+    "docs/runs/eval-metrics.md",
 ]
 
 WHITELIST_DIRS = [

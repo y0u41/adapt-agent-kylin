@@ -29,7 +29,18 @@
 
 ## 3. 快速开始
 
-### 3.1 环境准备（门禁）
+### 3.1 一条命令（推荐）
+
+```bash
+bash run.sh all --src /path/to/keepassxc-2.7.4 \
+  --out /data/work/adapt/full --yes \
+  --feature-mode full --jobs 2 --install-deb
+```
+
+内部顺序：先跑 `bootstrap`（默认 `full` 清单），`ready=false` 直接中止；通过后自动带
+`<out>/bootstrap/env-manifest.json` 进入 `adapt`。产物在 `<out>/`，门禁结论在 `<out>/bootstrap/`。
+
+### 3.2 环境准备（分步，门禁）
 
 ```bash
 bash run.sh bootstrap \
@@ -48,7 +59,7 @@ python3 -c "import json;d=json.load(open('/data/work/adapt/bootstrap/bootstrap.j
 `bootstrap` 会检查系统与 swap、从源码审计依赖、生成 `env-manifest.json`、安装缺失的 apt 包，
 并逐项校验包、头文件、命令与源码。**不通过时 `adapt` 会拒绝启动**。
 
-### 3.2 编译适配（全链路）
+### 3.3 编译适配（分步，全链路）
 
 ```bash
 bash run.sh --src /path/to/keepassxc-2.7.4 \
@@ -59,7 +70,7 @@ bash run.sh --src /path/to/keepassxc-2.7.4 \
 
 默认 `--feature-mode auto`；`full` 保留全部可选特性。`--yes` 表示全程无人值守。
 
-### 3.3 两次运行对比
+### 3.4 两次运行对比
 
 ```bash
 python3 scripts/selftest.py --a <第一轮输出> --b <第二轮输出> --out <对比目录>

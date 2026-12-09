@@ -412,12 +412,14 @@ def build(prs) -> None:
         ],
         size=12, spacing=1.3,
     )
-    _text(slide, 0.67, 5.55, 11.9, 1.2, [
+    _text(slide, 0.67, 5.55, 11.9, 1.4, [
         ("护栏：非 JSON 重试一次即回退；包名不在知识库 → 拒绝并标注“疑似幻觉”；同类错误 3 次 → 带证据升级。",
          {"size": 13, "color": DARK}),
         ("离线回归：ADAPT_LLM=off 跑 full，0 次调用，15/15，行为与接入前一致。",
          {"size": 13, "color": DARK}),
-    ], spacing=1.4)
+        ("决策质量：24 条决策，回填 100%、证据完整 100%、一次通过 100%（5 次真实调用，0 回退）。",
+         {"size": 13, "color": ACCENT_DARK}),
+    ], spacing=1.35)
     _footer(slide, 6)
     _notes(
         slide,

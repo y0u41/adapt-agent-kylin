@@ -6,6 +6,7 @@
 #   bash run.sh verify-env --manifest /data/work/adapt/bootstrap/env-manifest.json --profile full
 #   bash run.sh verify --out /data/work/adapt/full
 #   bash run.sh --src <源码目录> --out <产物目录> --adapt --yes
+#   bash run.sh all --src <源码目录> --out <产物目录> --yes   # 一条命令：bootstrap + adapt
 #   bash run.sh --src <源码目录> --out <产物目录> --configure
 #   bash run.sh --src <源码目录> --out <产物目录> --adapt --dry-run
 #
@@ -41,6 +42,10 @@ case "${1:-}" in
     shift
     exec "$PYTHON" -m adapt_agent.cli "$CMD" "$@"
     ;;
+  all)
+    shift
+    set -- --all "$@"
+    ;;
 esac
 
 SRC=""
@@ -49,6 +54,8 @@ ENV_SNAP=""
 KB=""
 CONFIGURE=0
 ADAPT=0
+ALL=0
+PROFILE="full"
 FEATURE_MODE="auto"
 JOBS=2
 INSTALL_DEPS=1
@@ -71,6 +78,8 @@ while [ $# -gt 0 ]; do
     --kb)        KB="${2:?--kb 需要参数}"; shift 2 ;;
     --configure) CONFIGURE=1; shift ;;
     --adapt)     ADAPT=1; shift ;;
+    --all)       ALL=1; shift ;;
+    --profile)   PROFILE="${2:?--profile 需要参数}"; shift 2 ;;
     --yes)       shift ;;
     --feature-mode) FEATURE_MODE="${2:?--feature-mode 需要参数}"; shift 2 ;;
     --jobs)      JOBS="${2:?--jobs 需要参数}"; shift 2 ;;
@@ -107,6 +116,15 @@ if [ -z "$OUT" ]; then
   OUT="$ROOT/artifacts/run-$(date +%Y%m%d-%H%M%S)"
 fi
 mkdir -p "$OUT/logs"
+
+if [ "$ALL" = 1 ]; then
+  ADAPT=1
+  BOOT_DIR="$OUT/bootstrap"
+  echo "==> [1/2] bootstrap（profile=$PROFILE）"
+  bash "$0" bootstrap --src "$SRC" --out "$BOOT_DIR" --profile "$PROFILE"
+  MANIFEST="$BOOT_DIR/env-manifest.json"
+  echo "==> [2/2] adapt（manifest=$MANIFEST）"
+fi
 
 if [ "$ADAPT" = 1 ]; then
   echo "==> 复赛全链路 adapt（特性模式=$FEATURE_MODE，并行=$JOBS）"
