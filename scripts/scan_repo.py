@@ -5,7 +5,7 @@
 
 用法：
     python scripts/scan_repo.py
-    python scripts/scan_repo.py --include-artifacts
+    python scripts/scan_repo.py --include-archive
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ SKIP_DIRS = {
 TEXT_SUFFIXES = {".py", ".md", ".sh", ".json", ".jsonl", ".toml", ".txt", ".yml", ".yaml", ".ps1", ".cfg", ".ini"}
 
 
-def iter_files(root: Path, include_artifacts: bool) -> list[Path]:
+def iter_files(root: Path, include_archive: bool) -> list[Path]:
     files: list[Path] = []
     for path in root.rglob("*"):
         if not path.is_file():
@@ -31,7 +31,7 @@ def iter_files(root: Path, include_artifacts: bool) -> list[Path]:
         rel = path.relative_to(root)
         if any(part in SKIP_DIRS for part in rel.parts):
             continue
-        if not include_artifacts and rel.parts[:2] == ("docs", "方案"):
+        if not include_archive and rel.parts[:2] == ("docs", "方案"):
             continue
         if path.suffix.lower() not in TEXT_SUFFIXES:
             continue
@@ -43,12 +43,12 @@ def iter_files(root: Path, include_artifacts: bool) -> list[Path]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="仓库安全扫描")
-    parser.add_argument("--include-artifacts", action="store_true")
+    parser.add_argument("--include-archive", action="store_true")
     parser.add_argument("--root", default=str(ROOT))
     args = parser.parse_args(argv)
 
     root = Path(args.root).resolve()
-    files = iter_files(root, args.include_artifacts)
+    files = iter_files(root, args.include_archive)
     findings = 0
     for path in files:
         try:

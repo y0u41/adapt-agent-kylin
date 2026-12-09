@@ -28,6 +28,7 @@ WHITELIST_FILES = [
     "pyproject.toml",
     "AGENTS.md",
     "docs/PRD.md",
+    "docs/README.md",
     "docs/Tech_Design.md",
     "docs/AGENTS.md",
     "docs/Build.md",
@@ -39,6 +40,7 @@ WHITELIST_FILES = [
     "docs/plans/复赛M2.md",
     "docs/plans/复赛M3.md",
     "docs/plans/复赛M4.md",
+    "docs/plans/项目自检与优化.md",
 ]
 
 WHITELIST_DIRS = [
