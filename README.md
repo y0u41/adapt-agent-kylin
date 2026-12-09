@@ -130,6 +130,34 @@ docs/                  方案、计划、报告、运行证据
 | 两次 clean 运行 | 11 项检查 0 阻断 0 警告 |
 | 智能体 | 受控场景 A/B/C 通过，审计合规，离线回归 0 次调用 |
 
+## 8. 质量门禁
+
+提交前会跑这几条，任何一条不通过都不打包：
+
+```bash
+py scripts/check_all.py       # 一条命令跑完下列五项
+```
+
+等价于：
+
+```bash
+py -m pytest
+py scripts/check_py38.py      # 目标环境 Python 3.8
+py scripts/check_docs.py      # 文档路径与关键数字
+py scripts/scan_repo.py       # 密钥与主机绝对路径
+py scripts/make_submit_bundle.py --dry-run
+```
+
+当前结果：
+
+```text
+147 passed, 1 skipped（覆盖率 70%）
+83 个文件，0 个问题
+文档检查通过
+348 个文件，命中 0 处
+191 个文件，3.47 MB
+```
+
 ## 8. 边界
 
 - `.deb` 不承诺字节级可复现（包内含构建时间），可复现口径为控制字段、文件清单、大小与画像；
@@ -138,6 +166,8 @@ docs/                  方案、计划、报告、运行证据
 - OOM 自动降并发由单元测试覆盖，未在真机触发。
 
 ## 9. 文档
+
+先看 `docs/README.md`（现行/历史文档索引）。
 
 | 文档 | 内容 |
 |---|---|

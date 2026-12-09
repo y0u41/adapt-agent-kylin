@@ -30,3 +30,8 @@ sources/
 
 dist/
 
+
+# coverage
+.coverage
+htmlcov/
+

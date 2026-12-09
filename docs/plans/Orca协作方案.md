@@ -197,7 +197,7 @@
 ### 6.1 初始化（只做一次）
 
 ```powershell
-cd "D:\基于AI智能体的开源软件编译适配与自动化测试工具"
+cd "<仓库根目录>"
 git init
 git add .
 git commit -m "chore: baseline before orca workers"

@@ -72,7 +72,7 @@ def render(profile: RepoProfile, diff_result: DiffResult, env: dict, src: str) -
     parts.append(f"- 构建系统标识文件：{', '.join(f'`{f}`' for f in profile.build_system_files) or '未识别'}")
     parts.append(f"- 关键文件：{', '.join(f'`{f}`' for f in profile.key_files[:10]) or '无'}")
     if profile.cmake_options:
-        parts.append(f"- 可选开关（前 10 个）：")
+        parts.append("- 可选开关（前 10 个）：")
         for opt in profile.cmake_options[:10]:
             parts.append(f"  - `{opt['name']}` = {opt['default']} — {opt['description']}")
     parts.append("")

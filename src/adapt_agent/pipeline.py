@@ -1258,8 +1258,8 @@ class AdaptPipeline:
                 self.save_state()
                 try:
                     self.report()
-                except Exception:
-                    pass
+                except Exception as report_exc:  # noqa: BLE001 - 报告失败不掩盖原始错误
+                    print("警告：失败报告生成失败：%s" % report_exc, file=sys.stderr)
                 print("阶段失败 [%s]: %s" % (name, exc))
                 return 1
         self.state["finished_at"] = _now()

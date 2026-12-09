@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 import re
-from pathlib import PurePosixPath, PureWindowsPath
+from pathlib import PurePosixPath
 
 ERROR_CLASSES = {
     "E1": "missing_system_package",

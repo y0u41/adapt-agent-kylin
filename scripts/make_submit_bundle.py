@@ -143,6 +143,17 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def preview(root: Path) -> tuple[list[Path], list[dict], int]:
+    files = collect(root)
+    findings: list[dict] = []
+    total = 0
+    for path in files:
+        total += path.stat().st_size
+        for item in scan(path):
+            findings.append({"file": str(path.relative_to(root)), **item})
+    return files, findings, total
+
+
 def build(root: Path, out_dir: Path, name: str) -> tuple[Path, dict]:
     files = collect(root)
 
@@ -195,10 +206,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", default="dist/submit")
     parser.add_argument("--name", default="adapt-agent-submit")
     parser.add_argument("--root", default=str(ROOT))
+    parser.add_argument("--dry-run", action="store_true", help="只清点与扫描，不写文件")
     args = parser.parse_args(argv)
 
     root = Path(args.root).resolve()
     out_dir = (root / args.out).resolve()
+
+    if args.dry_run:
+        files, findings, total = preview(root)
+        print("待打包文件：%d" % len(files))
+        print("解压后体积：%.2f MB" % (total / 1024 / 1024))
+        if findings:
+            print("发现疑似敏感信息：%d 处" % len(findings))
+            for item in findings[:20]:
+                print("  %s:%s  %s" % (item["file"], item["line"], item["label"]))
+            return 1
+        print("敏感信息扫描通过")
+        return 0 if total <= MAX_BYTES else 1
 
     archive, info = build(root, out_dir, args.name)
 

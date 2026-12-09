@@ -83,6 +83,25 @@ def test_build_aborts_on_secret(tmp_path):
         raise AssertionError("应当在发现密钥时中止")
 
 
+def test_preview_counts_without_writing(tmp_path):
+    root = tmp_path / "repo"
+    _make_tree(root)
+    files, findings, total = mb.preview(root)
+    assert len(files) == len(mb.WHITELIST_FILES) + len(mb.WHITELIST_DIRS)
+    assert findings == []
+    assert total > 0
+    assert not (tmp_path / "out").exists()
+
+
+def test_preview_reports_secret(tmp_path):
+    root = tmp_path / "repo"
+    _make_tree(root)
+    (root / "run.sh").write_text("export K=" + "sk-" + "c" * 24 + "\n", encoding="utf-8")
+    _, findings, _ = mb.preview(root)
+    assert findings
+    assert "API key" in findings[0]["label"]
+
+
 def test_manifest_matches_copied_files(tmp_path):
     root = tmp_path / "repo"
     _make_tree(root)

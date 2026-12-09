@@ -177,20 +177,7 @@ else
 fi
 
 echo "==> 结果"
-"$PYTHON" - "$OUT" <<'PY'
-import json
-import sys
-from pathlib import Path
-
-out = Path(sys.argv[1])
-summary = json.loads((out / "deps-diff.json").read_text(encoding="utf-8"))["summary"]
-log = out / "decision-log.jsonl"
-count = sum(1 for line in log.read_text(encoding="utf-8").splitlines() if line.strip())
-print("阻塞=%d 未知=%d 可选=%d" % (summary["blocking"], summary["unknown"], summary["optional"]))
-print("决策五元组=%d 条（result=pending）" % count)
-print("报告=%s" % (out / "report.md").resolve())
-print("产物目录=%s" % out.resolve())
-PY
+"$PYTHON" "$ROOT/scripts/summarize_analysis.py" "$OUT"
 
 if [ "$CFG_EXIT" -ne 0 ]; then
   echo "configure 失败，退出码 $CFG_EXIT；看 $OUT/logs/configure.log" >&2

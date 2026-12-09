@@ -28,6 +28,13 @@ def test_plan_fix_unknown_raises():
         plan_fix({"type": "run_shell"})
 
 
+def test_plan_fix_lower_parallelism_clamps():
+    assert plan_fix({"type": "lower_parallelism", "jobs": 1}) == FixPlan(kind="jobs", jobs=1)
+    assert plan_fix({"type": "lower_parallelism", "jobs": "4"}) == FixPlan(kind="jobs", jobs=4)
+    assert plan_fix({"type": "lower_parallelism", "jobs": 0}) == FixPlan(kind="jobs", jobs=1)
+    assert plan_fix({"type": "lower_parallelism", "jobs": "bad"}) == FixPlan(kind="jobs", jobs=1)
+
+
 def test_apply_cmake_option_replaces_existing():
     plan = _plan()
     fix = plan_fix({"type": "set_cmake_option", "option": "WITH_XC_BROWSER", "value": "ON"})

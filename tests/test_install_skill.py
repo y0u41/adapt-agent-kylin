@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 
 from scripts.install_skill import check, install, main
 

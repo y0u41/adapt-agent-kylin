@@ -1,4 +1,3 @@
-import json
 
 from adapt_agent.env_manifest import build_manifest
 from adapt_agent.verify_env import check_headers, check_packages, verify

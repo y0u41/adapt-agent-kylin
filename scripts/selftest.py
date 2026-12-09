@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 from pathlib import Path
 
 IGNORED_DECISION_KEYS = {"ts", "executed_at", "seq"}
@@ -145,8 +144,34 @@ def _load_run(path: Path) -> dict:
 
 
 def compare(a: str | Path, b: str | Path) -> dict:
-    run_a = _load_run(Path(a))
-    run_b = _load_run(Path(b))
+    a_path, b_path = Path(a), Path(b)
+    exists = {
+        "a": (a_path / "state.json").is_file(),
+        "b": (b_path / "state.json").is_file(),
+    }
+    if not (exists["a"] and exists["b"]):
+        missing = [str(path) for path, ok in ((a_path, exists["a"]), (b_path, exists["b"])) if not ok]
+        message = "run 目录缺少 state.json：%s" % "，".join(missing)
+        check = {
+            "check": "run.exists",
+            "a": exists["a"],
+            "b": exists["b"],
+            "ok": False,
+            "severity": "FAIL",
+        }
+        return {
+            "schema_version": 1,
+            "a": str(a_path),
+            "b": str(b_path),
+            "ok": False,
+            "error": message,
+            "failures": [check],
+            "warnings": [],
+            "checks": [check],
+        }
+
+    run_a = _load_run(a_path)
+    run_b = _load_run(b_path)
     checks: list[dict] = []
 
     def add(name: str, left, right, severity: str = "FAIL"):
@@ -225,6 +250,8 @@ def render_markdown(result: dict) -> str:
     lines.append(
         "结论：**%s**\n" % ("通过" if result["ok"] else "未通过")
     )
+    if result.get("error"):
+        lines.append("> 无法比较：%s\n" % result["error"])
     lines.append("| 检查 | A | B | 结果 |")
     lines.append("|---|---|---|---|")
     for check in result["checks"]:
@@ -272,7 +299,7 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     (out / "selftest.md").write_text(render_markdown(result), encoding="utf-8")
-    print(json.dumps({"ok": result["ok"], "failures": len(result["failures"]), "warnings": len(result["warnings"])}, ensure_ascii=False))
+    print(json.dumps({"ok": result["ok"], "failures": len(result["failures"]), "warnings": len(result["warnings"]), "error": result.get("error", "")}, ensure_ascii=False))
     return 0 if result["ok"] else 1
 
 

@@ -118,3 +118,21 @@ def test_selftest_cli_writes_reports(tmp_path):
     assert main(["--a", str(tmp_path / "a"), "--b", str(tmp_path / "b"), "--out", str(out)]) == 0
     assert (out / "selftest.json").exists()
     assert (out / "selftest.md").exists()
+
+
+def test_selftest_missing_run_reports_error(tmp_path):
+    _write_run(tmp_path / "a")
+    result = compare(tmp_path / "a", tmp_path / "missing")
+    assert result["ok"] is False
+    assert "缺少 state.json" in result["error"]
+    check = result["failures"][0]
+    assert check["check"] == "run.exists"
+    assert check["a"] is True and check["b"] is False
+
+
+def test_selftest_missing_run_cli_exit_code(tmp_path):
+    _write_run(tmp_path / "a")
+    out = tmp_path / "out"
+    assert main(["--a", str(tmp_path / "a"), "--b", str(tmp_path / "nope"), "--out", str(out)]) == 1
+    text = (out / "selftest.md").read_text(encoding="utf-8")
+    assert "无法比较" in text

@@ -179,7 +179,7 @@ def build_plan(
         enabled = sorted(FEATURE_DEPS)
     elif feature_mode == "minimal":
         for feature in sorted(MINIMAL_OFF_FEATURES):
-            cmake_args.append(f"-D%s=OFF" % feature)
+            cmake_args.append("-D%s=OFF" % feature)
             disabled.append({"option": feature, "reason": "minimal 模式只保留核心构建"})
     else:
         # default / auto：先按上游默认，再按缺失的可选依赖关特性
@@ -192,7 +192,7 @@ def build_plan(
                 continue
             if feature in DEFAULT_ON_FEATURES and missing:
                 # AutoType 默认开；缺 X11 依赖时显式关掉，避免 configure 直接失败
-                cmake_args.append(f"-D%s=OFF" % feature)
+                cmake_args.append("-D%s=OFF" % feature)
                 disabled.append(
                     {
                         "option": feature,

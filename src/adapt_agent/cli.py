@@ -147,6 +147,16 @@ def _cmd_verify_run(args: argparse.Namespace) -> int:
     return run_verify_only(args.out, install_deb=args.install_deb)
 
 
+def _positive_int(value: str) -> int:
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        raise argparse.ArgumentTypeError("需要正整数：%s" % value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("需要正整数：%s" % value)
+    return number
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="adapt-agent", description="AI 智能体驱动的编译适配工具（初赛 MVP）")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -173,7 +183,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="特性策略：minimal 只编核心；full 打开全部特性",
     )
     p_adapt.add_argument("--yes", action="store_true", help="无人值守（默认不交互，保留参数兼容）")
-    p_adapt.add_argument("--jobs", type=int, default=2, help="并行度，默认 2")
+    p_adapt.add_argument("--jobs", type=_positive_int, default=2, help="并行度，默认 2")
     p_adapt.add_argument("--no-install-deps", action="store_true", help="不自动 apt 安装依赖")
     p_adapt.add_argument("--dry-run", action="store_true", help="只做分析与计划，不编译")
     p_adapt.add_argument("--fresh", action="store_true", help="清空 build/stage 后重来")
@@ -187,10 +197,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_adapt.add_argument("--skip-package", action="append", help="install 阶段跳过指定包，可重复（受控场景用）")
     p_adapt.add_argument("--no-rule-repair", action="store_true", help="禁用确定性修复，强制走 LLM 诊断（受控场景用）")
     p_adapt.add_argument("--extra-package", action="append", help="额外 apt 包，可重复")
-    p_adapt.add_argument("--configure-timeout", type=int, default=300)
-    p_adapt.add_argument("--build-timeout", type=int, default=7200)
-    p_adapt.add_argument("--install-timeout", type=int, default=300)
-    p_adapt.add_argument("--max-repairs", type=int, default=3)
+    p_adapt.add_argument("--configure-timeout", type=_positive_int, default=300)
+    p_adapt.add_argument("--build-timeout", type=_positive_int, default=7200)
+    p_adapt.add_argument("--install-timeout", type=_positive_int, default=300)
+    p_adapt.add_argument("--max-repairs", type=_positive_int, default=3)
     p_adapt.set_defaults(func=_cmd_adapt)
 
     p_boot = sub.add_parser("bootstrap", help="环境准备与硬门禁：建 manifest、装依赖、检查头文件/命令/swap")

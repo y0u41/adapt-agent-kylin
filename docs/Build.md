@@ -198,7 +198,7 @@ sha256sum build/src/keepassxc
 bash ~/Downloads/vm-report.sh > ~/report.txt
 ```
 
-把 `report.txt`、`01-cmake-clean.log` 关键段、耗时与产物哈希回填到 `docs/baseline.md`。
+把 `report.txt`、`01-cmake-clean.log` 关键段、耗时与产物哈希回填到 `docs/runs/2026-12-09-clean-ab/README.md`。
 
 ---
 

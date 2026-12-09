@@ -11,12 +11,15 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from pptx import Presentation
-from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
-from pptx.oxml.ns import qn
-from pptx.util import Inches, Pt
+try:
+    from pptx import Presentation
+    from pptx.dml.color import RGBColor
+    from pptx.enum.shapes import MSO_SHAPE
+    from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+    from pptx.oxml.ns import qn
+    from pptx.util import Inches, Pt
+except ImportError:  # pragma: no cover - 缺少文档依赖时给出可执行提示
+    raise SystemExit("需要 python-pptx：pip install -e '.[docs]'")
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "参赛答辩PPT模板（供参考）.pptx"
