@@ -1,0 +1,23 @@
+== 任务目录 ==
+无
+== 关键开发包 ==
+已装 qtbase5-dev
+未装 qtbase5-private-dev
+已装 libbotan-2-dev
+未装 libminizip-dev
+已装 libargon2-dev
+未装 libpcsc-lite-dev
+未装 libsodium-dev
+未装 libyubikey-dev
+未装 libykpers-1-dev
+已装 libxi-dev
+已装 libxtst-dev
+已装 libqt5svg5-dev
+已装 qttools5-dev
+已装 qttools5-dev-tools
+未装 libreadline-dev
+未装 libusb-1.0-0-dev
+已装 ninja-build
+已装 cmake
+已装 g++
+== swap ==

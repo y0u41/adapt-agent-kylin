@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "src": "/data/work/baseline/keepassxc-2.7.4",
+  "out": "/data/work/adapt/bootstrap-a",
+  "started_at": "2026-12-09T10:32:42+08:00",
+  "phases": {
+    "system": {
+      "status": "ok",
+      "updated_at": "2026-12-09T10:32:42+08:00",
+      "duration_s": 0.001,
+      "warnings": []
+    },
+    "manifest": {
+      "status": "ok",
+      "updated_at": "2026-12-09T10:32:42+08:00",
+      "duration_s": 0.19
+    },
+    "swap": {
+      "status": "ok",
+      "updated_at": "2026-12-09T10:32:42+08:00",
+      "duration_s": 0.0,
+      "swap": {
+        "ok": true,
+        "total_gb": 4.6,
+        "min_gb": 4,
+        "detail": ""
+      }
+    },
+    "install": {
+      "status": "ok",
+      "updated_at": "2026-12-09T10:32:56+08:00",
+      "duration_s": 14.2,
+      "log": "/data/work/adapt/bootstrap-a/logs/apt-install.log",
+      "packages": [
+        "libminizip-dev",
+        "libpcsclite-dev",
+        "libreadline-dev",
+        "libusb-1.0-0-dev",
+        "qtbase5-private-dev"
+      ]
+    },
+    "source": {
+      "status": "ok",
+      "updated_at": "2026-12-09T10:32:57+08:00",
+      "duration_s": 0.823
+    },
+    "verify": {
+      "status": "ok",
+      "updated_at": "2026-12-09T10:32:57+08:00",
+      "duration_s": 0.048
+    }
+  },
+  "updated_at": "2026-12-09T10:32:57+08:00",
+  "system": {
+    "platform": "linux",
+    "os_release": "Kylin V10 SP1",
+    "kernel": "5.4.18-171-generic",
+    "arch": "x86_64",
+    "cpu_count": 6,
+    "mem_total_gb": 3.8,
+    "disk_root_free_gb": 14.5,
+    "disk_out_free_gb": 13.7,
+    "swap": {
+      "ok": true,
+      "total_gb": 4.6,
+      "min_gb": 4,
+      "detail": ""
+    }
+  },
+  "manifest": {
+    "path": "/data/work/adapt/bootstrap-a/env-manifest.json",
+    "hash": "53c1cd8624b4f3dac7bdb484ba734ea1e7bcfe47598721741800fb779b41d49c",
+    "tool_version": "0.3.0",
+    "profile": "full"
+  },
+  "source": {
+    "root": "/data/work/baseline/keepassxc-2.7.4",
+    "source_sha256": "16a8719f7652b6f11188298697a3e699b5851a3a83bf07c8ede0f06e201782ee"
+  },
+  "status": "ok",
+  "bootstrap": {
+    "schema_version": 1,
+    "tool_version": "0.3.0",
+    "finished_at": "2026-12-09T10:32:57+08:00",
+    "ready": true,
+    "status": "ok",
+    "profile": "full",
+    "manifest": {
+      "path": "/data/work/adapt/bootstrap-a/env-manifest.json",
+      "hash": "53c1cd8624b4f3dac7bdb484ba734ea1e7bcfe47598721741800fb779b41d49c",
+      "tool_version": "0.3.0"
+    },
+    "system": {
+      "platform": "linux",
+      "os_release": "Kylin V10 SP1",
+      "kernel": "5.4.18-171-generic",
+      "arch": "x86_64",
+      "cpu_count": 6,
+      "mem_total_gb": 3.8,
+      "disk_root_free_gb": 14.5,
+      "disk_out_free_gb": 13.7,
+      "swap": {
+        "ok": true,
+        "total_gb": 4.6,
+        "min_gb": 4,
+        "detail": ""
+      }
+    },
+    "failures": [],
+    "warnings": [],
+    "install_performed": true,
+    "check_only": false
+  },
+  "finished_at": "2026-12-09T10:32:57+08:00"
+}

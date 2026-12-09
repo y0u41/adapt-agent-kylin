@@ -1,0 +1,22 @@
+== 浠诲姟鐩綍 ==
+鏃?== 鍏抽敭寮€鍙戝寘 ==
+宸茶 qtbase5-dev
+鏈 qtbase5-private-dev
+宸茶 libbotan-2-dev
+鏈 libminizip-dev
+宸茶 libargon2-dev
+鏈 libpcsc-lite-dev
+鏈 libsodium-dev
+鏈 libyubikey-dev
+鏈 libykpers-1-dev
+宸茶 libxi-dev
+宸茶 libxtst-dev
+宸茶 libqt5svg5-dev
+宸茶 qttools5-dev
+宸茶 qttools5-dev-tools
+鏈 libreadline-dev
+鏈 libusb-1.0-0-dev
+宸茶 ninja-build
+宸茶 cmake
+宸茶 g++
+== swap ==

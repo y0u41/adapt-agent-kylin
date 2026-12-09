@@ -1,0 +1,10 @@
+status ok
+sha 16a8719f7652b6f11188298697a3e699b5851a3a83bf07c8ede0f06e201782ee
+tool 0.3.0
+manifest 53c1cd8624b4f3dac7bdb484ba734ea1e7bcfe47598721741800fb779b41d49c
+install_ok True
+version KeePassXC 2.7.4-snapshot
+ldd_missing []
+profile 15 / 15
+deb_size 4780288
+build_s 125.93
