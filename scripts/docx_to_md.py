@@ -4,7 +4,7 @@
 只读取 docx，不修改它。用途：docx 成为主文件后，让 Markdown 底稿同步。
 
 用法：
-    python scripts/docx_to_md.py docs/方案/技术方案.docx docs/方案/技术方案.md
+    python scripts/docx_to_md.py docs/初赛/技术方案/技术方案.docx docs/初赛/技术方案/技术方案.md
 """
 
 import sys

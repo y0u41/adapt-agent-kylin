@@ -30,7 +30,7 @@
 ```powershell
 # 只更新目录页码并导出 PDF，不改任何字体/缩进/行距
 powershell -ExecutionPolicy Bypass -File scripts/export_pdf_keepformat.ps1 `
-    -Docx "docs/方案/技术方案.docx"
+    -Docx "docs/初赛/技术方案/技术方案.docx"
 ```
 
 `export_pdf_keepformat.ps1` 只做 `UpdatePageNumbers()`（不重建目录条目），
@@ -40,7 +40,7 @@ powershell -ExecutionPolicy Bypass -File scripts/export_pdf_keepformat.ps1 `
 ## 反向同步（docx -> Markdown）
 
 ```powershell
-python scripts/docx_to_md.py "docs/方案/技术方案.docx" "docs/方案/技术方案.md"
+python scripts/docx_to_md.py "docs/初赛/技术方案/技术方案.docx" "docs/初赛/技术方案/技术方案.md"
 ```
 
 ## 版式（手工定稿，脚本只做检查）

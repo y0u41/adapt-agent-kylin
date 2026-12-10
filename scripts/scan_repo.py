@@ -25,7 +25,7 @@ except ImportError:  # 作为脚本运行（python scripts/scan_repo.py）
 ROOT = Path(__file__).resolve().parents[1]
 SKIP_DIRS = {
     ".git", ".pytest_cache", "__pycache__", "dist", "artifacts", "sources",
-    "图片", "node_modules", ".venv", "venv",
+    "原始截图", "node_modules", ".venv", "venv",
 }
 TEXT_SUFFIXES = {".py", ".md", ".sh", ".json", ".jsonl", ".toml", ".txt", ".yml", ".yaml", ".ps1", ".cfg", ".ini"}
 ARCHIVE_SUFFIXES = {".docx", ".pptx", ".xlsx"}
@@ -39,7 +39,7 @@ def iter_files(root: Path, include_archive: bool) -> list[Path]:
         rel = path.relative_to(root)
         if any(part in SKIP_DIRS for part in rel.parts):
             continue
-        if not include_archive and rel.parts[:2] == ("docs", "方案"):
+        if not include_archive and rel.parts[:3] == ("docs", "初赛", "技术方案"):
             continue
         if path.suffix.lower() not in TEXT_SUFFIXES | ARCHIVE_SUFFIXES:
             continue
@@ -83,7 +83,7 @@ def scan_office(path: Path, root: Path) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="仓库安全扫描")
-    parser.add_argument("--include-archive", action="store_true", help="连 docs/方案 也扫描")
+    parser.add_argument("--include-archive", action="store_true", help="连 docs/初赛/技术方案 也扫描")
     parser.add_argument("--root", default=str(ROOT))
     args = parser.parse_args(argv)
 

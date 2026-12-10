@@ -3,8 +3,8 @@
 """把 .drawio 渲染成 PNG（按 docs/tech.drawio 的视觉规范）。
 
 用法：
-    python scripts/render_drawio.py docs/方案/assets/fig-2-1-architecture.drawio
-    python scripts/render_drawio.py docs/方案/assets/fig-2-2-state-machine.drawio
+    python scripts/render_drawio.py docs/初赛/技术方案/assets/fig-2-1-architecture.drawio
+    python scripts/render_drawio.py docs/初赛/技术方案/assets/fig-2-2-state-machine.drawio
 
 说明：
 - 只支持本仓库流程图用到的子集：圆角矩形/椭圆、直线箭头、虚线、边标签；

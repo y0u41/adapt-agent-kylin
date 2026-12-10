@@ -23,8 +23,8 @@ from lxml import etree
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCX = ROOT / "docs" / "方案" / "技术方案.docx"
-ASSETS = ROOT / "docs" / "方案" / "assets"
+DOCX = ROOT / "docs" / "初赛" / "技术方案" / "技术方案.docx"
+ASSETS = ROOT / "docs" / "初赛" / "技术方案" / "assets"
 
 REPLACEMENTS = {
     "系统分为四层，自下而上依次是感知层、决策层、执行层与产出层。": (

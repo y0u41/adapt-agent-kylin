@@ -2,7 +2,7 @@
 
 | 版本 | 日期 | 关联 |
 |---|---|---|
-| v0.1 | 2026-11-27 | `docs/PRD.md`、`docs/Tech_Design.md`、`docs/环境配置指南.md` |
+| v0.1 | 2026-11-27 | `docs/PRD.md`、`docs/Tech_Design.md`、`docs/重建/环境配置指南.md` |
 
 本文覆盖三件事：
 1. **本工具**怎么构建、测试、运行；
@@ -164,7 +164,7 @@ bash ~/Downloads/setup-kylin-dev.sh --core    # 01b/02 阶段：核心依赖，�
 bash ~/Downloads/setup-kylin-dev.sh           # 03 阶段：补 minizip + GUI 自动化 + venv
 ```
 
-分档说明见 `docs/plans/初赛计划.md` 第 4 节与 ADR-0008：
+分档说明见 `docs/初赛/初赛计划.md` 第 4 节与 ADR-0008：
 - `--core` 故意不装 minizip，用于触发场景 B；
 - 永不安装 gcovr / asciidoctor，分别用于场景 C 与 E3 证据；
 - 已移除 `libquazip5-dev`（2.7.4 不使用）。
@@ -252,7 +252,7 @@ artifacts/<run-id>/
 ## 6. 提交前检查
 
 - [ ] `python -m pytest` 全绿
-- [ ] 干净快照两次运行结果一致（按 `docs/G3执行卡.md` 跑，`scripts/g3_compare.py` 无 FAIL）
+- [ ] 干净快照两次运行结果一致（按 `docs/初赛/G3执行卡.md` 跑，`scripts/g3_compare.py` 无 FAIL）
 - [ ] 报告 8 章齐全，无"证据不全"标记
 - [ ] 视频中出现的每条命令都能在仓库里找到
 - [ ] 材料如实说明模型选型与镜像版本

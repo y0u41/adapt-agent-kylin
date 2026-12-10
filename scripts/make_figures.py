@@ -10,8 +10,8 @@
 
 等价于：
     python scripts/make_flowcharts.py
-    python scripts/render_drawio.py docs/方案/assets/fig-2-1-architecture.drawio \
-        docs/方案/assets/fig-2-2-state-machine.drawio
+    python scripts/render_drawio.py docs/初赛/技术方案/assets/fig-2-1-architecture.drawio \
+        docs/初赛/技术方案/assets/fig-2-2-state-machine.drawio
 """
 
 from __future__ import annotations
@@ -29,8 +29,8 @@ def main() -> int:
         [
             sys.executable,
             str(ROOT / "scripts" / "render_drawio.py"),
-            str(ROOT / "docs" / "方案" / "assets" / "fig-2-1-architecture.drawio"),
-            str(ROOT / "docs" / "方案" / "assets" / "fig-2-2-state-machine.drawio"),
+            str(ROOT / "docs" / "初赛" / "技术方案" / "assets" / "fig-2-1-architecture.drawio"),
+            str(ROOT / "docs" / "初赛" / "技术方案" / "assets" / "fig-2-2-state-machine.drawio"),
         ],
         check=True,
     )

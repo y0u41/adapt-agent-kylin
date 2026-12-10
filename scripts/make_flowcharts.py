@@ -3,8 +3,8 @@
 """按 docs/tech.drawio 的视觉规范生成两张流程图源文件。
 
 输出：
-    docs/方案/assets/fig-2-1-architecture.drawio
-    docs/方案/assets/fig-2-2-state-machine.drawio
+    docs/初赛/技术方案/assets/fig-2-1-architecture.drawio
+    docs/初赛/技术方案/assets/fig-2-2-state-machine.drawio
 
 之后用 scripts/render_drawio.py 导出同名 PNG。
 """
@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "docs" / "方案" / "assets"
+OUT = ROOT / "docs" / "初赛" / "技术方案" / "assets"
 
 # 与 docs/tech.drawio 保持一致的形状样式
 SHAPE = (

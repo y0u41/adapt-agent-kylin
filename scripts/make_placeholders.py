@@ -20,7 +20,7 @@ plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "Arial"]
 plt.rcParams["axes.unicode_minus"] = False
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "docs" / "方案" / "assets"
+OUT = ROOT / "docs" / "初赛" / "技术方案" / "assets"
 
 # 文件名 -> (标题, 副标题)
 PLACEHOLDERS = {

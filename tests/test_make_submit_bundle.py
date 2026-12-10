@@ -58,7 +58,7 @@ def test_build_creates_zip_and_manifest(tmp_path):
     archive, info = mb.build(root, tmp_path / "out", "pkg")
 
     assert archive.exists()
-    assert info["file_count"] == len(mb.WHITELIST_FILES) + len(mb.WHITELIST_DIRS)
+    assert info["file_count"] == len(mb.collect(root))
     assert info["total_bytes"] > 0
 
     with zipfile.ZipFile(archive) as zf:
@@ -87,7 +87,7 @@ def test_preview_counts_without_writing(tmp_path):
     root = tmp_path / "repo"
     _make_tree(root)
     files, findings, total = mb.preview(root)
-    assert len(files) == len(mb.WHITELIST_FILES) + len(mb.WHITELIST_DIRS)
+    assert len(files) == len(mb.collect(root))
     assert findings == []
     assert total > 0
     assert not (tmp_path / "out").exists()

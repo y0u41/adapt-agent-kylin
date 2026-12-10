@@ -5,7 +5,10 @@
 | 版本   | v0.1（初赛基线）                                                                           |
 | 日期   | 2026-11-27                                                                                 |
 | 状态   | 已评审                                                                                     |
-| 关联   | `docs/plans/初赛计划.md`、`docs/Tech_Design.md`、`docs/AGENTS.md`、`docs/Build.md` |
+| 关联   | `docs/初赛/初赛计划.md`、`docs/Tech_Design.md`、`docs/AGENTS.md`、`docs/Build.md` |
+
+> 2026-12-10 说明：复赛改为**线下赛**，不提交视频；文中“视频”相关要求按初赛口径保留，
+> 复赛以现场跑通与答辩为准。
 | 一句话 | 把"人工试错式编译适配"变成"可审计、可复现的智能体决策链"                                   |
 
 ---

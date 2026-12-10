@@ -766,7 +766,7 @@ class AdaptPipeline:
             detail_text = detail_lines[-1] if detail_lines else "sudo -n 失败"
             raise RuntimeError(
                 "需要安装依赖但 sudo 未配置免密：%s；"
-                "请按 docs/复赛执行卡.md 第 0.4 节配置 NOPASSWD，"
+                "请按 docs/复赛/执行卡.md 第 0.4 节配置 NOPASSWD，"
                 "或预装后加 --no-install-deps" % detail_text
             )
         result = self._apt_install(packages, "logs/install-deps.log")

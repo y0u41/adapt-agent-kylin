@@ -7,7 +7,7 @@
 #   ./setup-kylin-dev.sh              默认 = --full（core + minizip + GUI 自动化 + Python）
 #   ./setup-kylin-dev.sh --optional   追加可选特性依赖（YubiKey / 浏览器集成）
 #
-# 设计依据见 docs/plans/初赛计划.md 第 4 节（快照阶梯）与 ADR-0008。
+# 设计依据见 docs/初赛/初赛计划.md 第 4 节（快照阶梯）与 ADR-0008。
 # 刻意不安装：gcovr（场景 C 需要它缺失）、asciidoctor（保留 20 秒 E3 证据）、quazip（2.7.4 不使用）。
 
 set -uo pipefail
@@ -118,4 +118,4 @@ printf '%-22s %s\n' "xdotool:" "$(command -v xdotool || echo missing)"
 printf '%-22s %s\n' "at-spi:"  "$(python3 -c 'import pyatspi' 2>/dev/null && echo ok || echo missing)"
 
 echo
-echo "完成。下一步见 docs/Build.md 与 docs/plans/初赛计划.md。"
+echo "完成。下一步见 docs/Build.md 与 docs/初赛/初赛计划.md。"

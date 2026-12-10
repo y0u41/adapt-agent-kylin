@@ -10,7 +10,7 @@
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File scripts/export_pdf_keepformat.ps1 `
-        -Docx "docs/方案/技术方案.docx"
+        -Docx "docs/初赛/技术方案/技术方案.docx"
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Docx,

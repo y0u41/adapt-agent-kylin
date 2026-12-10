@@ -10,8 +10,8 @@
     表格      Table Grid，10 pt，表头加粗，无底纹
 
 用法：
-    python scripts/format_docx.py docs/方案/技术方案.docx
-    python scripts/format_docx.py docs/方案/技术方案.docx --check   # 只检查不修改
+    python scripts/format_docx.py docs/初赛/技术方案/技术方案.docx
+    python scripts/format_docx.py docs/初赛/技术方案/技术方案.docx --check   # 只检查不修改
 """
 
 import copy

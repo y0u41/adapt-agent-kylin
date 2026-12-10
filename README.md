@@ -15,7 +15,6 @@
 | 一键说明 | 本文件 |
 | 适配报告（8 章） | `docs/复赛/适配报告.pdf`（可编辑版 `.docx` 同目录） |
 | 统一镜像自测结果 | `docs/复赛/统一镜像自测.pdf` |
-| 视频脚本 | `docs/复赛/复赛视频脚本.pdf` |
 | 答辩材料 | `docs/复赛/答辩.pdf`（10 页，讲稿在备注） |
 | 运行证据 | `docs/runs/2026-12-09-clean-ab/`（两次 clean 运行 + 对比） |
 | 智能体证据 | `docs/runs/2026-12-08-m2/`（受控场景 + 调用审计） |
@@ -184,12 +183,10 @@ py scripts/make_submit_bundle.py --dry-run
 |---|---|
 | `docs/复赛/适配报告.pdf` | 8 章适配报告（提交版） |
 | `docs/复赛/统一镜像自测.pdf` | 两次 clean 运行与对比 |
-| `docs/复赛/复赛视频脚本.pdf` | 视频分镜与旁白 |
-| `docs/复赛/录制执行卡.pdf` | 录制前检查、掐表与故障速查 |
-| `docs/复赛/录制前30分钟清单.pdf` | 换 key + 环境复位 + OBS 检查 |
+| `docs/复赛/答辩.pdf` | 答辩材料 |
 | `docs/PRD.md` | 产品需求与验收 |
 | `docs/Tech_Design.md` | 技术设计 |
 | `docs/AGENTS.md` | 智能体规范 |
 | `docs/decisions.md` | 技术决策记录 |
-| `docs/复赛执行卡.md` | VM 操作与排查 |
+| `docs/复赛/执行卡.md` | VM 操作与排查 |
 | `AGENTS.md` | 仓库协作约定 |

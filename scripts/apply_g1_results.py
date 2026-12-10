@@ -11,9 +11,9 @@ from docx.shared import Cm
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-IMG = ROOT / "图片"
-DOCX = ROOT / "docs" / "方案" / "技术方案.docx"
-ASSETS = ROOT / "docs" / "方案" / "assets"
+IMG = ROOT / "docs" / "初赛" / "原始截图"
+DOCX = ROOT / "docs" / "初赛" / "技术方案" / "技术方案.docx"
+ASSETS = ROOT / "docs" / "初赛" / "技术方案" / "assets"
 
 
 # ---------------------------------------------------------------- 裁剪

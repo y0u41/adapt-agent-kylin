@@ -53,7 +53,7 @@
   - `src/adapt_agent/cli.py`
   - `src/adapt_agent/data/deps-kb.json`
   - `run.sh`
-  - `docs/复赛执行卡.md`
+  - `docs/复赛/执行卡.md`
 - **输入**：VM 日志、`state.json`、`deps-diff.json`、`plan.json`。
 - **完成标准（DoD）**：
   - minimal：`dist/*.deb` 存在，`verify.json.ldd_missing` 为空，报告 8 章齐全；
@@ -122,7 +122,7 @@
 - **完成标准**：
   - 8 章报告，数字可追到日志；
   - 视频脚本 ≤15 分钟，关键步骤不剪辑；
-  - 提交包白名单，≤10 MB，不含 `sources/`、`图片/`、缓存。
+  - 提交包白名单，≤10 MB，不含 `sources/`、`docs/初赛/原始截图/`、缓存。
 - **不做**：不改 `src/`；不编造未实测的数字。
 
 #### Review Bot（红队评审）
@@ -276,5 +276,5 @@ orca orchestration worker-start `
 - 不要让 bot 直接在 `main` 上改（除非只有一个 bot）。
 - 不要让两个 bot 同时跑 VM 构建。
 - 不要让 Docs Bot 在代码冻结前写死数字。
-- 不要把 `sources/`、`图片/`、`artifacts/` 提交进仓库。
+- 不要把 `sources/`、`docs/初赛/原始截图/`、`artifacts/` 提交进仓库。
 - 不要用“模型说可以”代替 `dpkg -i`、`ldd`、`pytest` 的实测证据。

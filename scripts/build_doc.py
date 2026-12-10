@@ -3,7 +3,7 @@
 
 用法：
     python scripts/build_doc.py
-    python scripts/build_doc.py docs/方案/技术方案.md docs/方案/技术方案.docx
+    python scripts/build_doc.py docs/初赛/技术方案/技术方案.md docs/初赛/技术方案/技术方案.docx
 
 支持的 Markdown 子集（够写技术方案即可）：
     --- front matter ---       封面信息
@@ -627,7 +627,7 @@ def render_body(doc: Document, body: str, base_dir: Path):
 
 def main():
     root = Path(__file__).resolve().parent.parent
-    src = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "docs" / "方案" / "技术方案.md"
+    src = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "docs" / "初赛" / "技术方案" / "技术方案.md"
     dst = Path(sys.argv[2]) if len(sys.argv) > 2 else src.with_suffix(".docx")
 
     text = src.read_text(encoding="utf-8")
