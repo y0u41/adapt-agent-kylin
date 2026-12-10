@@ -31,6 +31,7 @@ DOC_FILES = [
     "docs/decisions.md",
     "docs/ONE_PAGER.md",
     "docs/复赛执行卡.md",
+    "docs/复赛/复赛重建执行卡.md",
     "docs/环境配置指南.md",
     "docs/plans/复赛M1.md",
     "docs/plans/复赛M2.md",

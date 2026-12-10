@@ -20,6 +20,7 @@
 | `Build.md` | 构建与运行手册 |
 | `decisions.md` | 技术决策记录（ADR） |
 | `复赛执行卡.md` | VM 操作、bootstrap 与排错 |
+| `复赛/复赛重建执行卡.md` | **10-clean 重建 + bootstrap/full 验收（R00–R10）** |
 | `环境配置指南.md` | 麒麟虚拟机与工具链 |
 | `plans/复赛M1.md` | 阶段一：bootstrap 与全链路 |
 | `plans/复赛M2.md` | 阶段二：LLM/Agent、Tier-1、场景 |
