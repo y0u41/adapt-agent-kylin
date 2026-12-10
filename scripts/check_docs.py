@@ -39,6 +39,7 @@ DOC_FILES = [
     "docs/plans/项目自检与优化.md",
     "docs/plans/复赛提分.md",
     "docs/plans/代码精修.md",
+    "docs/快照与素材管理.md",
     "docs/plans/决赛预研.md",
     "docs/复赛/适配报告.md",
     "docs/复赛/统一镜像自测.md",
