@@ -82,3 +82,20 @@ def test_manifest_is_json_serializable(tmp_path):
     manifest = build_manifest(src)
     text = json.dumps(manifest, ensure_ascii=False)
     assert "manifest_hash" in text
+
+
+def test_meson_tool_packages_in_both_profiles(tmp_path):
+    from adapt_agent.env_manifest import build_manifest
+
+    src = tmp_path / "mesonproj"
+    src.mkdir()
+    (src / "meson.build").write_text(
+        "project('demo', 'c')\ndependency('zlib')\n", encoding="utf-8"
+    )
+
+    manifest = build_manifest(src)
+
+    for profile in ("minimal", "full"):
+        apt = manifest["profiles"][profile]["apt"]
+        assert "meson" in apt
+        assert "ninja-build" in apt

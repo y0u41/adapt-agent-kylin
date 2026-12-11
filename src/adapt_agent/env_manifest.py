@@ -32,6 +32,15 @@ BUILD_TOOLS = [
     "desktop-file-utils",
 ]
 
+# 构建系统自身的工具链包：不在源码声明里，但 minimal/full 两种模式都必须装上，
+# 否则适配器连 configure 都进不去。
+BUILD_SYSTEM_TOOL_PACKAGES: dict[str, tuple[str, ...]] = {
+    "meson": ("meson", "ninja-build"),
+    "autotools": (),
+    "cmake": (),
+    "make": (),
+}
+
 # 依赖知识库之外的 Qt/系统开发包。它们不会出现在 find_package 里，
 # 但 full 模式编译实际需要（已在 12-08 的 VM 实测中验证）。
 FULL_EXTRA_PACKAGES = [
@@ -134,16 +143,16 @@ def build_manifest(
     planned = _plan_packages(root, extra_packages)
     hidden = {item["package"] for item in audit["hidden_packages"]}
     extra = set(extra_packages or [])
+    tool_packages = BUILD_SYSTEM_TOOL_PACKAGES.get(audit["build_system"], ())
 
-    minimal = sorted(set(planned["minimal"]) | extra)
+    minimal = sorted(set(planned["minimal"]) | extra | set(tool_packages))
     full = sorted(
         set(planned["full"])
         | set(FULL_EXTRA_PACKAGES)
         | hidden
         | extra
+        | set(tool_packages)
     )
-    if audit["build_system"] == "meson" and "meson" not in full:
-        full = sorted(full + ["meson"])
 
     source: dict = {
         "root": str(root),
