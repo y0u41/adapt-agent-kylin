@@ -1,0 +1,127 @@
+{
+  "stage": "/data/work/adapt/jq/stage",
+  "deb": "/data/work/adapt/jq/dist/jq_1.7.1-1kylin1_amd64.deb",
+  "deb_sha256": "3fb73f8915a28e7bc857f6afe4acb90f696e8480f24153c16677a3c1ea296b30",
+  "summary": {
+    "counts": {
+      "binaries": 1,
+      "libraries": 6,
+      "man": 1,
+      "docs": 4,
+      "deb": 1
+    },
+    "total": 13,
+    "has_deb": true,
+    "has_binary": true,
+    "has_desktop": false,
+    "has_icon": false,
+    "has_appdata": false
+  },
+  "items": [
+    {
+      "path": "usr/bin/jq",
+      "kind": "binaries",
+      "size": 3223320,
+      "sha256": "a9e2e8f543461d5134248a800f50cfa257c465366b37e262e1e09951bbf847aa",
+      "executable": true,
+      "target": ""
+    },
+    {
+      "path": "usr/lib/libjq.so",
+      "kind": "libraries",
+      "size": 0,
+      "sha256": "",
+      "executable": true,
+      "target": "libjq.so.1.0.4"
+    },
+    {
+      "path": "usr/lib/libjq.so.1",
+      "kind": "libraries",
+      "size": 0,
+      "sha256": "",
+      "executable": true,
+      "target": "libjq.so.1.0.4"
+    },
+    {
+      "path": "usr/lib/libjq.so.1.0.4",
+      "kind": "libraries",
+      "size": 1502808,
+      "sha256": "22df5f8824450a14012db61c195216a346c5781f4da015b434e38dd33ed95dda",
+      "executable": true,
+      "target": ""
+    },
+    {
+      "path": "usr/lib/libonig.so",
+      "kind": "libraries",
+      "size": 0,
+      "sha256": "",
+      "executable": true,
+      "target": "libonig.so.5.3.0"
+    },
+    {
+      "path": "usr/lib/libonig.so.5",
+      "kind": "libraries",
+      "size": 0,
+      "sha256": "",
+      "executable": true,
+      "target": "libonig.so.5.3.0"
+    },
+    {
+      "path": "usr/lib/libonig.so.5.3.0",
+      "kind": "libraries",
+      "size": 1839608,
+      "sha256": "667e8d8928a3f73ae19bd0704003d103545c096218d81e4e7ac68deb65ad0947",
+      "executable": true,
+      "target": ""
+    },
+    {
+      "path": "usr/share/man/man1/jq.1",
+      "kind": "man",
+      "size": 119184,
+      "sha256": "db8f6cd370376d8f040b837ebb9f6123872aa8a79438b4cd2c9db77151d59148",
+      "executable": false,
+      "target": ""
+    },
+    {
+      "path": "usr/share/doc/jq/AUTHORS",
+      "kind": "docs",
+      "size": 8034,
+      "sha256": "fbde8771ec29911563e5b0e17adf2c1b48583b7e34bcda63bfcfd1cdc9e74403",
+      "executable": false,
+      "target": ""
+    },
+    {
+      "path": "usr/share/doc/jq/COPYING",
+      "kind": "docs",
+      "size": 6026,
+      "sha256": "10e974638a41fadfd72357f2f3a4325e20b856c563365128f72feaa406f8c92d",
+      "executable": false,
+      "target": ""
+    },
+    {
+      "path": "usr/share/doc/jq/NEWS.md",
+      "kind": "docs",
+      "size": 14361,
+      "sha256": "e4560b254015f4c721d2116c843f188f4c2a72081bbc4687c1a5ba3aa97cd683",
+      "executable": false,
+      "target": ""
+    },
+    {
+      "path": "usr/share/doc/jq/README.md",
+      "kind": "docs",
+      "size": 1791,
+      "sha256": "add9e9e77e47eda850a04a076e76761ea280f47daee2ac535e54d26ffce15939",
+      "executable": false,
+      "target": ""
+    },
+    {
+      "path": "jq_1.7.1-1kylin1_amd64.deb",
+      "kind": "deb",
+      "size": 1916512,
+      "sha256": "3fb73f8915a28e7bc857f6afe4acb90f696e8480f24153c16677a3c1ea296b30",
+      "executable": false,
+      "target": ""
+    }
+  ],
+  "main_binary": "usr/bin/jq"
+}
