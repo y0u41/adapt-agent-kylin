@@ -52,5 +52,9 @@ class MesonAdapter(BuildAdapter):
         timeout: int = 300,
         env: dict | None = None,
     ) -> CommandResult:
-        cmd = ["meson", "install", "-C", str(paths.build), "--destdir", str(paths.stage)]
-        return runner.run(cmd, "logs/install.log", timeout=timeout, env=env)
+        # 不用 `meson install --destdir`：该参数 0.54 才加入，麒麟自带 0.53 会报
+        # unrecognized arguments。DESTDIR 环境变量从 0.50 起就生效，跨版本更稳。
+        install_env = dict(env or {})
+        install_env["DESTDIR"] = str(paths.stage)
+        cmd = ["meson", "install", "-C", str(paths.build)]
+        return runner.run(cmd, "logs/install.log", timeout=timeout, env=install_env)

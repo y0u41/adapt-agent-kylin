@@ -88,14 +88,8 @@ def test_meson_commands(tmp_path):
     assert "--buildtype=release" in runner.calls[0]["cmd"]
     assert "-G" not in runner.calls[0]["cmd"]
     assert runner.calls[1]["cmd"] == ["ninja", "-C", str(paths.build), "-j", "5"]
-    assert runner.calls[2]["cmd"] == [
-        "meson",
-        "install",
-        "-C",
-        str(paths.build),
-        "--destdir",
-        str(paths.stage),
-    ]
+    assert runner.calls[2]["cmd"] == ["meson", "install", "-C", str(paths.build)]
+    assert runner.calls[2]["env"]["DESTDIR"] == str(paths.stage)
 
 
 
