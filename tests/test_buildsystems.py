@@ -100,3 +100,59 @@ def test_supported_names_covers_all_adapters():
     assert len(names) == len(ADAPTERS)
     assert "Meson" in names
     assert supported_text() == "/".join(names)
+
+
+def test_detect_make_only_project(tmp_path):
+    (tmp_path / "Makefile").write_text("all:\n\t@true\n", encoding="utf-8")
+    adapter = detect_build_system(tmp_path)
+    assert adapter is not None
+    assert adapter.name == "make"
+
+
+def test_cmake_wins_over_makefile(tmp_path):
+    (tmp_path / "CMakeLists.txt").write_text("project(demo)\n", encoding="utf-8")
+    (tmp_path / "Makefile").write_text("all:\n\t@true\n", encoding="utf-8")
+    adapter = detect_build_system(tmp_path)
+    assert adapter is not None
+    assert adapter.name == "cmake"
+
+
+def test_make_commands_run_in_source_tree(tmp_path):
+    from adapt_agent.buildsystems.make import MakeAdapter
+
+    paths = _paths(tmp_path)
+    runner = FakeRunner()
+    adapter = MakeAdapter()
+
+    adapter.configure(paths, [], runner)
+    adapter.build(paths, runner, jobs=3)
+    adapter.install(paths, runner)
+
+    assert runner.calls[0]["cmd"] == ["make", "--version"]
+    assert runner.calls[1]["cmd"] == ["make", "-j", "3"]
+    assert runner.calls[2]["cmd"] == [
+        "make",
+        "install",
+        "DESTDIR=%s" % paths.stage,
+        "PREFIX=/usr",
+        "prefix=/usr",
+    ]
+
+
+def test_make_adapter_uses_src_as_cwd(tmp_path):
+    from adapt_agent.buildsystems.make import MakeAdapter
+
+    class CwdRunner:
+        def __init__(self):
+            self.calls = []
+
+        def run(self, cmd, log, cwd=None, timeout=None, env=None):
+            self.calls.append({"cmd": cmd, "cwd": cwd})
+
+    paths = _paths(tmp_path)
+    runner = CwdRunner()
+    adapter = MakeAdapter()
+    adapter.build(paths, runner)
+    adapter.install(paths, runner)
+
+    assert all(call["cwd"] == paths.src for call in runner.calls)

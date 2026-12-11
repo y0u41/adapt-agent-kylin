@@ -92,8 +92,16 @@ def _meson_identity(src: Path) -> tuple[str, str]:
     return "", ""
 
 
+def _split_dir_name(name: str) -> tuple[str, str]:
+    """`lz4-1.9.4` / `zlib_v1.3.1` → (`lz4`, `1.9.4`)；不符合则返回 (name, "")。"""
+    m = re.match(r"^(.+?)[-_]v?(\d+(?:\.\d+)*)$", name, re.I)
+    if m:
+        return m.group(1), m.group(2)
+    return name, ""
+
+
 def detect_package_name(src: Path) -> str:
-    """按 CMake -> Meson -> Autotools 的顺序取项目名，失败则用目录名。"""
+    """按 CMake -> Meson -> Autotools -> 目录名 的顺序取项目名。"""
     cmake = src / "CMakeLists.txt"
     if cmake.exists():
         m = re.search(r"project\s*\(\s*([A-Za-z0-9_.+-]+)", _read(cmake), re.I)
@@ -102,7 +110,8 @@ def detect_package_name(src: Path) -> str:
     for identity in (_meson_identity(src), _autotools_identity(src)):
         if identity[0]:
             return identity[0].lower()
-    return src.name.lower()
+    name, _ = _split_dir_name(src.name)
+    return name.lower()
 
 
 def detect_version(src: Path) -> str:
@@ -137,6 +146,9 @@ def detect_version(src: Path) -> str:
             value = _read(version_file).strip()
             if re.match(r"^[0-9]+(?:\.[0-9]+)*", value):
                 return value
+    _, dir_version = _split_dir_name(src.name)
+    if dir_version:
+        return dir_version
     return "0.0.0"
 
 

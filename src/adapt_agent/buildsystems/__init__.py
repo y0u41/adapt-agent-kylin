@@ -11,9 +11,17 @@ from pathlib import Path
 from .base import BuildAdapter, BuildPaths
 from .autotools import AutotoolsAdapter
 from .cmake import CmakeAdapter
+from .make import MakeAdapter
 from .meson import MesonAdapter
 
-ADAPTERS: tuple[BuildAdapter, ...] = (CmakeAdapter(), AutotoolsAdapter(), MesonAdapter())
+# 顺序即优先级：同时存在多种构建文件时，优先用更"声明式"的那套。
+# 例如 zlib 同时带 CMakeLists.txt 与 Makefile，走 CMake；lz4 只有 Makefile，走 Make。
+ADAPTERS: tuple[BuildAdapter, ...] = (
+    CmakeAdapter(),
+    AutotoolsAdapter(),
+    MesonAdapter(),
+    MakeAdapter(),
+)
 
 
 def detect_build_system(src: Path) -> BuildAdapter | None:

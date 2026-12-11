@@ -80,3 +80,25 @@ def test_detect_autotools_identity_from_configure(tmp_path):
     )
     assert detect_package_name(tmp_path) == "jq"
     assert detect_version(tmp_path) == "1.7.1"
+
+
+def test_detect_identity_from_versioned_dir_name(tmp_path):
+    from adapt_agent.packager import detect_package_name, detect_version
+
+    src = tmp_path / "lz4-1.9.4"
+    src.mkdir()
+    (src / "Makefile").write_text("all:\n\t@true\n", encoding="utf-8")
+
+    assert detect_package_name(src) == "lz4"
+    assert detect_version(src) == "1.9.4"
+
+
+def test_detect_identity_keeps_unversioned_dir(tmp_path):
+    from adapt_agent.packager import detect_package_name, detect_version
+
+    src = tmp_path / "busybox"
+    src.mkdir()
+    (src / "Makefile").write_text("all:\n\t@true\n", encoding="utf-8")
+
+    assert detect_package_name(src) == "busybox"
+    assert detect_version(src) == "0.0.0"
