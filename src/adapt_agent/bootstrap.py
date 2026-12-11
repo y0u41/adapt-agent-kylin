@@ -400,6 +400,23 @@ class Bootstrap:
         self.state["status"] = "ok" if ready else "fail"
         self.state["bootstrap"] = bootstrap
         self.state["finished_at"] = _now()
+        if not ready:
+            from .escalate import write_escalate
+
+            try:
+                write_escalate(
+                    self.out,
+                    "bootstrap",
+                    "环境未就绪：" + "；".join(self.failures[:3]),
+                    next_steps=[
+                        "按 bootstrap.json 的 failures 逐条处理（缺包/头文件/命令/swap）",
+                        "Autotools 项目若报 KYSEC 权限，执行 sudo setstatus softmode",
+                        "确认 sudo -n true 可用（安装依赖需要免密）",
+                    ],
+                )
+                self.state["escalate"] = "escalate.json"
+            except Exception as exc:  # noqa: BLE001 - 交接失败不掩盖原始结论
+                print("警告：escalate.json 生成失败：%s" % exc, file=sys.stderr)
         self._save()
 
     def _render_report(self, bootstrap: dict) -> str:

@@ -379,6 +379,23 @@ def render_adapt_report(out: str | Path) -> str:
             )
         )
     lines.append("- 复现命令：`bash run.sh --src <源码> --out <产物目录> --adapt --yes`。\n")
+    escalate_path = Path(out) / "escalate.json"
+    if escalate_path.is_file():
+        lines.append("\n### 失败交接（escalate）\n")
+        try:
+            escalate = json.loads(escalate_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            escalate = {}
+        lines.append(
+            "- 阶段：`%s`；原因分类：`%s`；摘要：%s\n"
+            % (
+                escalate.get("phase", ""),
+                escalate.get("reason_class", ""),
+                escalate.get("summary", ""),
+            )
+        )
+        lines.append("- 下一步：" + "；".join(escalate.get("next_steps", [])[:3]) + "\n")
+        lines.append("- 详情见 `escalate.json`（含日志尾部与首个错误行）。\n")
     lines.append("\n### 证据索引\n")
     lines.append(
         _table(

@@ -43,7 +43,7 @@ pip install -e . -i https://mirrors.aliyun.com/pypi/simple
 ### 1.3 测试
 
 ```bash
-python -m pytest              # 期望：全绿（2026-12-11：230 项）
+python -m pytest              # 期望：全绿（2026-12-11：234 项）
 ```
 
 当前覆盖：CMake 解析（find_package / pkg_check_modules / find_library）、
@@ -229,6 +229,7 @@ bash run.sh --src <源码包或目录> --out <产物目录> [--configure]
 - 阶段日志：`<out>/logs/analyze.log`、`<out>/logs/configure.log`；
 - 分析失败或 configure 失败均返回非 0，并保留现场；
 - 结束打印：阻塞数、五元组条数、报告路径、产物目录；
+- 失败时额外产出 `escalate.json`：阶段、原因分类、日志尾部、首个错误行、下一步建议；
 - `--configure` 只做配置，不进入编译；`--env/--kb` 支持离线回放与 `unknown` 演示。
 
 当前状态：脚本已在仓库中；初赛 G3 的两次运行仍为手工执行，

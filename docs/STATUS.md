@@ -23,7 +23,7 @@
 | full 构建 | `status=ok`，画像 **15/15**，`ldd_missing=[]`，报告 8 章 |
 | `.deb` | 约 4.78 MB；`install_ok=true`，版本 `KeePassXC 2.7.4-snapshot` |
 | 一致性 | 严格 A/B 对比 11 项，0 FAIL；重建后 manifest 哈希一致 |
-| 单元测试 | 230 项，`pytest` 全绿；mypy 门禁通过 |
+| 单元测试 | 234 项，`pytest` 全绿；mypy 门禁通过 |
 
 ## 3. 环境状态
 
@@ -70,6 +70,7 @@
 | M1 | ✅ 完成：分层 + 双引擎 + resolver/validator/reporting，VM 全链路 parity 通过 |
 | M2 | ✅ jq 1.7.1 端到端通过；证据已归档 `runs/2026-12-11-jq/` |
 | M3 | ✅ Meson（libmpdclient 2.20）与 Make（lz4 1.9.4）端到端通过；画像补 upstream 元数据/库依赖 |
+| M4 | 🚧 `escalate.json` 已接入 adapt/bootstrap 与报告；待 VM 负向验证 |
 
 ### 6.1 五项目矩阵（2026-12-11）
 

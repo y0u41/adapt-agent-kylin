@@ -37,6 +37,10 @@ def test_bootstrap_writes_all_outputs_and_gate(tmp_path):
     assert bootstrap["status"] == ("ok" if rc == 0 else "fail")
     if rc != 0:
         assert bootstrap["failures"]
+        # 失败必须带证据交接，不能只留一行错误
+        escalate = json.loads((out / "escalate.json").read_text(encoding="utf-8"))
+        assert escalate["phase"] == "bootstrap"
+        assert escalate["next_steps"]
 
     state = json.loads((out / "state.json").read_text(encoding="utf-8"))
     assert state["status"] == bootstrap["status"]

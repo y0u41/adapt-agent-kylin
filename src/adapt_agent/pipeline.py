@@ -817,6 +817,27 @@ class AdaptPipeline:
         """生成 8 章适配报告，并把指标写入 state。"""
         reporting.report(self)
 
+    def _write_escalate(self, phase: str, exc: BaseException) -> Path | None:
+        """失败即产出 escalate.json：卡点、证据、下一步建议都落盘。"""
+        from .escalate import write_escalate
+
+        log_map = {
+            "configure": ["logs/configure.log"],
+            "build": ["logs/build.log"],
+            "install-stage": ["logs/install.log"],
+            "package": ["logs/package.log"],
+            "verify": ["logs/install-deb.log"],
+            "install": ["logs/install-deps.log", "logs/apt-update.log"],
+            "analyze": ["logs/analyze.log"],
+        }
+        try:
+            return write_escalate(
+                self.out, phase, "%s: %s" % (type(exc).__name__, exc), log_names=log_map.get(phase, [])
+            )
+        except Exception as escalate_exc:  # noqa: BLE001 - 交接文件失败不掩盖原始错误
+            print("警告：escalate.json 生成失败：%s" % escalate_exc, file=sys.stderr)
+            return None
+
     def _record_decision(
         self,
         action: str,
@@ -883,11 +904,15 @@ class AdaptPipeline:
                 self.state["status"] = "fail"
                 self.state["failed_phase"] = name
                 self.state["finished_at"] = _now()
+                escalate_path = self._write_escalate(name, exc)
+                self.state["escalate"] = escalate_path.name if escalate_path else ""
                 self.save_state()
                 try:
                     self.report()
                 except Exception as report_exc:  # noqa: BLE001 - 报告失败不掩盖原始错误
                     print("警告：失败报告生成失败：%s" % report_exc, file=sys.stderr)
+                if escalate_path:
+                    print("已生成交接文件: %s" % escalate_path)
                 print("阶段失败 [%s]: %s" % (name, exc))
                 return 1
         self.state["finished_at"] = _now()
