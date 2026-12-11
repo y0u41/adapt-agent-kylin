@@ -127,3 +127,55 @@ def test_profile_completeness_flags_missing():
     assert result["total"] == 15
     assert result["passed"] == 1
     assert result["score"] < 0.2
+
+
+def test_completeness_v2_cli_marks_desktop_na():
+    from adapt_agent.software_profile import profile_completeness_v2
+
+    profile = {
+        "identity": {
+            "name": "jq",
+            "id": "jq",
+            "version": "1.7.1",
+            "vendor": "jqlang",
+            "license": "MIT",
+            "homepage": "https://jqlang.github.io/jq/",
+        },
+        "binaries": [{"sha256": "x"}],
+        "runtime": {"libraries": [1, 2]},
+        "install": {"size_kb": 100},
+        "desktop": {},
+        "ui": {},
+        "appdata": {},
+    }
+
+    result = profile_completeness_v2(profile)
+
+    assert result["kind"] == "cli"
+    assert result["core"]["total"] == 9  # desktop 不适用
+    assert result["core"]["passed"] == 9
+    assert result["gui"]["applicable"] is False
+    assert result["gui"]["total"] == 0
+    items = {i["name"]: i for i in result["items"]}
+    assert items["core.desktop"]["applicable"] is False
+
+
+def test_completeness_v2_gui_counts_gui_fields():
+    from adapt_agent.software_profile import profile_completeness_v2
+
+    profile = {
+        "identity": {"name": "app", "id": "app", "version": "1.0"},
+        "binaries": [{"sha256": "x"}],
+        "runtime": {"needed": ["libc.so.6"]},
+        "install": {"size_kb": 10},
+        "desktop": {"file": "app.desktop", "entry": {"Exec": "app", "Icon": "app", "Categories": "Utility"}},
+        "ui": {"windows": [{"name": "main"}]},
+        "appdata": {"file": "app.appdata.xml"},
+    }
+
+    result = profile_completeness_v2(profile)
+
+    assert result["kind"] == "gui"
+    assert result["gui"]["applicable"] is True
+    assert result["gui"]["total"] == 5
+    assert result["gui"]["passed"] == 5

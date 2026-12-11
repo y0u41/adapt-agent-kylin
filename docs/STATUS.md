@@ -68,6 +68,7 @@
 | M0 | 已完成：包名/版本/报告通用化 |
 | M1 | ✅ 完成：分层 + 双引擎 + resolver/validator/reporting，VM 全链路 parity 通过 |
 | M2 | ✅ jq 1.7.1 端到端通过（.deb / 安装 / 8 章报告）；证据待归档 |
+| M3 | 🚧 Meson/Make 适配器与 core/GUI 计分已就绪，待项目验证 |
 
 > 详细决策与支持矩阵见 `plans/通用化路线.md`；矩阵缩水必须在本文件记录原因。
 

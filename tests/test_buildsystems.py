@@ -64,3 +64,35 @@ def test_build_paths_fresh(tmp_path):
 
     assert paths.build.is_dir()
     assert not (paths.build / "old.txt").exists()
+
+
+def test_detect_meson(tmp_path):
+    (tmp_path / "meson.build").write_text("project('demo', 'c')\n", encoding="utf-8")
+    adapter = detect_build_system(tmp_path)
+    assert adapter is not None
+    assert adapter.name == "meson"
+
+
+def test_meson_commands(tmp_path):
+    from adapt_agent.buildsystems.meson import MesonAdapter
+
+    paths = _paths(tmp_path)
+    runner = FakeRunner()
+    adapter = MesonAdapter()
+
+    adapter.configure(paths, ["-G", "Ninja", "--buildtype=release"], runner)
+    adapter.build(paths, runner, jobs=5)
+    adapter.install(paths, runner)
+
+    assert runner.calls[0]["cmd"][:4] == ["meson", "setup", str(paths.build), str(paths.src)]
+    assert "--buildtype=release" in runner.calls[0]["cmd"]
+    assert "-G" not in runner.calls[0]["cmd"]
+    assert runner.calls[1]["cmd"] == ["ninja", "-C", str(paths.build), "-j", "5"]
+    assert runner.calls[2]["cmd"] == [
+        "meson",
+        "install",
+        "-C",
+        str(paths.build),
+        "--destdir",
+        str(paths.stage),
+    ]

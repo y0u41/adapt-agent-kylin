@@ -10,8 +10,9 @@ from pathlib import Path
 from .base import BuildAdapter, BuildPaths
 from .autotools import AutotoolsAdapter
 from .cmake import CmakeAdapter
+from .meson import MesonAdapter
 
-ADAPTERS: tuple[BuildAdapter, ...] = (CmakeAdapter(), AutotoolsAdapter())
+ADAPTERS: tuple[BuildAdapter, ...] = (CmakeAdapter(), AutotoolsAdapter(), MesonAdapter())
 
 
 def detect_build_system(src: Path) -> BuildAdapter | None:

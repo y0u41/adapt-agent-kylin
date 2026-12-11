@@ -437,6 +437,7 @@ def build_software_profile(
         },
     }
     profile["completeness"] = profile_completeness(profile)
+    profile["completeness_v2"] = profile_completeness_v2(profile)
     return profile
 
 
@@ -486,6 +487,96 @@ def profile_completeness(profile: dict) -> dict:
         "score": round(passed / len(items), 3) if items else 0.0,
         "passed": passed,
         "total": len(items),
+        "items": items,
+    }
+
+
+CORE_FIELDS = (
+    "name",
+    "id",
+    "version",
+    "vendor",
+    "license",
+    "homepage",
+    "binary",
+    "runtime_deps",
+    "installed_size",
+    "desktop",
+)
+GUI_FIELDS = ("icon", "categories", "appdata", "interface", "startup")
+
+
+def profile_completeness_v2(profile: dict) -> dict:
+    """core/GUI 分组计分：CLI 项目的 desktop 与 GUI 字段记 N/A。"""
+    identity = profile.get("identity", {})
+    desktop = profile.get("desktop", {})
+    entry = desktop.get("entry", {}) if desktop else {}
+    ui = profile.get("ui", {})
+    runtime = profile.get("runtime", {})
+    binaries = profile.get("binaries", [])
+    install = profile.get("install", {})
+    gui = bool(desktop.get("file")) or bool(ui.get("windows"))
+
+    core_values = {
+        "name": bool(identity.get("name")),
+        "id": bool(identity.get("id")),
+        "version": bool(identity.get("version")),
+        "vendor": bool(identity.get("vendor")),
+        "license": bool(identity.get("license")),
+        "homepage": bool(identity.get("homepage")),
+        "binary": bool(binaries),
+        "runtime_deps": bool(runtime.get("libraries")) or bool(runtime.get("needed")),
+        "installed_size": bool(install.get("size_kb")),
+        "desktop": bool(desktop.get("file")),
+    }
+    gui_values = {
+        "icon": bool(entry.get("Icon")),
+        "categories": bool(entry.get("Categories")),
+        "appdata": bool(profile.get("appdata", {}).get("file")),
+        "interface": bool(ui.get("windows")),
+        "startup": bool(entry.get("Exec")),
+    }
+
+    items = []
+    for name in CORE_FIELDS:
+        applicable = gui or name != "desktop"
+        items.append(
+            {
+                "name": "core.%s" % name,
+                "group": "core",
+                "ok": core_values.get(name, False),
+                "applicable": applicable,
+            }
+        )
+    for name in GUI_FIELDS:
+        items.append(
+            {
+                "name": "gui.%s" % name,
+                "group": "gui",
+                "ok": gui_values.get(name, False),
+                "applicable": gui,
+            }
+        )
+
+    def tally(group: str) -> tuple[int, int]:
+        rows = [i for i in items if i["group"] == group and i["applicable"]]
+        return sum(1 for i in rows if i["ok"]), len(rows)
+
+    core_passed, core_total = tally("core")
+    gui_passed, gui_total = tally("gui")
+    passed = core_passed + gui_passed
+    total = core_total + gui_total
+    return {
+        "kind": "gui" if gui else "cli",
+        "score": round(passed / total, 3) if total else 0.0,
+        "passed": passed,
+        "total": total,
+        "core": {"passed": core_passed, "total": core_total},
+        "gui": {
+            "applicable": gui,
+            "passed": gui_passed,
+            "total": gui_total,
+        },
         "items": items,
     }
 
