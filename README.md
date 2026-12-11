@@ -169,6 +169,21 @@ bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
 - 基线 `10-clean` 含工具链与 Qt 依赖，不是裸系统，报告中已注明；
 - 复赛为线下赛，不提供演示视频。
 
+## 🧭 路线：从单软件到通用适配
+
+当前完整验证的是 **KeePassXC 2.7.4（CMake）**。v0.4 正在把构建/依赖/特性处理抽成适配器，
+目标覆盖主流 C/C++ 构建系统：
+
+| 构建系统 | 状态 |
+|---|---|
+| CMake | ✅ 已验证（KeePassXC） |
+| Autotools | 🚧 规划中（jq / nano） |
+| Meson | 🚧 规划中（libmpdclient） |
+| Make | 🚧 规划中（zlib） |
+
+不在矩阵内的项目，工具会给出带证据的 `escalate`，而不是假装成功。
+详见 [`docs/plans/通用化路线.md`](docs/plans/通用化路线.md)。
+
 ## 📄 License
 
 [Apache-2.0](LICENSE) © 2026 Adapt Agent Authors

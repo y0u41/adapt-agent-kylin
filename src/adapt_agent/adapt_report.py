@@ -90,8 +90,12 @@ def render_adapt_report(out: str | Path) -> str:
         if disk_data is not None:
             disk += " / data %s GB" % disk_data
 
+    name = identity.get("name") or Path(state.get("src", "")).name or "目标软件"
+    version = identity.get("version") or ""
+    build_system = plan.get("build_system") or repo.get("build_system") or "构建系统"
+
     lines: list[str] = []
-    lines.append("# KeePassXC 复赛适配报告\n")
+    lines.append("# %s 适配报告\n" % name)
     lines.append(
         "> 由 `adapt-agent` 自动生成；生成时间 %s。\n"
         % datetime.now().astimezone().isoformat(timespec="seconds")
@@ -100,9 +104,9 @@ def render_adapt_report(out: str | Path) -> str:
     # 1
     lines.append("## 1. 执行摘要\n")
     lines.append(
-        "本次运行对 `%s` 执行了源码感知、依赖差异分析、依赖处理、CMake 配置、编译、"
+        "本次运行对 `%s` 执行了源码感知、依赖差异分析、依赖处理、%s 配置、编译、"
         "安装到暂存目录、`.deb` 打包、产物识别、软件画像与安装冒烟验证。\n"
-        % state.get("src", "")
+        % (state.get("src", ""), build_system)
     )
     lines.append(
         _table(
@@ -124,8 +128,9 @@ def render_adapt_report(out: str | Path) -> str:
     # 2
     lines.append("## 2. 目标与环境\n")
     lines.append(
-        "目标：在银河麒麟桌面操作系统 V10 SP1（X86）上，对 KeePassXC 2.7.4 完成"
+        "目标：在银河麒麟桌面操作系统 V10 SP1（X86）上，对 %s %s 完成"
         "“源码输入 → 编译修复 → 安装包与桌面快捷方式识别 → 软件画像输出”的自动化。\n"
+        % (name, version)
     )
     lines.append(
         _table(

@@ -50,3 +50,25 @@ def test_installed_size_and_main_binary(tmp_path):
     binary.write_bytes(b"\x7fELF" + b"0" * 1024)
     assert installed_size_kb(tmp_path) >= 1
     assert find_main_binary(tmp_path, "keepassxc") == "usr/bin/keepassxc"
+
+
+def test_detect_autotools_identity(tmp_path):
+    (tmp_path / "configure.ac").write_text(
+        "AC_INIT([jq], [1.7.1], [jq@example.com])\n", encoding="utf-8"
+    )
+    assert detect_package_name(tmp_path) == "jq"
+    assert detect_version(tmp_path) == "1.7.1"
+
+
+def test_detect_meson_identity(tmp_path):
+    (tmp_path / "meson.build").write_text(
+        "project('fastfetch', 'c', version: '2.18.1', license: 'MIT')\n",
+        encoding="utf-8",
+    )
+    assert detect_package_name(tmp_path) == "fastfetch"
+    assert detect_version(tmp_path) == "2.18.1"
+
+
+def test_detect_generic_version_file(tmp_path):
+    (tmp_path / "VERSION").write_text("3.4.5\n", encoding="utf-8")
+    assert detect_version(tmp_path) == "3.4.5"

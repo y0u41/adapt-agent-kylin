@@ -1,7 +1,7 @@
 """把 DESTDIR 暂存树打成 .deb。
 
-KeePassXC 2.7.4 上游没有 Linux CPack DEB 规则，所以这里自己生成 control：
-- 文件树由 `cmake --install` 产出；
+上游没有 CPack DEB 规则时，这里自己生成 control：
+- 文件树由构建系统的 install 步骤产出（CMake / Autotools / Meson 均可）；
 - Depends 优先用 `dpkg-shlibdeps` 求解，失败则 `ldd` + `dpkg -S` 回退；
 - 用 `dpkg-deb --build --root-owner-group` 打包，不依赖 checkinstall。
 """
@@ -52,27 +52,62 @@ def _run_capture(cmd: list[str], cwd: str | Path | None = None) -> tuple[int, st
         return 127, "", str(exc)
 
 
+def _read(path: Path) -> str:
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
+def _autotools_identity(src: Path) -> tuple[str, str]:
+    """从 configure.ac / configure.in 的 AC_INIT 取 (name, version)。"""
+    for name in ("configure.ac", "configure.in"):
+        path = src / name
+        if not path.exists():
+            continue
+        text = _read(path)
+        m = re.search(r"AC_INIT\s*\(\s*\[?([A-Za-z0-9_.+-]+)\]?\s*,\s*\[?([0-9][0-9A-Za-z.+-]*)\]?", text)
+        if m:
+            return m.group(1), m.group(2)
+    return "", ""
+
+
+def _meson_identity(src: Path) -> tuple[str, str]:
+    """从 meson.build 的 project() 取 (name, version)。"""
+    path = src / "meson.build"
+    if not path.exists():
+        return "", ""
+    text = _read(path)
+    m = re.search(
+        r"project\s*\(\s*'([^']+)'[^)]*?version\s*:\s*'([0-9][^']*)'",
+        text,
+        re.I | re.S,
+    )
+    if m:
+        return m.group(1), m.group(2)
+    return "", ""
+
+
 def detect_package_name(src: Path) -> str:
-    """从 CMakeLists.txt 的 project() 取包名，失败则用目录名。"""
+    """按 CMake -> Meson -> Autotools 的顺序取项目名，失败则用目录名。"""
     cmake = src / "CMakeLists.txt"
     if cmake.exists():
-        text = cmake.read_text(encoding="utf-8", errors="replace")
-        m = re.search(r"project\s*\(\s*([A-Za-z0-9_.+-]+)", text, re.I)
+        m = re.search(r"project\s*\(\s*([A-Za-z0-9_.+-]+)", _read(cmake), re.I)
         if m:
             return m.group(1).lower()
+    for identity in (_meson_identity(src), _autotools_identity(src)):
+        if identity[0]:
+            return identity[0].lower()
     return src.name.lower()
 
 
 def detect_version(src: Path) -> str:
     cmake = src / "CMakeLists.txt"
     if cmake.exists():
-        text = cmake.read_text(encoding="utf-8", errors="replace")
+        text = _read(cmake)
         m = re.search(
             r"project\s*\([^)]*?VERSION\s+([0-9]+(?:\.[0-9]+)*)", text, re.I | re.S
         )
         if m:
             return m.group(1)
-        # KeePassXC 风格：KEEPASSXC_VERSION_MAJOR / MINOR / PATCH
+        # 通用形式：<PROJECT>_VERSION_MAJOR / MINOR / PATCH
         parts: list[str] = []
         for key in ("MAJOR", "MINOR", "PATCH"):
             m = re.search(
@@ -86,11 +121,15 @@ def detect_version(src: Path) -> str:
             parts.append(m.group(1))
         if parts:
             return ".".join(parts)
-    version_file = src / ".version"
-    if version_file.exists():
-        value = version_file.read_text(encoding="utf-8", errors="replace").strip()
-        if re.match(r"^[0-9]+(?:\.[0-9]+)*", value):
-            return value
+    for name, version in (_meson_identity(src), _autotools_identity(src)):
+        if version:
+            return version
+    for name in (".version", "VERSION"):
+        version_file = src / name
+        if version_file.exists():
+            value = _read(version_file).strip()
+            if re.match(r"^[0-9]+(?:\.[0-9]+)*", value):
+                return value
     return "0.0.0"
 
 
@@ -141,11 +180,11 @@ def _parse_shlibs_depends(text: str) -> list[str]:
 
 def shlibs_depends(
     stage: Path,
-    binary_rel: str = "usr/bin/keepassxc",
-    package: str = "keepassxc",
+    binary_rel: str = "",
+    package: str = "",
 ) -> list[str]:
     """用 dpkg-shlibdeps 求运行时依赖；失败返回空列表。"""
-    if which("dpkg-shlibdeps") is None:
+    if not binary_rel or which("dpkg-shlibdeps") is None:
         return []
     binary = stage / binary_rel
     if not binary.exists():
@@ -167,8 +206,10 @@ def shlibs_depends(
         return _parse_shlibs_depends(out)
 
 
-def ldd_depends(stage: Path, binary_rel: str = "usr/bin/keepassxc") -> list[str]:
+def ldd_depends(stage: Path, binary_rel: str = "") -> list[str]:
     """回退方案：ldd → dpkg -S → 包名。"""
+    if not binary_rel:
+        return []
     binary = stage / binary_rel
     if not binary.exists() or which("ldd") is None:
         return []
