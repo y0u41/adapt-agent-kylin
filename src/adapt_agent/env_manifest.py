@@ -142,6 +142,8 @@ def build_manifest(
         | hidden
         | extra
     )
+    if audit["build_system"] == "meson" and "meson" not in full:
+        full = sorted(full + ["meson"])
 
     source: dict = {
         "root": str(root),
