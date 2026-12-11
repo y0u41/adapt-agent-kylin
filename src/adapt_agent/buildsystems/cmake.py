@@ -26,7 +26,12 @@ class CmakeAdapter(BuildAdapter):
         timeout: int = 300,
         env: dict | None = None,
     ) -> CommandResult:
-        cmd = ["cmake", "-S", str(paths.src), "-B", str(paths.build), *args]
+        effective = list(args)
+        # 有些项目（如 zlib）把 ${CMAKE_INSTALL_PREFIX} 烘进绝对 DESTINATION，
+        # 只靠 `cmake --install --prefix` 改不动，必须在 configure 阶段就定下来。
+        if not any(arg.split("=", 1)[0] == "-DCMAKE_INSTALL_PREFIX" for arg in effective):
+            effective.insert(0, "-DCMAKE_INSTALL_PREFIX=/usr")
+        cmd = ["cmake", "-S", str(paths.src), "-B", str(paths.build), *effective]
         return runner.run(cmd, "logs/configure.log", timeout=timeout, env=env)
 
     def build(

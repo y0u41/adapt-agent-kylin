@@ -42,7 +42,16 @@ def test_cmake_commands(tmp_path):
     adapter.build(paths, runner, jobs=3)
     adapter.install(paths, runner)
 
-    assert runner.calls[0]["cmd"][:4] == ["cmake", "-S", str(paths.src), "-B"]
+    assert runner.calls[0]["cmd"] == [
+        "cmake",
+        "-S",
+        str(paths.src),
+        "-B",
+        str(paths.build),
+        "-DCMAKE_INSTALL_PREFIX=/usr",
+        "-G",
+        "Ninja",
+    ]
     assert runner.calls[1]["cmd"] == [
         "cmake",
         "--build",
@@ -52,6 +61,16 @@ def test_cmake_commands(tmp_path):
     ]
     assert runner.calls[2]["cmd"] == ["cmake", "--install", str(paths.build), "--prefix", "/usr"]
     assert runner.calls[2]["env"] == {"DESTDIR": str(paths.stage)}
+
+
+def test_cmake_keeps_caller_install_prefix(tmp_path):
+    paths = _paths(tmp_path)
+    runner = FakeRunner()
+
+    CmakeAdapter().configure(paths, ["-DCMAKE_INSTALL_PREFIX=/opt/demo"], runner)
+
+    assert runner.calls[0]["cmd"].count("-DCMAKE_INSTALL_PREFIX=/opt/demo") == 1
+    assert "-DCMAKE_INSTALL_PREFIX=/usr" not in runner.calls[0]["cmd"]
 
 
 def test_build_paths_fresh(tmp_path):
