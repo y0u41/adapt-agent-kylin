@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from .audit_deps import audit_source
@@ -93,9 +94,7 @@ PACKAGE_HEADERS: dict[str, list[str]] = {
 }
 
 # 命令名 → 说明。构建链路会直接调用它们。
-REQUIRED_COMMANDS = [
-    "cmake",
-    "ninja",
+BASE_COMMANDS = [
     "gcc",
     "g++",
     "pkg-config",
@@ -104,6 +103,47 @@ REQUIRED_COMMANDS = [
     "desktop-file-validate",
     "sha256sum",
 ]
+
+# 各构建系统额外需要的命令；缺了会在 bootstrap 阶段报出来。
+# 不再把 cmake 写死成所有项目的硬要求：纯 Meson/Make 的机器不该因此被判不达标。
+BUILD_SYSTEM_COMMANDS: dict[str, tuple[str, ...]] = {
+    "cmake": ("cmake", "ninja"),
+    "autotools": ("make", "autoconf", "automake", "libtoolize", "grep", "sed"),
+    "meson": ("meson", "ninja"),
+    "make": ("make",),
+}
+
+# 兼容旧引用：默认仍按 CMake 项目给出完整集合。
+REQUIRED_COMMANDS = BASE_COMMANDS + list(BUILD_SYSTEM_COMMANDS["cmake"])
+
+
+def commands_for(build_system: str) -> list[str]:
+    return BASE_COMMANDS + list(BUILD_SYSTEM_COMMANDS.get(build_system, ()))
+
+
+def declared_meson_version(root: Path) -> str:
+    """从 meson.build 读取 `meson_version: '>=x.y.z'`；没有声明返回空串。"""
+    path = root / "meson.build"
+    if not path.is_file():
+        return ""
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    match = re.search(r"meson_version\s*:\s*['\"]([^'\"]+)['\"]", text)
+    return match.group(1).strip() if match else ""
+
+
+def tool_requirements(build_system: str, root: Path) -> dict:
+    """工具版本要求：跟构建系统绑定，避免要求无关工具。"""
+    tools: dict[str, str] = {"gcc": "any", "g++": "any"}
+    if build_system in {"cmake", "meson"}:
+        tools["ninja"] = "any"
+    if build_system == "cmake":
+        tools["cmake"] = ">=3.16"
+    if build_system == "meson":
+        tools["meson"] = declared_meson_version(root) or "any"
+    return tools
 
 
 def _plan_packages(src: Path, extra_packages: list[str] | None = None) -> dict:
@@ -189,13 +229,8 @@ def build_manifest(
             },
         },
         "checks": {
-            "commands": REQUIRED_COMMANDS,
-            "tools": {
-                "cmake": ">=3.16",
-                "ninja": "any",
-                "gcc": "any",
-                "g++": "any",
-            },
+            "commands": commands_for(audit["build_system"]),
+            "tools": tool_requirements(audit["build_system"], root),
         },
     }
     manifest["manifest_hash"] = manifest_hash(manifest)

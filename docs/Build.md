@@ -43,7 +43,7 @@ pip install -e . -i https://mirrors.aliyun.com/pypi/simple
 ### 1.3 测试
 
 ```bash
-python -m pytest              # 期望：全绿（2026-12-11：209 项）
+python -m pytest              # 期望：全绿（2026-12-11：214 项）
 ```
 
 当前覆盖：CMake 解析（find_package / pkg_check_modules / find_library）、
@@ -260,6 +260,7 @@ artifacts/<run-id>/
 | `ninja` 被 Killed | 内存不足 | 降 `-j2`/`-j1`，关宿主程序 |
 | `undefined reference to ...` | 链接库缺失或顺序问题 | 记录日志，交 Diagnoser 分类（E6） |
 | `ldd` 有 `not found` | 运行时库路径 | 记录；复赛打包时处理 RPATH |
+| `Meson version is ... but project requires ...` | 工具版本不足 | 升级 meson（如 `pip3 install --upgrade 'meson>=0.56.0'`），或改用与该版本兼容的源码 |
 | 报告里 `unknown` 非 0 | 知识库缺映射 | 补 `deps-kb.json`，禁止在代码里硬编码 |
 | 麒麟源缺包 | `apt-cache policy <pkg>` | 关闭对应可选特性并在报告说明 |
 

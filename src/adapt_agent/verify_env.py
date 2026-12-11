@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import glob
+import re
 import shutil
 import subprocess
 import sys
@@ -104,6 +105,57 @@ def check_commands(commands: list[str]) -> dict:
     return {"ok": not missing, "missing": missing, "found": found}
 
 
+_VERSION_FLAG = {
+    "meson": ["--version"],
+    "ninja": ["--version"],
+    "cmake": ["--version"],
+    "gcc": ["-dumpfullversion", "-dumpversion"],
+    "g++": ["-dumpfullversion", "-dumpversion"],
+}
+
+
+def tool_version(name: str) -> str:
+    """读取工具版本；读不到返回空串。"""
+    for flag in _VERSION_FLAG.get(name, ["--version"]):
+        code, out, err = _run([name, flag], timeout=15)
+        text = (out or "") + "\n" + (err or "")
+        m = re.search(r"\d+\.\d+(?:\.\d+)*", text)
+        if m:
+            return m.group(0)
+    return ""
+
+
+def check_tools(requirements: dict) -> dict:
+    """按 manifest.checks.tools 校验工具版本。
+
+    `any` 只要求命令存在；`>=x.y.z` 与安装版本做数值比较。
+    版本不够时给出可操作建议，避免用户等到 configure 才看到晦涩报错。
+    """
+    from .differ import version_lt
+
+    details: list[dict] = []
+    missing: list[str] = []
+    for name, required in requirements.items():
+        required = (required or "any").strip()
+        version = tool_version(name) if shutil.which(name) else ""
+        if not version:
+            ok = False
+            detail = "未安装或无法读取版本"
+        elif required == "any":
+            ok = True
+            detail = version
+        else:
+            want = required.lstrip(">=").strip()
+            ok = not version_lt(version, want)
+            detail = "%s（要求 %s）" % (version, required)
+            if not ok and name == "meson":
+                detail += "；可 pip3 install --upgrade 'meson>=%s' 或改用兼容版本源码" % want
+        details.append({"name": name, "ok": ok, "required": required, "version": version, "detail": detail})
+        if not ok:
+            missing.append("%s: %s" % (name, detail))
+    return {"ok": not missing, "skipped": False, "failed": missing, "details": details}
+
+
 def check_source(src: str | Path) -> dict:
     from .buildsystems import supported_text
     from .detector import detect_source
@@ -156,6 +208,7 @@ def verify(
     packages: dict = {"ok": None, "skipped": True, "missing": []}
     headers: dict = {"ok": None, "skipped": True, "missing": []}
     commands: dict = {"ok": None, "skipped": True, "missing": []}
+    tools: dict = {"ok": None, "skipped": True, "failed": []}
     source: dict = {"ok": None, "skipped": True}
 
     try:
@@ -180,6 +233,13 @@ def verify(
     if not commands["ok"] and not skip_platform:
         failures.append("缺少命令: %s" % " ".join(commands["missing"]))
 
+    if skip_platform:
+        tools = {"ok": None, "skipped": True, "failed": [], "reason": "非 Linux，跳过工具版本检查"}
+    else:
+        tools = check_tools((manifest.get("checks") or {}).get("tools", {}) or {})
+        if not tools["ok"]:
+            failures.append("工具版本不满足: %s" % "；".join(tools["failed"]))
+
     source_root = Path(src).resolve() if src else Path(
         (manifest.get("source") or {}).get("root", "")
     )
@@ -199,6 +259,7 @@ def verify(
             "packages": packages,
             "headers": headers,
             "commands": commands,
+            "tools": tools,
             "source": source,
         },
     }

@@ -247,3 +247,24 @@
 - **代价**：每轮跑 full 都要重新装依赖、重新构建（约 1.5 小时）；bootstrap 需要 sudo 免密。
 - **复审时机**：若环境已稳定且需要频繁迭代，可在 clean 之上临时保留 `bootstrap` 快照，
   但提交证据必须来自一次完整 clean 轮次。
+
+## ADR-0015 构建工具要求跟源码走，不跟通用经验走
+
+- **日期**：2026-12-11
+- **背景**：Meson 首个样本 libmpdclient 2.22 在 configure 阶段报
+  `Meson version is 0.53.2 but project requires >= 0.56.0`（麒麟 V10 SP1 自带 0.53.2）。
+  同时发现 manifest 把 `cmake` 写成所有项目的必需命令，纯 Meson/Make 机器会被误判。
+- **决策**：
+  1. `checks.commands` 改为「基础命令 + 当前构建系统所需命令」，`cmake` 只属于 CMake 项目；
+  2. `checks.tools` 记录工具版本要求：CMake 固定 `>=3.16`，Meson 从 `meson.build` 的
+     `meson_version` 读取，未声明则为 `any`；
+  3. `verify_env.check_tools` 在 bootstrap 阶段比较版本，不满足直接 `ready=false`，
+     Meson 版本不足时提示 `pip3 install --upgrade 'meson>=x.y.z'` 或换兼容版本源码；
+  4. 版本要求只从源码声明或知识库来，不凭经验写死。
+- **理由**：
+  - 版本不足属于「环境不满足」，应在构建前拦下，而不是让 configure 输出晦涩错误；
+  - 硬编码 cmake 会让工具对 Meson/Make 项目的结论失真，直接违背通用化目标；
+  - 源码自己声明的版本下限是最可信的证据，不需要模型猜测。
+- **代价**：manifest schema 内容变化，历史 manifest 需重跑 bootstrap；旧证据与新一轮不可混用。
+- **复审时机**：加入 Make/其他构建系统时，检查 `BUILD_SYSTEM_COMMANDS`/`tool_requirements`
+  是否覆盖；若引入非 apt 的工具升级（如 pip 装 meson），需补"升级动作 + 验证 + 回滚"闭环。
