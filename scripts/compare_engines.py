@@ -26,8 +26,21 @@ IGNORED_KEYS = {
     "log",
     "tail",
     "engine",
+    "disk",
 }
 JSON_FILES = ("state.json", "plan.json", "verify.json", "software-profile.json", "repo-profile.json")
+
+
+def normalize_root(value, root: Path):
+    """把各自输出目录替换成 <OUT>，消除路径差异。"""
+    text = str(root)
+    if isinstance(value, dict):
+        return {key: normalize_root(item, root) for key, item in value.items()}
+    if isinstance(value, list):
+        return [normalize_root(item, root) for item in value]
+    if isinstance(value, str):
+        return value.replace(text, "<OUT>").replace("\\", "/")
+    return value
 
 
 def normalize(value):
@@ -113,8 +126,8 @@ def compare_json(legacy: Path, nxt: Path) -> list[str]:
         if left is None or right is None:
             problems.append("%s: 缺失（legacy=%s, next=%s）" % (name, left is not None, right is not None))
             continue
-        left = _strip_build_noise(name, left)
-        right = _strip_build_noise(name, right)
+        left = normalize_root(_strip_build_noise(name, left), legacy)
+        right = normalize_root(_strip_build_noise(name, right), nxt)
         diffs = diff_paths(normalize(left), normalize(right), name)
         problems.extend(diffs[:10])
     return problems

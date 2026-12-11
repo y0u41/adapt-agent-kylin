@@ -31,6 +31,20 @@ def test_compare_ignores_deb_noise(tmp_path):
     assert ce.compare_json(left, right) == []
 
 
+def test_normalize_root_replaces_output_dir(tmp_path):
+    left = tmp_path / "legacy"
+    left.mkdir()
+    assert ce.normalize_root(str(left / "stage"), left) == "<OUT>/stage"
+    data = {"log": "x %s/y" % left}
+    assert ce.normalize_root(data, left)["log"] == "x <OUT>/y"
+
+
+def test_compare_ignores_out_paths_in_values(tmp_path):
+    left = _run(tmp_path, "legacy", {"deb": {"path": str(tmp_path / "legacy" / "x.deb")}})
+    right = _run(tmp_path, "next", {"deb": {"path": str(tmp_path / "next" / "x.deb")}})
+    assert ce.compare_json(left, right) == []
+
+
 def test_compare_detects_value(tmp_path):
     left = _run(tmp_path, "legacy", {"status": "ok"})
     right = _run(tmp_path, "next", {"status": "fail"})
