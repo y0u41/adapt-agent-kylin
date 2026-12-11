@@ -27,7 +27,7 @@ IGNORED_KEYS = {
     "tail",
     "engine",
 }
-JSON_FILES = ("state.json", "plan.json", "verify.json", "software-profile.json")
+JSON_FILES = ("state.json", "plan.json", "verify.json", "software-profile.json", "repo-profile.json")
 
 
 def normalize(value):

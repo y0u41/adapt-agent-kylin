@@ -34,7 +34,9 @@ def test_dry_run_pipeline(tmp_path, monkeypatch):
     env_path.write_text(json.dumps(env), encoding="utf-8")
 
     # 在 Windows 上模拟 Linux 工具链存在
-    monkeypatch.setattr(pipeline, "which", lambda name: "/usr/bin/%s" % name)
+    from adapt_agent.detector import preflight as detector_preflight
+
+    monkeypatch.setattr(detector_preflight, "which", lambda name: "/usr/bin/%s" % name)
 
     out = tmp_path / "out"
     rc = run_adapt(

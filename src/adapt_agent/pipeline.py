@@ -13,7 +13,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import time
@@ -22,11 +21,11 @@ from pathlib import Path
 
 from . import __version__
 from . import builder
-from .buildsystems import detect_build_system
 from .adapt_report import write_adapt_report
 from .artifacts import collect_artifacts, ldd_missing
 from .audit import LLMCallAudit
 from .context import build_plan_context, request_fields
+from .detector import inspect_source, scan_source
 from .differ import DiffResult, build_decisions, diff, dump_decisions, dump_diff, load_kb
 from .diagnoser import Diagnoser, save_diagnosis
 from .fixer import apply_plan, plan_fix
@@ -54,7 +53,6 @@ from .planner import (
 from .schemas import normalize_plan_review, validate_plan_review
 from .prober import dump_env, probe
 from .profiler import RepoProfile, dump_profile as dump_repo_profile
-from .profiler import profile_repo
 from .reporter import render, write_report
 from .runner import CommandRunner, which
 from .software_profile import build_software_profile, dump_profile
@@ -154,25 +152,6 @@ def hash_tree(root: Path) -> str:
             continue
         h.update(b"\0")
     return h.hexdigest()
-
-
-def _mem_total() -> str:
-    try:
-        text = Path("/proc/meminfo").read_text(encoding="utf-8", errors="replace")
-        m = re.search(r"MemTotal:\s+(\d+)\s+kB", text)
-        if m:
-            return "%.1f GB" % (int(m.group(1)) / 1024 / 1024)
-    except OSError:
-        pass
-    return ""
-
-
-def _disk_free(path: Path) -> str:
-    try:
-        usage = shutil.disk_usage(path)
-        return "%.1f GB free / %.1f GB" % (usage.free / 1e9, usage.total / 1e9)
-    except OSError:
-        return ""
 
 
 class AdaptPipeline:
@@ -361,28 +340,9 @@ class AdaptPipeline:
         t0 = time.monotonic()
         if not self.opt.dry_run and not self.opt.allow_unverified:
             self._check_manifest_gate()
-        problems: list[str] = []
-        warnings: list[str] = []
-        if not self.src.is_dir():
-            problems.append("源码目录不存在: %s" % self.src)
-            required_tools = {"gcc", "g++", "pkg-config"}
-        else:
-            adapter = detect_build_system(self.src)
-            if adapter is None:
-                problems.append(
-                    "源码目录缺少 CMakeLists.txt（当前仅支持 CMake）: %s" % self.src
-                )
-                required_tools = {"gcc", "g++", "pkg-config"}
-            else:
-                required_tools = set(adapter.required_tools()) | {"gcc", "g++", "pkg-config"}
-        for tool in sorted(required_tools):
-            if which(tool) is None:
-                problems.append("缺少工具: %s" % tool)
-        if which("dpkg-deb") is None:
-            problems.append("缺少 dpkg-deb（无法打包）")
-        free = shutil.disk_usage(self.out).free if self.out.exists() else 0
-        if free and free < 2 * 1024**3:
-            problems.append("输出目录可用空间不足 2 GB")
+        report = inspect_source(self.src, self.out)
+        problems = report.problems
+        warnings = report.warnings
 
         if not self.opt.dry_run:
             src_hash = hash_tree(self.src)
@@ -395,14 +355,7 @@ class AdaptPipeline:
                     "请加 --fresh 重新开始，或恢复同一输入"
                 )
             self.state["input_hash"] = expected
-        self.state["environment"] = {
-            "os_release": _os_release(),
-            "kernel": os.uname().release if hasattr(os, "uname") else "",
-            "arch": os.uname().machine if hasattr(os, "uname") else "",
-            "mem_total": _mem_total(),
-            "disk": _disk_free(self.out),
-            "tools": {t: which(t) or "" for t in ("cmake", "ninja", "gcc", "g++", "pkg-config", "dpkg-deb", "dpkg-shlibdeps")},
-        }
+        self.state["environment"] = report.environment
         self.state["preflight"] = {"problems": problems, "warnings": warnings}
         self.save_state()
         if problems:
@@ -412,7 +365,7 @@ class AdaptPipeline:
     def analyze(self) -> None:
         """源码感知与环境探测，产出 repo-profile、env-snapshot、deps-diff 与决策日志。"""
         t0 = time.monotonic()
-        self.profile = profile_repo(str(self.src))
+        self.profile = scan_source(self.src)
         dump_repo_profile(self.profile, self.out / "repo-profile.json")
         if self.opt.env_replay:
             env_dict = json.loads(Path(self.opt.env_replay).read_text(encoding="utf-8"))
@@ -1321,15 +1274,6 @@ def _diagnose_build_packages(text: str) -> list[str]:
             if match.endswith(key.lstrip("/")) or key.strip("/") in match:
                 packages.add(pkg)
     return sorted(packages)
-
-
-def _os_release() -> str:
-    try:
-        text = Path("/etc/os-release").read_text(encoding="utf-8", errors="replace")
-        m = re.search(r'PRETTY_NAME="?([^"\n]+)"?', text)
-        return m.group(1) if m else ""
-    except OSError:
-        return ""
 
 
 def _run_capture(cmd: list[str], timeout: int = 30, env: dict | None = None) -> tuple[int, str, str]:
