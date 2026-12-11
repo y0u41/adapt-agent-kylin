@@ -72,3 +72,11 @@ def test_detect_meson_identity(tmp_path):
 def test_detect_generic_version_file(tmp_path):
     (tmp_path / "VERSION").write_text("3.4.5\n", encoding="utf-8")
     assert detect_version(tmp_path) == "3.4.5"
+
+
+def test_detect_autotools_identity_from_configure(tmp_path):
+    (tmp_path / "configure").write_text(
+        "PACKAGE_NAME='jq'\nPACKAGE_VERSION='1.7.1'\n", encoding="utf-8"
+    )
+    assert detect_package_name(tmp_path) == "jq"
+    assert detect_version(tmp_path) == "1.7.1"

@@ -8,9 +8,10 @@ from __future__ import annotations
 from pathlib import Path
 
 from .base import BuildAdapter, BuildPaths
+from .autotools import AutotoolsAdapter
 from .cmake import CmakeAdapter
 
-ADAPTERS: tuple[BuildAdapter, ...] = (CmakeAdapter(),)
+ADAPTERS: tuple[BuildAdapter, ...] = (CmakeAdapter(), AutotoolsAdapter())
 
 
 def detect_build_system(src: Path) -> BuildAdapter | None:

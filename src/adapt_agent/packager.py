@@ -66,6 +66,13 @@ def _autotools_identity(src: Path) -> tuple[str, str]:
         m = re.search(r"AC_INIT\s*\(\s*\[?([A-Za-z0-9_.+-]+)\]?\s*,\s*\[?([0-9][0-9A-Za-z.+-]*)\]?", text)
         if m:
             return m.group(1), m.group(2)
+    configure = src / "configure"
+    if configure.is_file():
+        text = _read(configure)
+        name_match = re.search(r"PACKAGE_NAME='([^']+)'", text)
+        version_match = re.search(r"PACKAGE_VERSION='([^']+)'", text)
+        if name_match and version_match:
+            return name_match.group(1), version_match.group(1)
     return "", ""
 
 

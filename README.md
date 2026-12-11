@@ -9,7 +9,7 @@
 [![Python](https://img.shields.io/badge/python-3.8%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Kylin](https://img.shields.io/badge/Kylin-V10%20SP1%20%2F%20x86__64-1f6feb)](https://www.kylinos.cn/)
 [![Version](https://img.shields.io/badge/version-0.3.0-2ea44f)](https://github.com/y0u41/adapt-agent-kylin/releases/tag/v0.3.0-semifinal)
-[![Tests](https://img.shields.io/badge/tests-193%20passed-brightgreen)](#-实测结果)
+[![Tests](https://img.shields.io/badge/tests-196%20passed-brightgreen)](#-实测结果)
 [![CI](https://github.com/y0u41/adapt-agent-kylin/actions/workflows/ci.yml/badge.svg)](https://github.com/y0u41/adapt-agent-kylin/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-yellow)](LICENSE)
 
@@ -120,7 +120,7 @@ bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
 | `.deb` | 4,783,648 B（4.78 MB） |
 | 适配报告 | 8 章 |
 | 一致性 | 两次 clean 运行 11 项对比 **0 FAIL** |
-| 单元测试 | 193 项通过，mypy 无问题 |
+| 单元测试 | 196 项通过，mypy 无问题 |
 
 ## 🗂 项目结构
 
@@ -177,7 +177,7 @@ bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
 | 构建系统 | 状态 |
 |---|---|
 | CMake | ✅ 已验证（KeePassXC） |
-| Autotools | 🚧 规划中（jq / nano） |
+| Autotools | 🚧 适配器已就绪，jq 验证中 |
 | Meson | 🚧 规划中（libmpdclient） |
 | Make | 🚧 规划中（zlib） |
 
