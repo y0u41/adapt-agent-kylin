@@ -250,7 +250,9 @@ def runtime_deps(binary: str | Path) -> dict:
             "packages": [],
             "ldd_error": "ldd 不可用",
         }
-    code, out, err = _run(["ldd", str(binary)])
+    code, out, err = _run(["ldd", str(binary)], timeout=120)
+    if code == 127 and "timed out" in (err or "").lower():
+        code, out, err = _run(["ldd", str(binary)], timeout=120)
     libs: list[dict] = []
     missing: list[str] = []
     packages: set[str] = set()
