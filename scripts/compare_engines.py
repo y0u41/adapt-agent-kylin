@@ -82,6 +82,27 @@ def _strip_build_noise(name: str, data):
     return data
 
 
+REQUIRED_FULL = ("state.json", "plan.json", "verify.json", "software-profile.json", "report.md")
+REQUIRED_DRY = ("state.json", "plan.json", "report.md")
+
+
+def check_complete(root: Path, mode: str = "full") -> list[str]:
+    """拒绝对失败/半成品目录做“一致”结论。"""
+    required = REQUIRED_FULL if mode == "full" else REQUIRED_DRY
+    missing = [name for name in required if not (root / name).exists()]
+    if missing:
+        return ["%s 缺少 %s" % (root, "、".join(missing))]
+    state = load_json(root / "state.json")
+    if not isinstance(state, dict):
+        return ["%s 的 state.json 不可读" % root]
+    if state.get("status") != "ok":
+        return [
+            "%s 不是成功运行（status=%s, failed_phase=%s）"
+            % (root, state.get("status"), state.get("failed_phase", ""))
+        ]
+    return []
+
+
 def compare_json(legacy: Path, nxt: Path) -> list[str]:
     problems = []
     for name in JSON_FILES:
@@ -148,12 +169,20 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="对比 legacy/next 产物")
     parser.add_argument("--legacy", required=True)
     parser.add_argument("--next", required=True)
+    parser.add_argument("--mode", choices=["full", "dry"], default="full")
     args = parser.parse_args(argv)
 
     legacy = Path(args.legacy)
     nxt = Path(args.next)
     if not legacy.is_dir() or not nxt.is_dir():
         print("输入目录不存在")
+        return 2
+
+    incomplete = check_complete(legacy, args.mode) + check_complete(nxt, args.mode)
+    if incomplete:
+        print("输入不完整，拒绝比较：")
+        for item in incomplete:
+            print("  - " + item)
         return 2
 
     problems = (

@@ -42,3 +42,24 @@ def test_compare_report_token(tmp_path):
     left = _run(tmp_path, "legacy", {})
     right = _run(tmp_path, "next", {}, report="# x\n## 1. a\n")
     assert ce.compare_report(left, right)
+
+
+def test_check_complete_rejects_failed_run(tmp_path):
+    root = tmp_path / "run"
+    root.mkdir()
+    (root / "state.json").write_text(
+        json.dumps({"status": "fail", "failed_phase": "preflight"}), encoding="utf-8"
+    )
+    for name in ("plan.json", "verify.json", "software-profile.json", "report.md"):
+        (root / name).write_text("{}", encoding="utf-8")
+    problems = ce.check_complete(root, "full")
+    assert any("不是成功运行" in item for item in problems)
+
+
+def test_check_complete_accepts_full_run(tmp_path):
+    root = tmp_path / "run"
+    root.mkdir()
+    (root / "state.json").write_text(json.dumps({"status": "ok"}), encoding="utf-8")
+    for name in ("plan.json", "verify.json", "software-profile.json", "report.md"):
+        (root / name).write_text("{}", encoding="utf-8")
+    assert ce.check_complete(root, "full") == []
