@@ -1,192 +1,175 @@
-# AI 智能体驱动的开源软件编译适配与自动化测试工具
+<div align="center">
 
-> 第四届全国先进计算技术创新大赛 · 专题赛 · 任务一（自动编译适配）
-> 目标软件：**KeePassXC 2.7.4**
-> 环境：银河麒麟桌面操作系统 V10 SP1（X86）
+# Adapt Agent
 
-一条命令，把开源软件源码变成可安装的 `.deb`，并自动产出产物清单、软件画像、安装验证与 8 章适配报告；
-同一份输入从干净快照跑两次，结果可逐项对比。
+**把开源软件源码，一键变成国产操作系统上可安装的 `.deb`**
 
-## 1. 交付物
+从依赖审计、环境门禁、编译打包，到软件画像与 8 章适配报告，全链路可复现。
 
-| 交付物 | 位置 |
+[![Python](https://img.shields.io/badge/python-3.8%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
+[![Kylin](https://img.shields.io/badge/Kylin-V10%20SP1%20%2F%20x86__64-1f6feb)](https://www.kylinos.cn/)
+[![Version](https://img.shields.io/badge/version-0.3.0-2ea44f)](https://github.com/y0u41/adapt-agent-kylin/releases/tag/v0.3.0-semifinal)
+[![Tests](https://img.shields.io/badge/tests-164%20passed-brightgreen)](#-实测结果)
+[![License](https://img.shields.io/badge/license-Apache--2.0-yellow)](LICENSE)
+
+[快速开始](#-快速开始) · [工作原理](#-工作原理) · [实测结果](#-实测结果) · [文档](#-文档) · [证据](#-证据)
+
+</div>
+
+---
+
+## 📰 News
+
+- **2026-12-11** 仓库公开，固定复赛版本标签 `v0.3.0-semifinal`。
+- **2026-12-10** 从 `02-core-deps` 重拍 `10-clean` 后完整复跑：bootstrap `ready=True`、manifest 哈希与冻结证据一致、画像 15/15、8 章报告。
+- **2026-12-09** 严格 A/B：两次 clean 运行 11 项对比 0 FAIL。
+
+## 💡 为什么需要它
+
+在国产操作系统上编译一个陌生开源项目，通常要经历：缺包 → 猜包名 → 装错 → 再编译 → OOM → 改参数。  
+这个过程不可复现、不可审计，换一台机器又要重来。
+
+Adapt Agent 把这件事变成一条命令，并且每一步都留下证据：
+
+| 痛点 | 做法 |
 |---|---|
-| 工具与源码 | 本仓库（`run.sh`、`src/adapt_agent/`、`skill/`） |
-| 一键说明 | 本文件 |
-| 适配报告（8 章） | `docs/复赛/适配报告.pdf`（可编辑版 `.docx` 同目录） |
-| 统一镜像自测结果 | `docs/复赛/统一镜像自测.pdf` |
-| 答辩材料 | `docs/复赛/答辩.pdf`（10 页，讲稿在备注） |
-| 运行证据 | `docs/runs/2026-12-09-clean-ab/`（两次 clean 运行 + 对比） |
-| 智能体证据 | `docs/runs/2026-12-08-m2/`（受控场景 + 调用审计） |
+| 不知道缺什么依赖 | 从 `CMakeLists.txt`、`pkg_check_modules`、头文件、`thirdparty/` 审计，而不是等报错 |
+| 装了包仍编译失败 | `bootstrap` 门禁：包、头文件、命令、swap、源码逐项校验，不通过就拒绝编译 |
+| 换台机器结果不同 | `env-manifest` 固定依赖清单与哈希，`selftest` 对比两次运行 |
+| 交付只有日志 | 产物清单、软件画像、安装验证、决策五元组、8 章报告 |
 
-## 2. 环境要求
+## 🚀 快速开始
 
-- 麒麟 V10 SP1（X86），内存 ≥ 3.8 GB，磁盘 ≥ 10 GB；
-- 可用的 apt 源（环境准备阶段需要安装依赖）；
-- 免密 sudo（或运行过程中手动输入一次密码）；
-- Python ≥ 3.8，`python3` 可用。
+| 我想… | 从这里开始 |
+|---|---|
+| 直接跑通全链路 | [一条命令](#一条命令) |
+| 现场演示 / 排障 | [分步执行](#分步执行推荐现场演示) |
+| 核对结果 | [实测结果](#-实测结果) |
+| 看原始证据 | [`docs/runs/`](docs/runs/) |
 
-## 3. 快速开始
+**环境要求**：银河麒麟 V10 SP1（x86_64）、Python ≥ 3.8、可用 apt 源、免密 sudo、内存 ≥ 3.8 GB。
 
-### 3.1 一条命令（推荐）
+### 一条命令
 
 ```bash
-bash run.sh all --src /path/to/keepassxc-2.7.4 \
+bash run.sh all --src /data/work/baseline/keepassxc-2.7.4 \
   --out /data/work/adapt/full --yes \
   --feature-mode full --jobs 2 --install-deb
 ```
 
-内部顺序：先跑 `bootstrap`（默认 `full` 清单），`ready=false` 直接中止；通过后自动带
-`<out>/bootstrap/env-manifest.json` 进入 `adapt`。产物在 `<out>/`，门禁结论在 `<out>/bootstrap/`。
+内部顺序：`bootstrap` 门禁 → 依赖分析 → 编译 → 打包 → 安装冒烟 → 画像 → 报告。
+`ready=false` 会直接中止，不会带着坏环境继续编译。
 
-### 3.2 环境准备（分步，门禁）
+### 分步执行（推荐现场演示）
 
 ```bash
+# 1) 环境准备：审计依赖、生成 env-manifest、装缺失包、检查 swap/头文件/命令
 bash run.sh bootstrap \
-  --src /path/to/keepassxc-2.7.4 \
-  --out /data/work/adapt/bootstrap \
-  --profile full
-```
+  --src /data/work/baseline/keepassxc-2.7.4 \
+  --out /data/work/adapt/bootstrap --profile full
 
-判据：
-
-```bash
-python3 -c "import json;d=json.load(open('/data/work/adapt/bootstrap/bootstrap.json'));print(d['ready'],d['failures'])"
-# True []
-```
-
-`bootstrap` 会检查系统与 swap、从源码审计依赖、生成 `env-manifest.json`、安装缺失的 apt 包，
-并逐项校验包、头文件、命令与源码。**不通过时 `adapt` 会拒绝启动**。
-
-### 3.3 编译适配（分步，全链路）
-
-```bash
-bash run.sh --src /path/to/keepassxc-2.7.4 \
+# 2) 编译适配：门禁不通过直接拒绝
+bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
   --out /data/work/adapt/full --adapt --yes \
   --feature-mode full --jobs 2 --fresh --install-deb \
   --manifest /data/work/adapt/bootstrap/env-manifest.json
 ```
 
-默认 `--feature-mode auto`；`full` 保留全部可选特性。`--yes` 表示全程无人值守。
+## 📦 产物
 
-### 3.4 两次运行对比
-
-```bash
-python3 scripts/selftest.py --a <第一轮输出> --b <第二轮输出> --out <对比目录>
-cat <对比目录>/selftest.md
+```text
+<out>/report.md                 8 章适配报告
+<out>/software-profile.json     软件画像（元数据 / .desktop / 依赖 / 界面）
+<out>/verify.json               安装、desktop、ldd 验证
+<out>/dist/*.deb                安装包
+<out>/decision-log.jsonl        决策五元组（动作/证据/理由/预期/结果）
+<out>/bootstrap/env-manifest.json  依赖清单与哈希
 ```
 
-## 4. 产物
+## 🔧 工作原理
 
-| 文件 | 内容 |
+```text
+源码 ──▶ Profiler ──▶ 依赖审计 ──▶ bootstrap 门禁 ──▶ Planner ──▶ Builder
+                                      │ fail                    │
+                                      ▼                         ▼
+                                   escalate                  Packager
+                                                                │
+                           Report ◀── Validator ◀── 安装冒烟 ◀── .deb
+```
+
+<div align="center">
+  <img src="assets/architecture.png" alt="架构图" width="820">
+</div>
+
+- **模型只做判断，不做执行**：Planner / Diagnoser 可接 LLM，所有副作用由确定性执行层完成；
+- **没有证据不下结论**：每个动作都落 `decision-log.jsonl`，报告里的数字能指到文件；
+- **不会就上报**：低置信、越界、包名不在知识库，一律 `escalate`，不猜。
+
+## 📊 实测结果
+
+目标软件：**KeePassXC 2.7.4** ｜ 平台：麒麟 V10 SP1（x86_64，3.8 GB 内存 + 4 GB swap）
+
+| 指标 | 结果 |
 |---|---|
-| `dist/*.deb` | 可安装的 Debian 包（`DESTDIR` + `dpkg-shlibdeps` + `dpkg-deb`） |
-| `software-profile.json` | 软件画像：元数据、`.desktop`、图标、MIME、翻译、运行时依赖、静态 UI 结构 |
-| `artifacts.json` | 产物识别与分类 |
-| `verify.json` | 安装冒烟、版本输出、`.desktop` 校验、依赖闭包 |
-| `report.md` | 8 章适配报告，数字可追溯 |
-| `decision-log.jsonl` | 决策五元组：动作、证据、理由、预期、结果 |
-| `plan.json` | CMake 参数、装包计划、启用/关闭特性 |
-| `state.json` | 阶段状态、输入指纹、耗时、`.deb` 信息 |
-| `logs/` | 配置 / 编译 / 安装 / 打包日志 |
-| `audit/` | LLM 调用审计与脱敏统计 |
+| `bootstrap` | `ready=True`，`failures=[]`，补装 5 个包 |
+| `env-manifest` | `53c1cd8624b4f3dac7bdb484ba734ea1e7bcfe47598721741800fb779b41d49c` |
+| `full` 构建 | `status=ok`，373 个构建目标 |
+| 软件画像 | **15 / 15** |
+| 安装验证 | `KeePassXC 2.7.4-snapshot`，`ldd_missing=[]` |
+| `.deb` | 4,783,648 B（4.78 MB） |
+| 适配报告 | 8 章 |
+| 一致性 | 两次 clean 运行 11 项对比 **0 FAIL** |
+| 单元测试 | 164 项通过，mypy 无问题 |
 
-## 5. 工作原理
-
-```text
-bootstrap：系统检查 → 源码依赖审计 → env-manifest → 装包 → 包/头文件/命令校验 → 门禁
-adapt：preflight → analyze → plan → install → configure → build → install-stage
-      → package → artifacts → software-profile → verify → report
-```
-
-设计要点：
-
-1. **环境与构建分离**：环境问题在编译前暴露，不进入构建阶段；
-2. **依赖来自源码**：`find_package`、`pkg_check_modules`、`find_library`、外部头文件、`thirdparty`；
-   能识别 `qtbase5-private-dev`、`libusb-1.0-0-dev` 这类隐藏依赖；
-3. **模型只判断不执行**：Planner / Diagnoser 输出结构化 JSON，Fixer 只执行白名单动作并校验包名；
-4. **可复现**：输入指纹（源码、工具版本、环境清单、参数、模型开关）一致才允许续跑与对比；
-5. **证据落盘**：每个动作写决策五元组，每个数字可回溯到 JSON 或日志。
-
-## 6. 目录
+## 🗂 项目结构
 
 ```text
-run.sh                 一键入口（bootstrap / verify-env / adapt / verify）
-src/adapt_agent/       工具实现
-  bootstrap.py         环境准备与门禁
-  env_manifest.py      依赖清单生成与校验
-  audit_deps.py        源码依赖审计
-  planner.py           规则计划 + LLM 评审
-  diagnoser.py         错误诊断（E1–E8）
-  fixer.py             动作翻译与白名单执行
-  pipeline.py          全链路编排、输入指纹、断点续跑
-  software_profile.py  软件画像
-  adapt_report.py      8 章报告
-skill/SKILL.md         可安装的 Agent Skill
-scripts/               可复现脚本（selftest、受控场景、打包、文档生成）
-tests/                 单元测试
-docs/                  方案、计划、报告、运行证据
+.
+├─ run.sh                 一键入口（bootstrap / adapt / all / verify）
+├─ src/adapt_agent/       工具源码（纯 Python 标准库）
+│  ├─ bootstrap.py        环境门禁：依赖、swap、头文件、命令
+│  ├─ env_manifest.py     依赖清单与 manifest 哈希
+│  ├─ audit_deps.py       源码依赖审计
+│  ├─ pipeline.py         编排：分析→计划→构建→打包→验证→报告
+│  ├─ software_profile.py 软件画像
+│  └─ adapt_report.py     8 章报告
+├─ skill/                 智能体 Skill 接口
+├─ scripts/               出包、对比、指标脚本
+├─ tests/                 单元测试（164）
+├─ docs/
+│  ├─ 复赛/               适配报告、统一镜像自测、答辩、提交清单
+│  ├─ runs/               运行证据
+│  └─ plans/              阶段计划
+├─ assets/                README 图
+└─ sources/               目标源码包（不入库）
 ```
 
-## 7. 已验证结果
-
-| 项 | 结果 |
-|---|---|
-| 构建 | 373 个目标，125.1 s（3.8 GB 内存，`-j2`） |
-| 产物 | `keepassxc_2.7.4-1kylin1_amd64.deb`，4.78 MB |
-| 安装与启动 | `dpkg -i` 成功，`KeePassXC 2.7.4-snapshot` |
-| 依赖闭包 | `ldd_missing=[]` |
-| 软件画像 | 15 / 15 |
-| 两次 clean 运行 | 11 项检查 0 阻断 0 警告 |
-| 智能体 | 受控场景 A/B/C 通过，审计合规，离线回归 0 次调用 |
-
-## 8. 质量门禁
-
-提交前会跑这几条，任何一条不通过都不打包：
-
-```bash
-py scripts/check_all.py       # 一条命令跑完下列五项
-```
-
-等价于：
-
-```bash
-py -m pytest
-py scripts/check_py38.py      # 目标环境 Python 3.8
-py scripts/check_docs.py      # 文档路径与关键数字
-py scripts/scan_repo.py       # 密钥与主机绝对路径
-py scripts/make_submit_bundle.py --dry-run
-```
-
-当前结果：
-
-```text
-163 passed, 1 skipped（覆盖率 70%）
-88 个文件，0 个问题
-文档检查通过
-370 个文件，命中 0 处（含 .docx/.pptx 内部 XML）
-203 个文件，4.00 MB
-```
-
-## 8. 边界
-
-- `.deb` 不承诺字节级可复现（包内含构建时间），可复现口径为控制字段、文件清单、大小与画像；
-- 软件画像的界面结构来自静态解析，不启动 GUI 抓运行时控件树；
-- 干净基线 `10-clean` 含部分开发工具链，不是裸系统，报告中已列明；
-- OOM 自动降并发由单元测试覆盖，未在真机触发。
-
-## 9. 文档
-
-先看 `docs/README.md`（现行/历史文档索引）。
+## 📚 文档
 
 | 文档 | 内容 |
 |---|---|
-| `docs/复赛/适配报告.pdf` | 8 章适配报告（提交版） |
-| `docs/复赛/统一镜像自测.pdf` | 两次 clean 运行与对比 |
-| `docs/复赛/答辩.pdf` | 答辩材料 |
-| `docs/PRD.md` | 产品需求与验收 |
-| `docs/Tech_Design.md` | 技术设计 |
-| `docs/AGENTS.md` | 智能体规范 |
-| `docs/decisions.md` | 技术决策记录 |
-| `docs/复赛/执行卡.md` | VM 操作与排查 |
-| `AGENTS.md` | 仓库协作约定 |
+| [`docs/复赛/适配报告.pdf`](docs/复赛/适配报告.pdf) | 8 章适配报告（提交版） |
+| [`docs/复赛/统一镜像自测.pdf`](docs/复赛/统一镜像自测.pdf) | 两次 clean 运行与对比 |
+| [`docs/复赛/答辩.pdf`](docs/复赛/答辩.pdf) | 答辩材料 |
+| [`docs/复赛/提交清单.md`](docs/复赛/提交清单.md) | 线下提交与现场演示 |
+| [`docs/复赛/复赛重建执行卡.md`](docs/复赛/复赛重建执行卡.md) | 从 `10-clean` 重建复赛环境 |
+| [`docs/STATUS.md`](docs/STATUS.md) | 当前进度与验收 |
+
+## 🧾 证据
+
+- [`docs/runs/2026-12-09-clean-ab/`](docs/runs/2026-12-09-clean-ab/)：严格 A/B，两次 clean 运行 + `selftest` 0 FAIL；
+- [`docs/runs/2026-12-10-rebuild/`](docs/runs/2026-12-10-rebuild/)：`10-clean` 重建后复跑，manifest 哈希与冻结证据一致；
+- [`docs/runs/2026-12-08-m2/`](docs/runs/2026-12-08-m2/)：智能体受控场景与 LLM 调用审计。
+
+## ⚠️ 边界
+
+- `.deb` 不承诺字节级可复现（包内含构建时间）；可复现口径为控制字段、文件清单、大小与画像；
+- 软件画像来自静态解析，不启动 GUI 抓运行时控件树；
+- 基线 `10-clean` 含工具链与 Qt 依赖，不是裸系统，报告中已注明；
+- 复赛为线下赛，不提供演示视频。
+
+## 📄 License
+
+[Apache-2.0](LICENSE) © 2026 Adapt Agent Authors
+
+目标软件 KeePassXC 采用 GPL-2.0/3.0；本工具不修改其源码，仅调用其构建系统。
