@@ -59,6 +59,11 @@ def test_engine_stops_on_failure(tmp_path):
     assert "坏了" in data["steps"][-1]["error"]
 
 
+def test_cli_engine_defaults_to_next():
+    args = build_parser().parse_args(["adapt", "--src", "."])
+    assert args.engine == "next"
+
+
 def test_cli_accepts_engine_next():
     args = build_parser().parse_args(["adapt", "--src", ".", "--engine", "next"])
     assert args.engine == "next"

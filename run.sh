@@ -69,7 +69,7 @@ EXTRA_CMAKE_ARGS=()
 SKIP_PACKAGES=()
 NO_RULE_REPAIR=0
 EXTRA_PKGS=()
-ENGINE="legacy"
+ENGINE="next"
 
 while [ $# -gt 0 ]; do
   case "$1" in

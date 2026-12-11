@@ -205,7 +205,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_adapt.add_argument(
         "--engine",
         choices=["legacy", "next"],
-        default="legacy",
+        default="next",
         help="编排引擎：legacy 为 v0.3 路径，next 为新分层引擎（灰度）",
     )
     p_adapt.set_defaults(func=_cmd_adapt)

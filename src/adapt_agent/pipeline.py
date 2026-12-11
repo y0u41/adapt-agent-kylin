@@ -24,7 +24,7 @@ from .adapt_report import write_adapt_report
 from .artifacts import collect_artifacts, ldd_missing
 from .audit import LLMCallAudit
 from .context import build_plan_context, request_fields
-from . import orchestrator
+from . import orchestrator, reporting, validator
 from .resolver import diagnose_build_packages, install_dependencies, repair_configure
 from .detector import inspect_source, scan_source
 from .differ import DiffResult, build_decisions, diff, dump_decisions, dump_diff, load_kb
@@ -84,7 +84,7 @@ class AdaptOptions:
     build_timeout: int = 7200
     install_timeout: int = 300
     max_repairs: int = 3
-    engine: str = "legacy"
+    engine: str = "next"
 
 
 HASH_SKIP_DIRS = {
@@ -790,126 +790,19 @@ class AdaptPipeline:
 
     def artifacts(self) -> None:
         """识别暂存树中的产物并分类落盘。"""
-        t0 = time.monotonic()
-        deb = self.state.get("deb", {}).get("path")
-        report = collect_artifacts(self.out / "stage", deb)
-        data = report.to_dict()
-        data["main_binary"] = self.state.get("deb", {}).get("main_binary", "")
-        (self.out / "artifacts.json").write_text(
-            json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
-        self.mark(
-            "artifacts",
-            "ok",
-            duration_s=round(time.monotonic() - t0, 3),
-            total=report.summary.get("total", 0),
-        )
+        validator.collect_stage_artifacts(self)
 
     def software_profile(self) -> None:
         """生成软件画像：元数据、桌面入口、UI 静态结构、运行时依赖。"""
-        t0 = time.monotonic()
-        assert self.plan is not None
-        artifacts = json.loads((self.out / "artifacts.json").read_text(encoding="utf-8"))
-        profile = build_software_profile(
-            self.src,
-            self.out / "stage",
-            artifacts,
-            self.plan.to_dict(),
-            env=self.env or {},
-            binary_version=self.state.get("binary_version", ""),
-        )
-        dump_profile(profile, self.out / "software-profile.json")
-        self.mark(
-            "software-profile",
-            "ok",
-            duration_s=round(time.monotonic() - t0, 3),
-            completeness=profile.get("completeness", {}).get("score", 0),
-        )
+        validator.software_profile(self)
 
     def verify(self, preserve_install: bool = False) -> None:
         """安装冒烟：dpkg -i、版本输出、desktop 校验与依赖闭包。"""
-        t0 = time.monotonic()
-        if not self.opt.verify:
-            self.mark("verify", "skipped", reason="--no-verify")
-            return
-        previous: dict = {}
-        previous_path = self.out / "verify.json"
-        if preserve_install and previous_path.exists():
-            try:
-                previous = json.loads(previous_path.read_text(encoding="utf-8"))
-            except json.JSONDecodeError:
-                previous = {}
-        deb = self.state.get("deb", {}).get("path", "")
-        artifacts = json.loads((self.out / "artifacts.json").read_text(encoding="utf-8"))
-        main = self.state.get("deb", {}).get("main_binary") or ""
-        main_path = self.out / "stage" / main if main else None
-        result = {
-            "deb_readable": bool(deb and Path(deb).exists()),
-            "deb_fields": deb_fields(Path(deb)) if deb and Path(deb).exists() else {},
-            "install_ok": previous.get("install_ok", False) if preserve_install else False,
-            "install_skipped": previous.get("install_skipped", True) if preserve_install else not self.opt.install_deb,
-            "install_log": previous.get("install_log", "") if preserve_install else "",
-            "version_output": "",
-            "desktop_ok": False,
-            "desktop_skipped": True,
-            "desktop_log": "",
-            "ldd_missing": ldd_missing(main_path) if main_path else [],
-        }
-        # desktop 校验
-        desktop_files = [i for i in artifacts.get("items", []) if i.get("kind") == "desktop"]
-        if desktop_files and which("desktop-file-validate"):
-            desktop_path = self.out / "stage" / desktop_files[0]["path"]
-            code, out, err = _run_capture(["desktop-file-validate", str(desktop_path)])
-            result["desktop_skipped"] = False
-            result["desktop_ok"] = code == 0
-            result["desktop_log"] = (out + err).strip()
-        # 安装冒烟
-        if self.opt.install_deb and deb and not preserve_install:
-            install = self.runner.run(
-                ["sudo", "-n", "dpkg", "-i", deb], "logs/install-deb.log", timeout=300
-            )
-            result["install_ok"] = install.ok
-            result["install_skipped"] = False
-            result["install_log"] = install.log
-        # 启动版本（暂存树里的二进制；GUI 版可能被 FDO/DBus 初始化卡住，
-        # 失败时回退到同目录的 keepassxc-cli，保证仍有"可执行"证据）
-        if main_path and main_path.exists():
-            version, version_error = _detect_binary_version(main_path)
-            if version:
-                result["version_output"] = version
-                self.state["binary_version"] = version
-                self.save_state()
-            else:
-                result["version_error"] = version_error
-        (self.out / "verify.json").write_text(
-            json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
-        self.mark(
-            "verify",
-            "ok" if result["deb_readable"] and not result["ldd_missing"] else "warn",
-            duration_s=round(time.monotonic() - t0, 3),
-            install_ok=result["install_ok"],
-            desktop_ok=result["desktop_ok"],
-        )
+        validator.verify(self, preserve_install=preserve_install)
 
     def report(self) -> None:
         """生成 8 章适配报告，并把指标写入 state。"""
-        t0 = time.monotonic()
-        self._finalize_decisions()
-        phases = self.state.get("phases", {})
-        metrics = {
-            "total_duration_s": round(
-                sum(p.get("duration_s", 0) or 0 for p in phases.values()), 3
-            ),
-            "phases": {k: v.get("duration_s", 0) for k, v in phases.items()},
-            "jobs": self.opt.jobs,
-            "feature_mode": self.opt.feature_mode,
-        }
-        (self.out / "metrics.json").write_text(
-            json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
-        write_adapt_report(self.out)
-        self.mark("report", "ok", duration_s=round(time.monotonic() - t0, 3))
+        reporting.report(self)
 
     def _record_decision(
         self,
@@ -988,30 +881,6 @@ class AdaptPipeline:
         self.state["status"] = "ok"
         self.save_state()
         return 0
-
-
-def _detect_binary_version(main_path: Path) -> tuple[str, str]:
-    """优先 GUI 版 --version；被 FDO/DBus 初始化卡住时回退 keepassxc-cli。"""
-    cli_path = main_path.parent / "keepassxc-cli"
-    candidates = [main_path, cli_path]
-    env = {
-        **os.environ,
-        "QT_QPA_PLATFORM": "offscreen",
-        "DBUS_SESSION_BUS_ADDRESS": "unix:path=/nonexistent",
-        "XDG_RUNTIME_DIR": os.environ.get("XDG_RUNTIME_DIR", "/tmp"),
-    }
-    errors: list[str] = []
-    for exe in candidates:
-        if not exe.exists():
-            continue
-        code, out, err = _run_capture([str(exe), "--version"], timeout=10, env=env)
-        text = (out or "").strip()
-        if text:
-            first = text.splitlines()[0].strip()
-            if first:
-                return first, ""
-        errors.append("%s exit=%s %s" % (exe.name, code, (err or "").strip()[:160]))
-    return "", "；".join(errors)
 
 
 def _sha256(path: Path) -> str:
