@@ -1,6 +1,6 @@
 import json
 
-from adapt_agent.bootstrap import BootstrapOptions, run_bootstrap
+from adapt_agent.bootstrap import BootstrapOptions, run_bootstrap, _kysec_note
 
 from test_profiler import make_repo
 
@@ -58,3 +58,29 @@ def test_bootstrap_manifest_hash_matches_state(tmp_path):
     bootstrap = json.loads((out / "bootstrap.json").read_text(encoding="utf-8"))
     assert bootstrap["manifest"]["hash"] == manifest["manifest_hash"]
     assert bootstrap["manifest"]["tool_version"] == manifest["tool_version"]
+
+
+def test_kysec_note_for_autotools(tmp_path, monkeypatch):
+    import adapt_agent.bootstrap as bootstrap
+
+    (tmp_path / "configure").write_text("#!/bin/sh\n", encoding="utf-8")
+    monkeypatch.setattr(
+        bootstrap, "which", lambda name: "/usr/bin/getstatus" if name == "getstatus" else None
+    )
+    monkeypatch.setattr(
+        bootstrap,
+        "_run",
+        lambda cmd, timeout=60: (0, "KySec status: enabled\nexec control : warning", ""),
+    )
+    assert "setstatus softmode" in _kysec_note(tmp_path)
+
+
+def test_kysec_note_empty_when_softmode(tmp_path, monkeypatch):
+    import adapt_agent.bootstrap as bootstrap
+
+    (tmp_path / "configure").write_text("#!/bin/sh\n", encoding="utf-8")
+    monkeypatch.setattr(
+        bootstrap, "which", lambda name: "/usr/bin/getstatus" if name == "getstatus" else None
+    )
+    monkeypatch.setattr(bootstrap, "_run", lambda cmd, timeout=60: (0, "KySec status: softmode", ""))
+    assert _kysec_note(tmp_path) == ""

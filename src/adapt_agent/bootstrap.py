@@ -35,6 +35,25 @@ from .timeutil import now_iso as _now
 from .verify_env import check_swap, installed_packages, verify
 
 
+def _kysec_note(src: str | Path) -> str:
+    """Autotools 的 libtool 会被 KYSEC 执行控制拦截，提前给出可操作的告警。"""
+    from .detector import detect_source
+
+    detection = detect_source(Path(src))
+    if detection.build_system not in {"autotools"}:
+        return ""
+    if which("getstatus") is None:
+        return ""
+    code, out, err = _run(["getstatus"], timeout=10)
+    text = out + err
+    if "KySec status: enabled" in text and "softmode" not in text.lower():
+        return (
+            "KYSEC 执行控制已开启：Autotools（libtool）可能报 "
+            "“KYSEC: 权限不够”；构建前可执行 sudo setstatus softmode"
+        )
+    return ""
+
+
 def _run(cmd: list[str], timeout: int = 60) -> tuple[int, str, str]:
     try:
         proc = subprocess.run(
@@ -174,6 +193,9 @@ class Bootstrap:
             notes.append("输出目录可用 %.1f GB，低于建议的 8 GB" % self.system["disk_out_free_gb"])
         if not self.system["swap"]["ok"]:
             notes.append("swap 不足 %s GB" % self.opt.min_swap_gb)
+        kysec = _kysec_note(self.opt.src)
+        if kysec:
+            notes.append(kysec)
         self.warnings.extend(notes)
         self.state["system"] = self.system
         self._phase("system", "ok" if not self.failures else "fail", duration_s=round(time.monotonic() - t0, 3), warnings=notes)
