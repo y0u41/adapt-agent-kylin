@@ -12,7 +12,6 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import re
 import subprocess
 import sys
 import time
@@ -26,6 +25,7 @@ from .artifacts import collect_artifacts, ldd_missing
 from .audit import LLMCallAudit
 from .context import build_plan_context, request_fields
 from . import orchestrator
+from .resolver import diagnose_build_packages, install_dependencies, repair_configure
 from .detector import inspect_source, scan_source
 from .differ import DiffResult, build_decisions, diff, dump_decisions, dump_diff, load_kb
 from .diagnoser import Diagnoser, save_diagnosis
@@ -55,7 +55,7 @@ from .schemas import normalize_plan_review, validate_plan_review
 from .prober import dump_env, probe
 from .profiler import RepoProfile, dump_profile as dump_repo_profile
 from .reporter import render, write_report
-from .runner import CommandRunner, which
+from .runner import CommandRunner, run_capture as _run_capture, which
 from .software_profile import build_software_profile, dump_profile
 from .timeutil import now_iso as _now
 
@@ -85,48 +85,6 @@ class AdaptOptions:
     install_timeout: int = 300
     max_repairs: int = 3
     engine: str = "legacy"
-
-
-# 头文件 / 库名 → apt 包：构建失败时的保守映射，命中才装，未命中就升级。
-HEADER_PACKAGES = {
-    "openssl/": "libssl-dev",
-    "botan-2/": "libbotan-2-dev",
-    "argon2.h": "libargon2-dev",
-    "minizip/": "libminizip-dev",
-    "qrencode.h": "libqrencode-dev",
-    "winscard.h": "libpcsclite-dev",
-    "readline/": "libreadline-dev",
-    "zlib.h": "zlib1g-dev",
-    "quazip": "libquazip5-dev",
-    "microhttpd.h": "libmicrohttpd-dev",
-    "X11/": "libx11-dev",
-    "X11/extensions/XTest.h": "libxtst-dev",
-    "X11/extensions/XInput2.h": "libxi-dev",
-    "qpa/qplatformnativeinterface.h": "qtbase5-private-dev",
-}
-
-LIB_PACKAGES = {
-    "botan-2": "libbotan-2-dev",
-    "argon2": "libargon2-dev",
-    "minizip": "libminizip-dev",
-    "qrencode": "libqrencode-dev",
-    "pcsclite": "libpcsclite-dev",
-    "readline": "libreadline-dev",
-    "z": "zlib1g-dev",
-    "quazip5": "libquazip5-dev",
-    "microhttpd": "libmicrohttpd-dev",
-    "X11": "libx11-dev",
-    "Xtst": "libxtst-dev",
-    "Xi": "libxi-dev",
-    "ssl": "libssl-dev",
-    "crypto": "libssl-dev",
-}
-
-MISSING_DEP_PATTERNS = [
-    re.compile(r"Could NOT find ([A-Za-z0-9_]+)"),
-    re.compile(r'Could not find a package configuration file provided by "([^"]+)"'),
-    re.compile(r'Package "([^"]+)" not found'),
-]
 
 
 HASH_SKIP_DIRS = {
@@ -346,9 +304,6 @@ class AdaptPipeline:
             cached = detect_build_system(self.src) or CmakeAdapter()
             self._adapter = cached
         return cached
-
-    def _diagnose_build_packages(self, text: str) -> list[str]:
-        return _diagnose_build_packages(text)
 
     def preflight(self) -> None:
         """启动前检查：目录、工具链、env-manifest 门禁与输入指纹。"""
@@ -706,90 +661,8 @@ class AdaptPipeline:
         )
 
     def install_deps(self) -> None:
-        """按计划补齐 apt 依赖；装完重新探测、重算差异并复评计划。"""
-        t0 = time.monotonic()
-        assert self.plan is not None
-        assert self.profile is not None
-        packages = list(self.plan.install_packages)
-        skipped_requested = set(self.opt.skip_install_packages)
-        if skipped_requested:
-            packages = [p for p in packages if p not in skipped_requested]
-        if self.opt.dry_run:
-            self.mark("install", "skipped", reason="dry-run")
-            return
-        if not self.opt.install_deps:
-            self._backfill_installed_decisions()
-            self.mark("install", "skipped", reason="--no-install-deps")
-            return
-        installed_apt = self._installed_apt()
-        packages = [p for p in packages if p not in installed_apt]
-        if not packages:
-            self._backfill_installed_decisions()
-            reason = "依赖均已安装"
-            if skipped_requested:
-                reason = "跳过指定包: %s" % " ".join(sorted(skipped_requested))
-            self.mark("install", "skipped", reason=reason)
-            return
-        if which("sudo") is None:
-            raise RuntimeError(
-                "需要安装依赖但缺少 sudo：%s；请预装后加 --no-install-deps"
-                % " ".join(packages)
-            )
-        _run_capture(["sudo", "-k"])
-        code, out, err = _run_capture(
-            ["sudo", "-n", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "--version"]
-        )
-        if code != 0:
-            detail_lines = (err or out).strip().splitlines()
-            detail_text = detail_lines[-1] if detail_lines else "sudo -n 失败"
-            raise RuntimeError(
-                "需要安装依赖但 sudo 未配置免密：%s；"
-                "请按 docs/复赛/执行卡.md 第 0.4 节配置 NOPASSWD，"
-                "或预装后加 --no-install-deps" % detail_text
-            )
-        result = self._apt_install(packages, "logs/install-deps.log")
-        installed = set(packages) if result.ok else set()
-        self._backfill_decisions(installed, result.ok)
-        if not result.ok:
-            self.mark("install", "fail", duration_s=round(time.monotonic() - t0, 3), exit_code=result.exit_code, log=result.log)
-            tail = [line for line in (result.tail or "").splitlines() if line.strip()][-8:]
-            tail_text = "；".join(tail) if tail else "无日志输出"
-            raise RuntimeError("依赖安装失败（%s）：%s" % (result.log, tail_text))
-        # 安装后重新探测、重新差异、重新计划
-        env_dict = json.loads(
-            dump_env(probe(), self.out / "env-snapshot.json").read_text(encoding="utf-8")
-        )
-        self.env = env_dict
-        self.diff_result = diff(self.profile, env_dict, self.kb)
-        dump_diff(self.diff_result, self.out / "deps-diff-after-install.json")
-        new_decisions = build_decisions(self.diff_result)
-        self.decisions = self._merge_decisions(self.decisions, new_decisions)
-        dump_decisions(self.decisions, self.out / "decision-log.jsonl")
-        previous_review = self.plan.llm_review if self.plan else None
-        previous_confidence = self.plan.confidence if self.plan else 0.0
-        self.plan = build_plan(
-            self.profile,  # type: ignore[arg-type]
-            self.diff_result,
-            feature_mode=self.opt.feature_mode,
-            extra_packages=self.opt.extra_packages,
-        )
-        if self.opt.extra_cmake_args:
-            self.plan.cmake_args.extend(self.opt.extra_cmake_args)
-        if previous_review:
-            self.plan, _ = apply_llm_review(
-                self.plan,
-                {"confidence": previous_confidence, "llm_review": previous_review},
-            )
-        dump_plan(self.plan, self.out / "plan.json")
-        self._backfill_installed_decisions()
-        self.mark(
-            "install",
-            "ok",
-            duration_s=round(time.monotonic() - t0, 3),
-            exit_code=result.exit_code,
-            log=result.log,
-            packages=packages,
-        )
+        """按计划补齐 apt 依赖；实现见 resolver.install。"""
+        install_dependencies(self)
 
     def _apt_install(self, packages: list[str], log_name: str):
         cmd = ["sudo", "-n", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "install", "-y", *packages]
@@ -862,38 +735,7 @@ class AdaptPipeline:
         orchestrator.build.configure(self, self.adapter)
 
     def _repair_configure(self, result, cmake_args: list[str]) -> bool:
-        if self.opt.no_rule_repair:
-            return False
-        if not self.opt.install_deps:
-            return False
-        text = result.tail or ""
-        if "gcovr" in text.lower() and any("WITH_COVERAGE" in a for a in cmake_args):
-            cmake_args[:] = [a for a in cmake_args if "WITH_COVERAGE" not in a]
-            self._record_decision("set_cmake_option", "WITH_COVERAGE=OFF", "configure 缺少 gcovr", "关闭覆盖率构建")
-            return True
-        names: list[str] = []
-        for pattern in MISSING_DEP_PATTERNS:
-            names.extend(pattern.findall(text))
-        packages: list[str] = []
-        # YubiKey 内置 ykcore 的 libusb 检查不是 find_package，单独兜底
-        if "libusb-1.0 dev package required" in text:
-            packages.append("libusb-1.0-0-dev")
-        for name in dict.fromkeys(names):
-            entry = _kb_lookup(self.kb, name)
-            if entry:
-                packages.extend(entry.get("apt", []))
-        packages = sorted(set(packages))
-        if not packages:
-            return False
-        install = self._apt_install(packages, "logs/install-repair.log")
-        self._record_decision(
-            "install_package",
-            " ".join(packages),
-            "configure 报缺少依赖: %s" % "、".join(dict.fromkeys(names)),
-            "安装后重新 configure",
-            result="ok" if install.ok else "fail",
-        )
-        return install.ok
+        return repair_configure(self, result, cmake_args)
 
     def build(self) -> None:
         """执行编译；OOM 时降并发重试，并把尝试次数写入状态。"""
@@ -1146,52 +988,6 @@ class AdaptPipeline:
         self.state["status"] = "ok"
         self.save_state()
         return 0
-
-
-def _kb_lookup(kb: dict, name: str) -> dict | None:
-    for entry in kb.get("mappings", []):
-        if entry.get("find_package", "").lower() == name.lower():
-            return entry
-    return None
-
-
-def _diagnose_build_packages(text: str) -> list[str]:
-    packages: set[str] = set()
-    for header, pkg in HEADER_PACKAGES.items():
-        if header in text:
-            packages.add(pkg)
-    for match in re.findall(r"cannot find -l([A-Za-z0-9_.+-]+)", text):
-        if match in LIB_PACKAGES:
-            packages.add(LIB_PACKAGES[match])
-    for match in re.findall(r"fatal error:\s*([^:\s]+\.h)", text):
-        for key, pkg in HEADER_PACKAGES.items():
-            if match.endswith(key.lstrip("/")) or key.strip("/") in match:
-                packages.add(pkg)
-    return sorted(packages)
-
-
-def _run_capture(cmd: list[str], timeout: int = 30, env: dict | None = None) -> tuple[int, str, str]:
-    try:
-        proc = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            check=False,
-            env=env,
-        )
-        return proc.returncode, proc.stdout, proc.stderr
-    except subprocess.TimeoutExpired as exc:
-        # 超时也要把已经输出到 stdout/stderr 的内容带回来（GUI 版 --version 可能先打印再卡住）
-        out = exc.stdout or ""
-        err = exc.stderr or ""
-        if isinstance(out, bytes):
-            out = out.decode("utf-8", errors="replace")
-        if isinstance(err, bytes):
-            err = err.decode("utf-8", errors="replace")
-        return 124, out, err or "timeout"
-    except (OSError, subprocess.SubprocessError) as exc:
-        return 127, "", str(exc)
 
 
 def _detect_binary_version(main_path: Path) -> tuple[str, str]:

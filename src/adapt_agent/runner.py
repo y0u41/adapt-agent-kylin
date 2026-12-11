@@ -177,6 +177,32 @@ class CommandRunner:
         return result
 
 
+def run_capture(
+    cmd: list[str], timeout: int = 30, env: dict | None = None
+) -> tuple[int, str, str]:
+    """轻量命令捕获（不走日志），用于 sudo/apt 预检这类短命令。"""
+    try:
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+            env=env,
+        )
+        return proc.returncode, proc.stdout, proc.stderr
+    except subprocess.TimeoutExpired as exc:
+        out = exc.stdout or ""
+        err = exc.stderr or ""
+        if isinstance(out, bytes):
+            out = out.decode("utf-8", errors="replace")
+        if isinstance(err, bytes):
+            err = err.decode("utf-8", errors="replace")
+        return 124, out, err or "timeout"
+    except (OSError, subprocess.SubprocessError) as exc:
+        return 127, "", str(exc)
+
+
 def _kill_tree(proc: subprocess.Popen) -> None:
     if os.name == "nt":
         proc.kill()

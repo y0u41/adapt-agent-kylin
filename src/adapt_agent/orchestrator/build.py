@@ -10,6 +10,7 @@ import time
 from typing import Any
 
 from .. import builder
+from ..resolver.packages import diagnose_build_packages
 
 
 def configure(pipe: Any, adapter) -> None:
@@ -87,7 +88,7 @@ def build(pipe: Any, adapter) -> None:
             attempts -= 1  # OOM 降并发不计入修复轮次
             continue
         packages = (
-            [] if pipe.opt.no_rule_repair else pipe._diagnose_build_packages(result.tail or "")
+            [] if pipe.opt.no_rule_repair else diagnose_build_packages(result.tail or "")
         )
         if packages and not pipe.opt.install_deps:
             packages = []

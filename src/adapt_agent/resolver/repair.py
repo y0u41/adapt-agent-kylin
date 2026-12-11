@@ -1,0 +1,50 @@
+"""配置失败的确定性修复：只做有知识库证据的装包。"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from .packages import MISSING_DEP_PATTERNS, kb_lookup
+
+
+def repair_configure(pipe: Any, result, cmake_args: list[str]) -> bool:
+    """尝试一轮确定性修复；返回 True 表示参数/依赖已改，应重试。"""
+    if pipe.opt.no_rule_repair:
+        return False
+    if not pipe.opt.install_deps:
+        return False
+    text = result.tail or ""
+    if "gcovr" in text.lower() and any("WITH_COVERAGE" in a for a in cmake_args):
+        cmake_args[:] = [a for a in cmake_args if "WITH_COVERAGE" not in a]
+        pipe._record_decision(
+            "set_cmake_option",
+            "WITH_COVERAGE=OFF",
+            "configure 缺少 gcovr",
+            "关闭覆盖率构建",
+        )
+        return True
+
+    names: list[str] = []
+    for pattern in MISSING_DEP_PATTERNS:
+        names.extend(pattern.findall(text))
+    packages: list[str] = []
+    # YubiKey 内置 ykcore 的 libusb 检查不是 find_package，单独兜底
+    if "libusb-1.0 dev package required" in text:
+        packages.append("libusb-1.0-0-dev")
+    for name in dict.fromkeys(names):
+        entry = kb_lookup(pipe.kb, name)
+        if entry:
+            packages.extend(entry.get("apt", []))
+    packages = sorted(set(packages))
+    if not packages:
+        return False
+
+    install = pipe._apt_install(packages, "logs/install-repair.log")
+    pipe._record_decision(
+        "install_package",
+        " ".join(packages),
+        "configure 报缺少依赖: %s" % "、".join(dict.fromkeys(names)),
+        "安装后重新 configure",
+        result="ok" if install.ok else "fail",
+    )
+    return install.ok
