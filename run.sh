@@ -69,6 +69,7 @@ EXTRA_CMAKE_ARGS=()
 SKIP_PACKAGES=()
 NO_RULE_REPAIR=0
 EXTRA_PKGS=()
+ENGINE="legacy"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -99,6 +100,7 @@ while [ $# -gt 0 ]; do
     --configure-timeout) CONFIGURE_TIMEOUT="${2:?需要参数}"; shift 2 ;;
     --build-timeout) BUILD_TIMEOUT="${2:?需要参数}"; shift 2 ;;
     --max-repairs) MAX_REPAIRS="${2:?需要参数}"; shift 2 ;;
+    --engine)    ENGINE="${2:?--engine 需要参数}"; shift 2 ;;
     -h|--help)   usage; exit 0 ;;
     *) echo "未知参数: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -128,7 +130,7 @@ fi
 
 if [ "$ADAPT" = 1 ]; then
   echo "==> 复赛全链路 adapt（特性模式=$FEATURE_MODE，并行=$JOBS）"
-  ARGS=(adapt --src "$SRC" --out "$OUT" --feature-mode "$FEATURE_MODE" --jobs "$JOBS")
+  ARGS=(adapt --src "$SRC" --out "$OUT" --feature-mode "$FEATURE_MODE" --jobs "$JOBS" --engine "$ENGINE")
   [ "$INSTALL_DEPS" = 0 ] && ARGS+=(--no-install-deps)
   [ "$DRY_RUN" = 1 ] && ARGS+=(--dry-run)
   [ "$FRESH" = 1 ] && ARGS+=(--fresh)

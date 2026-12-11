@@ -102,6 +102,7 @@ def _cmd_adapt(args: argparse.Namespace) -> int:
         build_timeout=args.build_timeout,
         install_timeout=args.install_timeout,
         max_repairs=args.max_repairs,
+        engine=args.engine,
     )
     return run_adapt(options)
 
@@ -201,6 +202,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_adapt.add_argument("--build-timeout", type=_positive_int, default=7200)
     p_adapt.add_argument("--install-timeout", type=_positive_int, default=300)
     p_adapt.add_argument("--max-repairs", type=_positive_int, default=3)
+    p_adapt.add_argument(
+        "--engine",
+        choices=["legacy", "next"],
+        default="legacy",
+        help="编排引擎：legacy 为 v0.3 路径，next 为新分层引擎（灰度）",
+    )
     p_adapt.set_defaults(func=_cmd_adapt)
 
     p_boot = sub.add_parser("bootstrap", help="环境准备与硬门禁：建 manifest、装依赖、检查头文件/命令/swap")

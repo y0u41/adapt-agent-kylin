@@ -85,6 +85,7 @@ class AdaptOptions:
     build_timeout: int = 7200
     install_timeout: int = 300
     max_repairs: int = 3
+    engine: str = "legacy"
 
 
 # 头文件 / 库名 → apt 包：构建失败时的保守映射，命中才装，未命中就升级。
@@ -1388,7 +1389,11 @@ def _sha256(path: Path) -> str:
 
 
 def run_adapt(options: AdaptOptions) -> int:
-    """命令行入口：构造 pipeline 并执行全链路。"""
+    """命令行入口：按 `--engine` 选择编排路径。"""
+    if getattr(options, "engine", "legacy") == "next":
+        from .backends.legacy import run_with_engine
+
+        return run_with_engine(options)
     return AdaptPipeline(options).run()
 
 

@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""对比 legacy 与 next 两次 adapt 的产物，判断行为是否一致。
+
+用法：
+    python scripts/compare_engines.py --legacy <dir> --next <dir>
+
+退出码：0 一致；1 有差异；2 输入不合法。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from pathlib import Path
+
+IGNORED_KEYS = {
+    "started_at",
+    "finished_at",
+    "updated_at",
+    "duration_s",
+    "ts",
+    "executed_at",
+    "generated_at",
+    "log",
+    "tail",
+    "engine",
+}
+JSON_FILES = ("state.json", "plan.json", "verify.json", "software-profile.json")
+
+
+def normalize(value):
+    if isinstance(value, dict):
+        return {
+            key: normalize(item)
+            for key, item in value.items()
+            if key not in IGNORED_KEYS
+        }
+    if isinstance(value, list):
+        return [normalize(item) for item in value]
+    return value
+
+
+def load_json(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def diff_paths(left, right, prefix="") -> list[str]:
+    if type(left) is not type(right):
+        return ["%s: 类型不同 %s != %s" % (prefix or "<root>", type(left), type(right))]
+    if isinstance(left, dict):
+        out = []
+        for key in sorted(set(left) | set(right)):
+            if key not in left:
+                out.append("%s.%s: 仅 next 有" % (prefix, key))
+            elif key not in right:
+                out.append("%s.%s: 仅 legacy 有" % (prefix, key))
+            else:
+                out.extend(diff_paths(left[key], right[key], "%s.%s" % (prefix, key)))
+        return out
+    if isinstance(left, list):
+        if len(left) != len(right):
+            return ["%s: 长度 %d != %d" % (prefix, len(left), len(right))]
+        out = []
+        for idx, (a, b) in enumerate(zip(left, right)):
+            out.extend(diff_paths(a, b, "%s[%d]" % (prefix, idx)))
+        return out
+    return [] if left == right else ["%s: %r != %r" % (prefix, left, right)]
+
+
+def compare_json(legacy: Path, nxt: Path) -> list[str]:
+    problems = []
+    for name in JSON_FILES:
+        left = load_json(legacy / name)
+        right = load_json(nxt / name)
+        if left is None and right is None:
+            continue
+        if left is None or right is None:
+            problems.append("%s: 缺失（legacy=%s, next=%s）" % (name, left is not None, right is not None))
+            continue
+        diffs = diff_paths(normalize(left), normalize(right), name)
+        problems.extend(diffs[:10])
+    return problems
+
+
+def compare_decisions(legacy: Path, nxt: Path) -> list[str]:
+    def load(path: Path):
+        rows: list[dict] = []
+        if not path.exists():
+            return rows
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                try:
+                    rows.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+        return rows
+
+    def key(row):
+        return (row.get("action"), row.get("target"), row.get("result"))
+
+    left = [key(r) for r in load(legacy / "decision-log.jsonl")]
+    right = [key(r) for r in load(nxt / "decision-log.jsonl")]
+    if left == right:
+        return []
+    return ["decision-log: %d != %d 条，或动作序列不同" % (len(left), len(right))]
+
+
+def compare_report(legacy: Path, nxt: Path) -> list[str]:
+    def read(path: Path) -> str:
+        try:
+            return path.read_text(encoding="utf-8")
+        except OSError:
+            return ""
+
+    left = read(legacy / "report.md")
+    right = read(nxt / "report.md")
+    if not left or not right:
+        return ["report.md: 缺失"]
+    problems = []
+    lh = re.findall(r"(?m)^## .+$", left)
+    rh = re.findall(r"(?m)^## .+$", right)
+    if len(lh) != len(rh):
+        problems.append("report.md: 章节数 %d != %d" % (len(lh), len(rh)))
+    for token in ("15 / 15", "4.78", "373"):
+        if (token in left) != (token in right):
+            problems.append("report.md: 关键数字 %s 出现不一致" % token)
+    return problems
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="对比 legacy/next 产物")
+    parser.add_argument("--legacy", required=True)
+    parser.add_argument("--next", required=True)
+    args = parser.parse_args(argv)
+
+    legacy = Path(args.legacy)
+    nxt = Path(args.next)
+    if not legacy.is_dir() or not nxt.is_dir():
+        print("输入目录不存在")
+        return 2
+
+    problems = (
+        compare_json(legacy, nxt)
+        + compare_decisions(legacy, nxt)
+        + compare_report(legacy, nxt)
+    )
+    if problems:
+        print("发现 %d 处差异：" % len(problems))
+        for item in problems:
+            print("  - " + item)
+        return 1
+    print("一致：state/plan/verify/profile/report/decision-log 无差异")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
