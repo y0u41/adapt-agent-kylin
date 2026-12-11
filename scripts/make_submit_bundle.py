@@ -24,24 +24,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # 白名单：只收明确列出的文件与目录
 WHITELIST_FILES = [
     "README.md",
+    "AGENTS.md",
     "run.sh",
     "pyproject.toml",
-    "AGENTS.md",
-    "docs/PRD.md",
     "docs/README.md",
     "docs/STATUS.md",
-    "docs/Tech_Design.md",
-    "docs/AGENTS.md",
-    "docs/Build.md",
-    "docs/decisions.md",
-    "docs/初赛/ONE_PAGER.md",
-    "docs/重建/环境配置指南.md",
-    "docs/重建/执行手册.md",
-    "docs/plans/复赛M1.md",
-    "docs/plans/复赛M2.md",
-    "docs/plans/复赛M3.md",
-    "docs/plans/复赛M4.md",
-    "docs/plans/项目自检与优化.md",
     "docs/runs/eval-metrics.md",
 ]
 
@@ -49,10 +36,10 @@ WHITELIST_DIRS = [
     "src",
     "skill",
     "scripts",
-    "tests",
     "docs/复赛",
     "docs/runs/2026-12-09-clean-ab",
     "docs/runs/2026-12-08-m2",
+    "docs/runs/2026-12-10-rebuild",
 ]
 
 # 目录内仍需排除的文件

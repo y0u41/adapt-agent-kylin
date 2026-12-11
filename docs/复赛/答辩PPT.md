@@ -1,8 +1,6 @@
 # 答辩 PPT 提纲与讲稿（10 页）
 
-> 模板：`参赛答辩PPT模板（供参考）.pptx`（官方模板，16:9）
-> 生成：`python scripts/make_defense_ppt.py --pdf`
-> 产物：`docs/复赛/答辩.pptx`、`docs/复赛/答辩.pdf`
+> 成品：`docs/复赛/答辩.pptx`、`docs/复赛/答辩.pdf`（10 页，16:9）。
 > 时长：讲解 8 分钟，10 页；每页讲稿已写入 PPT 备注。
 
 ## 1. 页面总览

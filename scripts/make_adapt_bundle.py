@@ -40,8 +40,7 @@ README = """复赛工具包（解压到 ~/work/adapt-tools 后使用）
    bash run.sh bootstrap \
      --src /data/work/baseline/keepassxc-2.7.4 \
      --out /data/work/adapt/bootstrap \
-     --profile full \
-     --archive /data/work/baseline/keepassxc-2.7.4.tar.gz
+     --profile full
    通过判据：bootstrap.json 中 "ready": true
 
    可选：只检查不装包
@@ -77,7 +76,7 @@ README = """复赛工具包（解压到 ~/work/adapt-tools 后使用）
 - 工具只依赖 Python 3 标准库；打包/依赖求解调用系统 dpkg-deb / dpkg-shlibdeps；
 - adapt 默认读取 <out>/../bootstrap/env-manifest.json，门禁不通过会拒绝构建；
 - 调试时才用 --allow-unverified 跳过门禁；
-- Skill 安装：python3 scripts/install_skill.py --check / --install。
+- 演示请直接使用仓库里的 adapt-bundle.tar.gz，不要重新打包（会改变哈希）。。
 """
 
 
@@ -98,16 +97,7 @@ def collect() -> list[tuple[Path, str]]:
         for path in sorted(skill_dir.rglob("*")):
             if path.is_file() and "__pycache__" not in path.parts:
                 entries.append((path, path.relative_to(ROOT).as_posix()))
-    for extra_script in (
-        "scripts/install_skill.py",
-        "scripts/check_llm_audit.py",
-        "scripts/check_llm.py",
-        "scripts/make_scenario_env.py",
-        "scripts/summarize_run.py",
-        "scripts/summarize_analysis.py",
-        "scripts/selftest.py",
-        "scripts/run_m2_scenarios.sh",
-    ):
+    for extra_script in ("scripts/selftest.py",):
         path = ROOT / extra_script
         if path.exists():
             entries.append((path, extra_script))
