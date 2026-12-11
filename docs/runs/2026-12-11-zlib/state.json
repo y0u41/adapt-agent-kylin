@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "src": "/data/work/baseline/zlib-1.3.1",
+  "out": "/data/work/adapt/zlib",
+  "started_at": "2026-12-11T22:35:37+08:00",
+  "phases": {
+    "preflight": {
+      "status": "ok",
+      "updated_at": "2026-12-11T22:35:37+08:00",
+      "duration_s": 0.045
+    },
+    "analyze": {
+      "status": "ok",
+      "updated_at": "2026-12-11T22:35:37+08:00",
+      "duration_s": 0.049
+    },
+    "plan": {
+      "status": "ok",
+      "updated_at": "2026-12-11T22:35:37+08:00",
+      "duration_s": 0.0,
+      "install_packages": [
+        "cmake",
+        "desktop-file-utils",
+        "dpkg-dev",
+        "g++",
+        "gcc",
+        "libusb-1.0-0-dev",
+        "ninja-build",
+        "pkg-config",
+        "qtbase5-private-dev"
+      ],
+      "feature_mode": "full",
+      "llm": {
+        "enabled": false,
+        "available": false,
+        "calls": 0,
+        "adopted": 0,
+        "fallback": 0,
+        "reason": "disabled_or_no_key",
+        "model": "deepseek-flash",
+        "provider": "deepseek"
+      }
+    },
+    "install": {
+      "status": "skipped",
+      "updated_at": "2026-12-11T22:35:37+08:00",
+      "reason": "依赖均已安装"
+    },
+    "configure": {
+      "status": "ok",
+      "updated_at": "2026-12-11T22:35:38+08:00",
+      "duration_s": 0.269,
+      "exit_code": 0,
+      "log": "/data/work/adapt/zlib/logs/configure.log",
+      "attempts": 1
+    },
+    "build": {
+      "status": "ok",
+      "updated_at": "2026-12-11T22:35:39+08:00",
+      "duration_s": 1.478,
+      "exit_code": 0,
+      "log": "/data/work/adapt/zlib/logs/build.log",
+      "jobs": 2,
+      "attempts": 1
+    },
+    "install-stage": {
+      "status": "ok",
+      "updated_at": "2026-12-11T22:35:39+08:00",
+      "duration_s": 0.009,
+      "exit_code": 0,
+      "log": "/data/work/adapt/zlib/logs/install.log"
+    },
+    "package": {
+      "status": "ok",
+      "updated_at": "2026-12-11T22:35:40+08:00",
+      "duration_s": 0.694,
+      "exit_code": 0,
+      "log": "/data/work/adapt/zlib/logs/package.log",
+      "deb": "/data/work/adapt/zlib/dist/zlib_1.3.1-1kylin1_amd64.deb"
+    },
+    "artifacts": {
+      "status": "ok",
+      "updated_at": "2026-12-11T22:35:40+08:00",
+      "duration_s": 0.001,
+      "total": 4
+    },
+    "software-profile": {
+      "status": "ok",
+      "updated_at": "2026-12-11T22:35:44+08:00",
+      "duration_s": 3.897,
+      "completeness": 0.467
+    },
+    "verify": {
+      "status": "ok",
+      "updated_at": "2026-12-11T22:35:45+08:00",
+      "duration_s": 1.383,
+      "install_ok": true,
+      "desktop_ok": false
+    },
+    "report": {
+      "status": "ok",
+      "updated_at": "2026-12-11T22:35:45+08:00",
+      "duration_s": 0.001
+    }
+  },
+  "options": {
+    "feature_mode": "full",
+    "jobs": 2,
+    "install_deps": true,
+    "dry_run": false,
+    "fresh": true,
+    "install_deb": true,
+    "manifest": "/data/work/adapt/bootstrap-zlib/env-manifest.json",
+    "engine": "next"
+  },
+  "updated_at": "2026-12-11T22:35:45+08:00",
+  "manifest": {
+    "path": "/data/work/adapt/bootstrap-zlib/env-manifest.json",
+    "hash": "84fe9519122ae86c18d20cf2b81cbfcd5133f8b8632afc182a8a4f84fe2f310d",
+    "tool_version": "0.3.0",
+    "profile": "full",
+    "verify_ok": true
+  },
+  "source_sha256": "fe04749ec2be30b7a55bd585204908cc4f375be850819d0efb236b1d83c37616",
+  "input_hash": {
+    "source_sha256": "fe04749ec2be30b7a55bd585204908cc4f375be850819d0efb236b1d83c37616",
+    "tool_version": "0.3.0",
+    "manifest_hash": "84fe9519122ae86c18d20cf2b81cbfcd5133f8b8632afc182a8a4f84fe2f310d",
+    "feature_mode": "full",
+    "extra_cmake_args": [],
+    "extra_packages": [],
+    "skip_install_packages": [],
+    "install_deb": true,
+    "llm_enabled": false
+  },
+  "environment": {
+    "os_release": "Kylin V10 SP1",
+    "kernel": "5.4.18-171-generic",
+    "arch": "x86_64",
+    "mem_total": "3.8 GB",
+    "disk": "14.4 GB free / 15.8 GB",
+    "tools": {
+      "cmake": "/usr/bin/cmake",
+      "ninja": "/usr/bin/ninja",
+      "gcc": "/usr/bin/gcc",
+      "g++": "/usr/bin/g++",
+      "pkg-config": "/usr/bin/pkg-config",
+      "dpkg-deb": "/usr/bin/dpkg-deb",
+      "dpkg-shlibdeps": "/usr/bin/dpkg-shlibdeps"
+    }
+  },
+  "preflight": {
+    "problems": [],
+    "warnings": []
+  },
+  "llm": {
+    "enabled": false,
+    "available": false,
+    "calls": 0,
+    "adopted": 0,
+    "fallback": 0,
+    "reason": "disabled_or_no_key",
+    "model": "deepseek-flash",
+    "provider": "deepseek"
+  },
+  "deb": {
+    "path": "/data/work/adapt/zlib/dist/zlib_1.3.1-1kylin1_amd64.deb",
+    "sha256": "dd5970b7fc746e10aa28f164cb52d9f0962bca316b31c0b16a17585fe75ad511",
+    "size": 97604,
+    "fields": {
+      "Package": "zlib",
+      "Version": "1.3.1-1kylin1",
+      "Section": "utils",
+      "Priority": "optional",
+      "Architecture": "amd64",
+      "Maintainer": "Adapt Agent <adapt-agent@example.invalid>",
+      "Installed-Size": "387",
+      "Depends": "libc6",
+      "Replaces": "zlib1g-dev",
+      "Description": "zlib 1.3.1 (built by adapt-agent) Built from source on Kylin V10 SP1 by adapt-agent."
+    },
+    "main_binary": null
+  },
+  "finished_at": "2026-12-11T22:35:45+08:00",
+  "status": "ok"
+}

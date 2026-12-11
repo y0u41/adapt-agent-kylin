@@ -1,0 +1,1 @@
+{"seq": 1, "ts": "2026-12-11T22:35:40+08:00", "phase": "repair", "action": "declare_replaces", "target": "zlib", "evidence": "logs/configure.log 或 logs/build.log", "rationale": "暂存树中的文件已被系统包占用：zlib1g-dev；dpkg 默认拒绝覆盖", "expected": "在 control 中声明 Replaces，使 dpkg -i 可以替换这些文件", "result": "ok"}

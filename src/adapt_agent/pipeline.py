@@ -779,6 +779,9 @@ class AdaptPipeline:
                 "暂存树中的文件已被系统包占用：%s；dpkg 默认拒绝覆盖" % ", ".join(meta.replaces),
                 "在 control 中声明 Replaces，使 dpkg -i 可以替换这些文件",
                 result="ok",
+                phase="package",
+                evidence="dpkg-query -S 扫描 stage 命中 %s；control 字段 Replaces=%s"
+                % (", ".join(meta.replaces), ", ".join(meta.replaces)),
             )
         fields = deb_fields(deb)
         self.state["deb"] = {
