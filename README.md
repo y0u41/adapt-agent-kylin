@@ -190,7 +190,7 @@ bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
 | CMake | ✅ 已验证（KeePassXC） |
 | Autotools | ✅ 已验证（jq 1.7.1） |
 | Meson | ✅ 已验证（libmpdclient 2.20，meson 0.53） |
-| Make | 🚧 适配器已就绪，lz4 验证中 |
+| Make | ✅ 已验证（lz4 1.9.4） |
 
 不在矩阵内的项目，工具会给出带证据的 `escalate`，而不是假装成功。
 详见 [`docs/plans/通用化路线.md`](docs/plans/通用化路线.md)。
