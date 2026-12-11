@@ -1,0 +1,66 @@
+from pathlib import Path
+
+from adapt_agent.buildsystems import detect_build_system, get_adapter
+from adapt_agent.buildsystems.base import BuildPaths
+from adapt_agent.buildsystems.cmake import CmakeAdapter
+from adapt_agent.runner import CommandResult
+
+
+class FakeRunner:
+    def __init__(self):
+        self.calls = []
+
+    def run(self, cmd, log_name, cwd=None, timeout=None, env=None):
+        self.calls.append({"cmd": cmd, "log": log_name, "env": env})
+        return CommandResult(
+            cmd=cmd, cwd=str(cwd or ""), log=log_name, exit_code=0, duration_s=0.1
+        )
+
+
+def _paths(tmp_path: Path) -> BuildPaths:
+    return BuildPaths(src=tmp_path / "src", build=tmp_path / "build", stage=tmp_path / "stage")
+
+
+def test_detect_cmake(tmp_path):
+    (tmp_path / "CMakeLists.txt").write_text("project(demo)\n", encoding="utf-8")
+    adapter = detect_build_system(tmp_path)
+    assert adapter is not None
+    assert adapter.name == "cmake"
+    assert get_adapter("cmake") is adapter
+
+
+def test_detect_unknown(tmp_path):
+    assert detect_build_system(tmp_path) is None
+
+
+def test_cmake_commands(tmp_path):
+    paths = _paths(tmp_path)
+    runner = FakeRunner()
+    adapter = CmakeAdapter()
+
+    adapter.configure(paths, ["-G", "Ninja"], runner)
+    adapter.build(paths, runner, jobs=3)
+    adapter.install(paths, runner)
+
+    assert runner.calls[0]["cmd"][:4] == ["cmake", "-S", str(paths.src), "-B"]
+    assert runner.calls[1]["cmd"] == [
+        "cmake",
+        "--build",
+        str(paths.build),
+        "--parallel",
+        "3",
+    ]
+    assert runner.calls[2]["cmd"] == ["cmake", "--install", str(paths.build), "--prefix", "/usr"]
+    assert runner.calls[2]["env"] == {"DESTDIR": str(paths.stage)}
+
+
+def test_build_paths_fresh(tmp_path):
+    paths = _paths(tmp_path)
+    paths.build.mkdir(parents=True)
+    paths.stage.mkdir(parents=True)
+    (paths.build / "old.txt").write_text("x", encoding="utf-8")
+
+    paths.ensure(fresh=True)
+
+    assert paths.build.is_dir()
+    assert not (paths.build / "old.txt").exists()

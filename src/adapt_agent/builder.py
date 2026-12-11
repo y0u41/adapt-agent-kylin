@@ -1,15 +1,16 @@
 """配置 / 编译 / 安装：只负责执行与结果采集，不做决策。
 
 决策（装包、关特性、降并发）在 pipeline / fixer 中完成。
+具体命令由 `buildsystems/` 适配器提供；本模块保留通用日志分析工具。
 """
 
 from __future__ import annotations
 
 import re
-import shutil
-from dataclasses import dataclass
 from pathlib import Path
 
+from .buildsystems.base import BuildPaths
+from .buildsystems.cmake import CmakeAdapter
 from .runner import CommandResult, CommandRunner
 
 OOM_MARKERS = (
@@ -35,21 +36,6 @@ ERROR_PATTERNS = (
 )
 
 
-@dataclass
-class BuildPaths:
-    src: Path
-    build: Path
-    stage: Path
-
-    def ensure(self, fresh: bool = False) -> None:
-        if fresh and self.build.exists():
-            shutil.rmtree(self.build)
-        if fresh and self.stage.exists():
-            shutil.rmtree(self.stage)
-        self.build.mkdir(parents=True, exist_ok=True)
-        self.stage.mkdir(parents=True, exist_ok=True)
-
-
 def configure(
     paths: BuildPaths,
     cmake_args: list[str],
@@ -57,8 +43,7 @@ def configure(
     timeout: int = 300,
     env: dict | None = None,
 ) -> CommandResult:
-    cmd = ["cmake", "-S", str(paths.src), "-B", str(paths.build), *cmake_args]
-    return runner.run(cmd, "logs/configure.log", timeout=timeout, env=env)
+    return CmakeAdapter().configure(paths, cmake_args, runner, timeout=timeout, env=env)
 
 
 def build(
@@ -69,10 +54,9 @@ def build(
     target: str | None = None,
     env: dict | None = None,
 ) -> CommandResult:
-    cmd = ["cmake", "--build", str(paths.build), "--parallel", str(max(1, jobs))]
-    if target:
-        cmd.extend(["--target", target])
-    return runner.run(cmd, "logs/build.log", timeout=timeout, env=env)
+    return CmakeAdapter().build(
+        paths, runner, jobs=jobs, timeout=timeout, target=target, env=env
+    )
 
 
 def install(
@@ -83,9 +67,7 @@ def install(
     env: dict | None = None,
 ) -> CommandResult:
     """安装到 DESTDIR 暂存目录，不污染目标系统。"""
-    cmd = ["cmake", "--install", str(paths.build), "--prefix", prefix]
-    merged = {"DESTDIR": str(paths.stage), **(env or {})}
-    return runner.run(cmd, "logs/install.log", timeout=timeout, env=merged)
+    return CmakeAdapter().install(paths, runner, prefix=prefix, timeout=timeout, env=env)
 
 
 def is_oom(result: CommandResult) -> bool:

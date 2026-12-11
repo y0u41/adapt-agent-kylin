@@ -22,6 +22,7 @@ from pathlib import Path
 
 from . import __version__
 from . import builder
+from .buildsystems import detect_build_system
 from .adapt_report import write_adapt_report
 from .artifacts import collect_artifacts, ldd_missing
 from .audit import LLMCallAudit
@@ -363,9 +364,17 @@ class AdaptPipeline:
         warnings: list[str] = []
         if not self.src.is_dir():
             problems.append("源码目录不存在: %s" % self.src)
-        elif not (self.src / "CMakeLists.txt").exists():
-            problems.append("源码目录缺少 CMakeLists.txt: %s" % self.src)
-        for tool in ("cmake", "ninja", "gcc", "g++", "pkg-config"):
+            required_tools = {"gcc", "g++", "pkg-config"}
+        else:
+            adapter = detect_build_system(self.src)
+            if adapter is None:
+                problems.append(
+                    "源码目录缺少 CMakeLists.txt（当前仅支持 CMake）: %s" % self.src
+                )
+                required_tools = {"gcc", "g++", "pkg-config"}
+            else:
+                required_tools = set(adapter.required_tools()) | {"gcc", "g++", "pkg-config"}
+        for tool in sorted(required_tools):
             if which(tool) is None:
                 problems.append("缺少工具: %s" % tool)
         if which("dpkg-deb") is None:
