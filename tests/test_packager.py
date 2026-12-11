@@ -102,3 +102,38 @@ def test_detect_identity_keeps_unversioned_dir(tmp_path):
 
     assert detect_package_name(src) == "busybox"
     assert detect_version(src) == "0.0.0"
+
+
+def test_control_text_declares_replaces():
+    from adapt_agent.packager import DebMeta, control_text
+
+    meta = DebMeta(
+        package="zlib",
+        version="1.3.1-1kylin1",
+        replaces=["zlib1g-dev"],
+    )
+
+    text = control_text(meta, 300)
+
+    assert "Replaces: zlib1g-dev" in text
+
+
+def test_file_conflicts_strips_arch_and_ignores_self(tmp_path, monkeypatch):
+    import adapt_agent.packager as packager
+
+    stage = tmp_path / "stage"
+    (stage / "usr/include").mkdir(parents=True)
+    (stage / "usr/include/zconf.h").write_text("", encoding="utf-8")
+    (stage / "usr/include/new.h").write_text("", encoding="utf-8")
+
+    answers = {
+        "/usr/include/zconf.h": "zlib1g-dev:amd64: /usr/include/zconf.h\nzlib: /usr/include/zconf.h\n",
+        "/usr/include/new.h": "",
+    }
+    monkeypatch.setattr(
+        packager,
+        "_run_capture",
+        lambda cmd, cwd=None: (0, answers.get(cmd[-1], ""), ""),
+    )
+
+    assert packager.file_conflicts(stage, "zlib") == ["zlib1g-dev"]

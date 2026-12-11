@@ -38,6 +38,7 @@ from .packager import (
     detect_architecture,
     detect_package_name,
     detect_version,
+    file_conflicts,
     find_main_binary,
     ldd_depends,
     shlibs_depends,
@@ -764,12 +765,21 @@ class AdaptPipeline:
             summary="%s %s (built by adapt-agent)" % (package, version),
             description="Built from source on Kylin V10 SP1 by adapt-agent.",
             depends=depends or ["libc6"],
+            replaces=file_conflicts(stage, package),
         )
         deb = self.out / "dist" / ("%s_%s_%s.deb" % (package, meta.version, meta.architecture))
         result = build_deb(stage, deb, meta, self.runner)
         if not result.ok:
             self.mark("package", "fail", duration_s=round(time.monotonic() - t0, 3), exit_code=result.exit_code, log=result.log)
             raise RuntimeError("打包失败，见 %s" % result.log)
+        if meta.replaces:
+            self._record_decision(
+                "declare_replaces",
+                package,
+                "暂存树中的文件已被系统包占用：%s；dpkg 默认拒绝覆盖" % ", ".join(meta.replaces),
+                "在 control 中声明 Replaces，使 dpkg -i 可以替换这些文件",
+                result="ok",
+            )
         fields = deb_fields(deb)
         self.state["deb"] = {
             "path": str(deb),

@@ -32,6 +32,7 @@ class DebMeta:
     description: str = ""
     depends: list[str] = field(default_factory=list)
     recommends: list[str] = field(default_factory=list)
+    replaces: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -165,6 +166,33 @@ def installed_size_kb(stage: Path) -> int:
     return max(1, total // 1024)
 
 
+def file_conflicts(stage: Path, own_package: str) -> list[str]:
+    """暂存树里已被系统包占用的路径 → 需要声明的 `Replaces` 包名。
+
+    重新打包的软件（如 zlib）会把系统包已有的头文件/库再装一遍，
+    dpkg 默认拒绝覆盖；声明 Replaces 才是标准做法，不靠 `--force-overwrite`。
+    """
+    owners: set[str] = set()
+    for path in stage.rglob("*"):
+        if not path.is_file() and not path.is_symlink():
+            continue
+        rel = path.relative_to(stage).as_posix()
+        code, out, _ = _run_capture(["dpkg-query", "-S", "/" + rel])
+        if code != 0 or not out:
+            continue
+        for line in out.splitlines():
+            if ": " not in line:
+                continue
+            left = line.split(": ", 1)[0]
+            if "diversion" in left:
+                continue
+            name = left.split(":")[0].strip()
+            if not name or name == own_package:
+                continue
+            owners.add(name)
+    return sorted(owners)
+
+
 def control_text(meta: DebMeta, installed_size: int) -> str:
     lines = [
         "Package: %s" % meta.package,
@@ -179,6 +207,8 @@ def control_text(meta: DebMeta, installed_size: int) -> str:
         lines.append("Depends: %s" % ", ".join(meta.depends))
     if meta.recommends:
         lines.append("Recommends: %s" % ", ".join(meta.recommends))
+    if meta.replaces:
+        lines.append("Replaces: %s" % ", ".join(meta.replaces))
     if meta.homepage:
         lines.append("Homepage: %s" % meta.homepage)
     summary = meta.summary or "Automatically packaged by adapt-agent"
