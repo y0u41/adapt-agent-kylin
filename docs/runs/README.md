@@ -39,6 +39,7 @@ docs/runs/
 | `2026-12-09-selftest/` | M3 首次一致性对比（旧 bundle、未严格还原，仅作参考） |
 | `2026-12-09-clean-ab/` | **M3 严格 clean A/B：`selftest` 0 FAIL / 0 WARN** |
 | `2026-12-10-rebuild/` | 复赛环境重建：`10-clean` 重拍后 bootstrap + full，manifest 哈希与冻结证据一致 |
+| `2026-12-11-jq/` | Autotools 首个项目 jq 1.7.1：bootstrap + 构建 + `.deb` + 安装 |
 
 > 还原快照前必须先把证据搬出 VM（`/data/work` 在 VM 磁盘上，会被一并回滚）。
 

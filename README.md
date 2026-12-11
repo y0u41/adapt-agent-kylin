@@ -179,7 +179,7 @@ bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
 | 构建系统 | 状态 |
 |---|---|
 | CMake | ✅ 已验证（KeePassXC） |
-| Autotools | 🚧 适配器已就绪，jq 验证中 |
+| Autotools | ✅ 已验证（jq 1.7.1） |
 | Meson | 🚧 适配器已就绪，libmpdclient 验证中 |
 | Make | 🚧 规划中（zlib） |
 
