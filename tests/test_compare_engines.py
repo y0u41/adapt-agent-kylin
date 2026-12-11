@@ -12,8 +12,16 @@ def _run(tmp_path, name, state, report="# x\n## 1. a\n## 2. b\n15 / 15 4.78 373\
 
 
 def test_compare_ignores_timestamps(tmp_path):
-    left = _run(tmp_path, "legacy", {"status": "ok", "started_at": "t1", "duration_s": 1})
-    right = _run(tmp_path, "next", {"status": "ok", "started_at": "t2", "duration_s": 2})
+    left = _run(
+        tmp_path,
+        "legacy",
+        {"status": "ok", "out": "/a", "started_at": "t1", "duration_s": 1},
+    )
+    right = _run(
+        tmp_path,
+        "next",
+        {"status": "ok", "out": "/b", "started_at": "t2", "duration_s": 2},
+    )
     assert ce.compare_json(left, right) == []
 
 

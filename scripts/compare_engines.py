@@ -15,6 +15,7 @@ import re
 from pathlib import Path
 
 IGNORED_KEYS = {
+    "out",
     "started_at",
     "finished_at",
     "updated_at",
