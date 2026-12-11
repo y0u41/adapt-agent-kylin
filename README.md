@@ -10,6 +10,7 @@
 [![Kylin](https://img.shields.io/badge/Kylin-V10%20SP1%20%2F%20x86__64-1f6feb)](https://www.kylinos.cn/)
 [![Version](https://img.shields.io/badge/version-0.3.0-2ea44f)](https://github.com/y0u41/adapt-agent-kylin/releases/tag/v0.3.0-semifinal)
 [![Tests](https://img.shields.io/badge/tests-164%20passed-brightgreen)](#-实测结果)
+[![CI](https://github.com/y0u41/adapt-agent-kylin/actions/workflows/ci.yml/badge.svg)](https://github.com/y0u41/adapt-agent-kylin/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-yellow)](LICENSE)
 
 [快速开始](#-快速开始) · [工作原理](#-工作原理) · [实测结果](#-实测结果) · [文档](#-文档) · [证据](#-证据)
