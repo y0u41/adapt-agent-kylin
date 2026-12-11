@@ -16,3 +16,54 @@ def test_report_uses_project_identity(tmp_path):
     assert "autotools 配置" in text
     assert "对 myapp 1.2.3 完成" in text
     assert "KeePassXC" not in text
+
+
+def _write_profile(tmp_path, completeness):
+    import json
+
+    (tmp_path / "software-profile.json").write_text(
+        json.dumps({"identity": {"name": "demo", "version": "1.0"}, "completeness": completeness}),
+        encoding="utf-8",
+    )
+    (tmp_path / "state.json").write_text(
+        '{"src": "/src/demo", "phases": {}, "environment": {}}', encoding="utf-8"
+    )
+    (tmp_path / "plan.json").write_text('{"build_system": "meson"}', encoding="utf-8")
+
+
+def test_report_marks_gui_fields_na_for_cli_profile(tmp_path):
+    completeness = {
+        "kind": "cli",
+        "score": 0.889,
+        "passed": 8,
+        "total": 9,
+        "core": {"passed": 8, "total": 9},
+        "gui": {"applicable": False, "passed": 0, "total": 0},
+        "items": [
+            {"name": "core.name", "ok": True, "applicable": True},
+            {"name": "core.desktop", "ok": False, "applicable": False},
+        ],
+    }
+    _write_profile(tmp_path, completeness)
+
+    text = render_adapt_report(tmp_path)
+
+    assert "核心 8/9，GUI 不适用" in text
+    assert "| core.desktop | N/A |" in text
+
+
+def test_report_summarises_gui_profile(tmp_path):
+    completeness = {
+        "kind": "gui",
+        "score": 1.0,
+        "passed": 15,
+        "total": 15,
+        "core": {"passed": 10, "total": 10},
+        "gui": {"applicable": True, "passed": 5, "total": 5},
+        "items": [{"name": "gui.icon", "ok": True, "applicable": True}],
+    }
+    _write_profile(tmp_path, completeness)
+
+    text = render_adapt_report(tmp_path)
+
+    assert "核心 10/10，GUI 5/5" in text

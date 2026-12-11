@@ -7,6 +7,26 @@ from datetime import datetime
 from pathlib import Path
 
 
+
+def _completeness_summary(completeness: dict) -> str:
+    """画像统计：CLI 项目不把 GUI 字段算进分母。"""
+    if not completeness:
+        return "未生成"
+    core = completeness.get("core") or {}
+    gui = completeness.get("gui") or {}
+    if not core:
+        return "%s/%s（%.0f%%）" % (
+            completeness.get("passed", 0),
+            completeness.get("total", 0),
+            100 * completeness.get("score", 0),
+        )
+    text = "核心 %s/%s" % (core.get("passed", 0), core.get("total", 0))
+    if gui.get("applicable"):
+        text += "，GUI %s/%s" % (gui.get("passed", 0), gui.get("total", 0))
+    else:
+        text += "，GUI 不适用"
+    return text
+
 def _table(headers: list[str], rows: list[list], empty: str = "（无）") -> str:
     if not rows:
         return empty + "\n"
@@ -75,7 +95,8 @@ def render_adapt_report(out: str | Path) -> str:
                     continue
 
     identity = software.get("identity", {})
-    completeness = software.get("completeness", {})
+    completeness_v2 = software.get("completeness_v2", {})
+    completeness = completeness_v2 or software.get("completeness", {})
     summary = diff.get("summary", {})
     counts = artifacts.get("summary", {}).get("counts", {})
     resources = env.get("resources") or {}
@@ -116,7 +137,7 @@ def render_adapt_report(out: str | Path) -> str:
                 ["版本", identity.get("version", "")],
                 ["构建结果", state.get("phases", {}).get("build", {}).get("status", "")],
                 ["安装包", artifacts.get("deb", "")],
-                ["画像完整度", "%s/%s（%.0f%%）" % (completeness.get("passed", 0), completeness.get("total", 0), 100 * completeness.get("score", 0))],
+                ["画像完整度", _completeness_summary(completeness)],
                 ["决策条数", len(decisions)],
                 ["LLM", ("%s / %s（%s 次调用）" % (llm.get("provider", ""), llm.get("model", ""), llm.get("calls", 0))) if llm.get("calls") else "未调用"],
                 ["诊断记录", len(diagnoses)],
@@ -308,11 +329,19 @@ def render_adapt_report(out: str | Path) -> str:
             ],
         )
     )
-    lines.append("\n画像完整度：\n")
+    lines.append("\n画像完整度（%s）：\n" % ("core + GUI" if completeness_v2 else "15 项"))
     lines.append(
         _table(
             ["检查项", "结果"],
-            [[i.get("name", ""), "PASS" if i.get("ok") else "MISS"] for i in completeness.get("items", [])],
+            [
+                [
+                    i.get("name", ""),
+                    ("PASS" if i.get("ok") else "MISS")
+                    if i.get("applicable", True)
+                    else "N/A",
+                ]
+                for i in completeness.get("items", [])
+            ],
         )
     )
 

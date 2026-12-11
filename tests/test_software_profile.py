@@ -179,3 +179,90 @@ def test_completeness_v2_gui_counts_gui_fields():
     assert result["gui"]["applicable"] is True
     assert result["gui"]["total"] == 5
     assert result["gui"]["passed"] == 5
+
+
+def test_detect_license_from_text():
+    from adapt_agent.software_profile import detect_license_from_text
+
+    assert detect_license_from_text("Permission is hereby granted, free of charge") == "MIT"
+    assert detect_license_from_text(
+        "Redistribution and use in source and binary forms\nNeither the name"
+    ) == "BSD-3-Clause"
+    assert detect_license_from_text(
+        "Redistribution and use in source and binary forms, with or without"
+    ) == "BSD-2-Clause"
+    assert detect_license_from_text("This software is provided 'as-is'") == "Zlib"
+    assert detect_license_from_text("no license words here") == ""
+
+
+def test_upstream_metadata_from_pkgconfig(tmp_path):
+    from adapt_agent.software_profile import _upstream_metadata
+
+    lib = tmp_path / "lib"
+    lib.mkdir()
+    (lib / "demo.pc.in").write_text(
+        "Name: demo\n"
+        "Description: extremely fast demo library\n"
+        "URL: https://example.org/demo/\n"
+        "Version: @VERSION@\n",
+        encoding="utf-8",
+    )
+
+    meta = _upstream_metadata(tmp_path)
+
+    assert meta["summary"] == "extremely fast demo library"
+    assert meta["homepage"] == "https://example.org/demo/"
+    assert "lib/demo.pc.in" in meta["sources"]
+
+
+def test_upstream_metadata_from_meson_license(tmp_path):
+    from adapt_agent.software_profile import _upstream_metadata
+
+    (tmp_path / "meson.build").write_text(
+        "project('demo', 'c', version: '1.0', license: 'BSD')\n", encoding="utf-8"
+    )
+
+    meta = _upstream_metadata(tmp_path)
+
+    assert meta["license"] == "BSD"
+
+
+def test_upstream_metadata_from_license_file(tmp_path):
+    from adapt_agent.software_profile import _upstream_metadata
+
+    (tmp_path / "COPYING").write_text(
+        "GNU GENERAL PUBLIC LICENSE\nVersion 2, June 1991\n", encoding="utf-8"
+    )
+
+    meta = _upstream_metadata(tmp_path)
+
+    assert meta["license"] == "GPL-2.0"
+    assert "COPYING" in meta["sources"]
+
+
+def test_completeness_v2_library_counts_as_binary():
+    from adapt_agent.software_profile import profile_completeness_v2
+
+    profile = {
+        "identity": {
+            "name": "zlib",
+            "id": "zlib",
+            "version": "1.3.1",
+            "license": "Zlib",
+            "homepage": "https://zlib.net/",
+        },
+        "binaries": [],
+        "libraries": [{"path": "usr/lib/libz.so.1.3.1"}],
+        "runtime": {"needed": ["libc.so.6"]},
+        "install": {"size_kb": 300},
+        "desktop": {},
+        "ui": {},
+        "appdata": {},
+    }
+
+    result = profile_completeness_v2(profile)
+
+    items = {i["name"]: i for i in result["items"]}
+    assert items["core.binary"]["ok"] is True
+    assert items["core.installed_size"]["ok"] is True
+    assert result["core"]["passed"] == 8

@@ -293,6 +293,198 @@ def runtime_deps(binary: str | Path) -> dict:
     }
 
 
+LICENSE_FILE_NAMES = ("LICENSE", "LICENCE", "COPYING", "COPYRIGHT", "NOTICE")
+
+# 只在证据文本命中时给出 SPDX 名称；不靠文件名猜。
+LICENSE_HINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("Apache-2.0", ("Apache License", "Version 2.0")),
+    ("GPL-3.0", ("GNU GENERAL PUBLIC LICENSE", "Version 3")),
+    ("LGPL-2.1", ("GNU LESSER GENERAL PUBLIC LICENSE", "Version 2.1")),
+    ("GPL-2.0", ("GNU GENERAL PUBLIC LICENSE", "Version 2")),
+    ("GPL-2.0", ("GPLv2",)),
+    ("MIT", ("Permission is hereby granted, free of charge",)),
+    ("Zlib", ("This software is provided 'as-is'",)),
+    ("BSD-3-Clause", ("Redistribution and use in source and binary forms", "Neither the name")),
+    ("BSD-2-Clause", ("Redistribution and use in source and binary forms",)),
+    ("BSD-2-Clause", ("BSD 2-Clause",)),
+    ("BSD-3-Clause", ("BSD 3-Clause",)),
+)
+
+
+def detect_license_from_text(text: str) -> str:
+    """按许可证正文里的固定措辞识别；多个命中用 AND 连接（双许可仓库很常见）。"""
+    found: list[str] = []
+    for name, needles in LICENSE_HINTS:
+        if all(needle in text for needle in needles) and name not in found:
+            found.append(name)
+    # BSD-3 的正文同时满足 BSD-2 的措辞，只保留更具体的那个。
+    if "BSD-3-Clause" in found and "BSD-2-Clause" in found:
+        found.remove("BSD-2-Clause")
+    return " AND ".join(found)
+
+
+def _license_files(src: Path) -> list[Path]:
+    files: list[Path] = []
+    for name in LICENSE_FILE_NAMES:
+        files.extend(sorted(src.glob(name)))
+        files.extend(sorted(src.glob(name + ".*")))
+    return files[:4]
+
+
+def _first_paragraph(path: Path, limit: int = 240) -> str:
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    for block in re.split(r"\n\s*\n", text):
+        line = " ".join(part.strip(" =#*-\t") for part in block.splitlines()).strip()
+        if len(line) < 20:
+            continue
+        if re.match(r"^(Copyright|Copyright notice|Permission)", line, re.I):
+            continue
+        return line[:limit]
+    return ""
+
+
+def _upstream_metadata(src: Path) -> dict:
+    """无 GUI 项目也能有画像：从 pkg-config / 构建脚本 / LICENSE / README 取元数据。
+
+    顺序固定、每项记录来源文件，保证结果可追溯；取不到就留空，不猜。
+    """
+    meta = {"summary": "", "homepage": "", "license": "", "vendor": "", "sources": []}
+    sources: list[str] = []
+    licenses: list[str] = []
+
+    def add_license(value: str) -> None:
+        for part in value.split(" AND "):
+            part = part.strip()
+            if part and part not in licenses:
+                licenses.append(part)
+
+    pc_files: list[Path] = []
+    for pattern in ("*.pc.in", "*.pc"):
+        pc_files.extend(sorted(src.rglob(pattern)))
+    # 根目录 / 浅层的 .pc 更能代表项目本身；contrib/ 里的子模块库排在后面。
+    pc_files.sort(key=lambda path: (len(path.relative_to(src).parts), path.as_posix()))
+    for path in pc_files[:6]:
+        text = _read(path)
+        rel = path.relative_to(src).as_posix()
+        if not meta["summary"]:
+            m = re.search(r"(?im)^Description:\s*(.+?)\s*$", text)
+            if m:
+                meta["summary"] = m.group(1).strip()
+                sources.append(rel)
+        if not meta["homepage"]:
+            m = re.search(r"(?im)^URL:\s*(\S+)", text)
+            if m:
+                meta["homepage"] = m.group(1).strip()
+                sources.append(rel)
+        m = re.search(r"(?im)^\s*[#;]\s*(.+?License.*)$", text)
+        if m:
+            detected = detect_license_from_text(m.group(1))
+            if detected:
+                add_license(detected)
+                sources.append(rel)
+
+    meson_build = src / "meson.build"
+    if meson_build.is_file():
+        m = re.search(
+            r"license\s*:\s*(?:\[([^\]]+)\]|'([^']+)')", _read(meson_build), re.S
+        )
+        if m:
+            raw = m.group(1) or m.group(2) or ""
+            values = re.findall(r"'([^']+)'", raw) or [raw.strip()]
+            for value in values:
+                if value:
+                    add_license(value)
+                    sources.append("meson.build")
+
+    configure_ac = src / "configure.ac"
+    if configure_ac.is_file():
+        text = _read(configure_ac)
+        if not meta["homepage"]:
+            m = re.search(
+                r"AC_INIT\s*\(\s*\[?[^\]]*\]?\s*,\s*\[?[^\]]*\]?\s*,\s*\[?([^\]\s]+)",
+                text,
+            )
+            if m and ("://" in m.group(1) or "@" in m.group(1)):
+                meta["homepage"] = m.group(1).strip()
+                sources.append("configure.ac")
+
+    cmake = src / "CMakeLists.txt"
+    if not meta["homepage"] and cmake.is_file():
+        m = re.search(r"HOMEPAGE_URL\s+\"?([^\"\s)]+)", _read(cmake), re.I)
+        if m:
+            meta["homepage"] = m.group(1).strip()
+            sources.append("CMakeLists.txt")
+
+    for path in _license_files(src):
+        detected = detect_license_from_text(_read(path)[:6000])
+        if detected and detected not in licenses:
+            add_license(detected)
+            sources.append(path.relative_to(src).as_posix())
+
+    readme_text = ""
+    readme_name = ""
+    for name in ("README.md", "README.rst", "README", "README.txt"):
+        path = src / name
+        if path.is_file():
+            readme_text = _read(path)
+            readme_name = name
+            break
+    if not meta["summary"] and readme_text:
+        text = _first_paragraph(src / readme_name)
+        text = re.sub(r"`([^`]+)\s*<[^>]+>`_*", r"\1", text)
+        if text:
+            meta["summary"] = text
+            sources.append(readme_name)
+    if not meta["homepage"] and readme_text:
+        # URL 常被折到下一行，允许跨行但限制距离，避免抓到正文里更远的链接。
+        m = re.search(r"(?is)home\s*page.{0,120}?(https?://[^\s<>`)]+)", readme_text)
+        if m:
+            meta["homepage"] = m.group(1).rstrip(").,;")
+            sources.append(readme_name)
+
+    # meson 里常见的 "BSD" 是宽泛写法，正文已给出具体条款时不再重复列出。
+    for generic, variants in (
+        ("BSD", ("BSD-2-Clause", "BSD-3-Clause")),
+        ("GPL", ("GPL-2.0", "GPL-3.0")),
+        ("LGPL", ("LGPL-2.1",)),
+    ):
+        if generic in licenses and any(variant in licenses for variant in variants):
+            licenses.remove(generic)
+
+    meta["license"] = " AND ".join(licenses)
+    meta["sources"] = sorted(set(sources))
+    return meta
+
+
+def _find_library(stage: Path) -> Path | None:
+    """库项目没有 usr/bin，用暂存树里的共享库做运行时依赖分析。"""
+    for base in (stage / "usr/lib", stage / "usr/lib64"):
+        if not base.exists():
+            continue
+        candidates = [p for p in sorted(base.rglob("*.so*")) if p.is_file() and not p.is_symlink()]
+        if candidates:
+            return candidates[0]
+    return None
+
+
+def _dir_size(stage: Path) -> tuple[int, int]:
+    size = 0
+    files = 0
+    if not stage.exists():
+        return 0, 0
+    for path in stage.rglob("*"):
+        if path.is_file():
+            files += 1
+            try:
+                size += path.stat().st_size
+            except OSError:
+                continue
+    return size // 1024, files
+
+
 def _find_desktop(stage: Path, src: Path) -> Path | None:
     for base in (stage / "usr/share/applications", src / "share/linux"):
         if not base.exists():
@@ -363,9 +555,17 @@ def build_software_profile(
         desktop["entry"] = entry
 
     binaries = [i for i in artifacts.get("items", []) if i.get("kind") == "binaries"]
+    libraries = [i for i in artifacts.get("items", []) if i.get("kind") == "libraries"]
     main_binary = artifacts.get("main_binary") or (binaries[0]["path"] if binaries else "")
     main_binary_abs = stage / main_binary if main_binary else None
-    runtime = runtime_deps(main_binary_abs) if main_binary_abs else {"libraries": [], "missing": [], "packages": []}
+    runtime_target = main_binary_abs if main_binary_abs else _find_library(stage)
+    runtime = (
+        runtime_deps(runtime_target)
+        if runtime_target
+        else {"libraries": [], "needed": [], "missing": [], "packages": []}
+    )
+    if runtime_target and not main_binary:
+        runtime["kind"] = "library"
 
     ui_files = sorted((src / "src").rglob("*.ui")) if (src / "src").exists() else []
     ui_entries = [parse_ui(p) for p in ui_files[:UI_LIMIT]]
@@ -377,6 +577,8 @@ def build_software_profile(
     app_id = appdata.get("id") or (desktop_path.stem if desktop_path else package)
     if app_id.endswith(".desktop"):
         app_id = app_id[: -len(".desktop")]
+    upstream = _upstream_metadata(src)
+    size_kb, file_count = _dir_size(stage)
     identity = {
         "package": package,
         "id": app_id,
@@ -384,10 +586,12 @@ def build_software_profile(
         "generic_name": entry.get("GenericName", ""),
         "version": version,
         "vendor": appdata.get("developer_name", ""),
-        "summary": appdata.get("summary") or entry.get("Comment", ""),
+        "summary": appdata.get("summary") or entry.get("Comment", "") or upstream["summary"],
         "description": appdata.get("description", ""),
-        "license": appdata.get("project_license", ""),
-        "homepage": (appdata.get("urls", {}) or {}).get("homepage") or entry.get("X-AppStream-Ignore", ""),
+        "license": appdata.get("project_license", "") or upstream["license"],
+        "homepage": (appdata.get("urls", {}) or {}).get("homepage")
+        or entry.get("X-AppStream-Ignore", "")
+        or upstream["homepage"],
         "categories": entry.get("Categories", ""),
         "mimetypes": entry.get("MimeType", ""),
     }
@@ -408,6 +612,15 @@ def build_software_profile(
         ],
         "libraries": [i for i in artifacts.get("items", []) if i.get("kind") == "libraries"],
         "runtime": runtime,
+        "install": {
+            "size_kb": size_kb,
+            "files": file_count,
+            "root": str(stage),
+        },
+        "upstream": {
+            "sources": upstream["sources"],
+            "vendor": upstream["vendor"],
+        },
         "ui": {
             "source": "static",
             "files_scanned": len(ui_entries),
@@ -514,6 +727,7 @@ def profile_completeness_v2(profile: dict) -> dict:
     ui = profile.get("ui", {})
     runtime = profile.get("runtime", {})
     binaries = profile.get("binaries", [])
+    libraries = profile.get("libraries", [])
     install = profile.get("install", {})
     gui = bool(desktop.get("file")) or bool(ui.get("windows"))
 
@@ -524,7 +738,7 @@ def profile_completeness_v2(profile: dict) -> dict:
         "vendor": bool(identity.get("vendor")),
         "license": bool(identity.get("license")),
         "homepage": bool(identity.get("homepage")),
-        "binary": bool(binaries),
+        "binary": bool(binaries) or bool(libraries),
         "runtime_deps": bool(runtime.get("libraries")) or bool(runtime.get("needed")),
         "installed_size": bool(install.get("size_kb")),
         "desktop": bool(desktop.get("file")),

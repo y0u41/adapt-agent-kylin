@@ -68,7 +68,7 @@
 | M0 | 已完成：包名/版本/报告通用化 |
 | M1 | ✅ 完成：分层 + 双引擎 + resolver/validator/reporting，VM 全链路 parity 通过 |
 | M2 | ✅ jq 1.7.1 端到端通过；证据已归档 `runs/2026-12-11-jq/` |
-| M3 | 🚧 Meson 已验证（libmpdclient 2.20）；工具版本门禁已加；Make 适配器待 lz4 验证 |
+| M3 | ✅ Meson（libmpdclient 2.20）与 Make（lz4 1.9.4）端到端通过；画像补 upstream 元数据/库依赖 |
 
 > 详细决策与支持矩阵见 `plans/通用化路线.md`；矩阵缩水必须在本文件记录原因。
 
