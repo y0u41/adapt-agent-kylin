@@ -96,3 +96,13 @@ def test_meson_commands(tmp_path):
         "--destdir",
         str(paths.stage),
     ]
+
+
+
+def test_supported_names_covers_all_adapters():
+    from adapt_agent.buildsystems import ADAPTERS, supported_names, supported_text
+
+    names = supported_names()
+    assert len(names) == len(ADAPTERS)
+    assert "Meson" in names
+    assert supported_text() == "/".join(names)

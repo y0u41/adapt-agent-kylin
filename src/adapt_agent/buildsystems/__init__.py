@@ -1,6 +1,7 @@
 """构建系统适配器注册表。
 
-M1 只注册 CMake；Autotools / Meson / Make 在后续里程碑加入。
+新增适配器只需在这里注册；检测、bootstrap、CLI 与报告都从 ADAPTERS 读取，
+错误信息里的“支持哪些构建系统”也自动跟随，不再手工维护字符串。
 """
 
 from __future__ import annotations
@@ -30,4 +31,21 @@ def get_adapter(name: str) -> BuildAdapter:
     raise KeyError("未注册的构建系统: %s" % name)
 
 
-__all__ = ["ADAPTERS", "BuildAdapter", "BuildPaths", "detect_build_system", "get_adapter"]
+def supported_names() -> list[str]:
+    """已注册构建系统的展示名列表，用于错误信息与诊断输出。"""
+    return [adapter.display_name for adapter in ADAPTERS]
+
+
+def supported_text() -> str:
+    return "/".join(supported_names())
+
+
+__all__ = [
+    "ADAPTERS",
+    "BuildAdapter",
+    "BuildPaths",
+    "detect_build_system",
+    "get_adapter",
+    "supported_names",
+    "supported_text",
+]

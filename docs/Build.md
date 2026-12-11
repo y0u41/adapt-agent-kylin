@@ -43,12 +43,28 @@ pip install -e . -i https://mirrors.aliyun.com/pypi/simple
 ### 1.3 测试
 
 ```bash
-python -m pytest              # 期望：21 passed
+python -m pytest              # 期望：全绿（2026-12-11：207 项）
 ```
 
 当前覆盖：CMake 解析（find_package / pkg_check_modules / find_library）、
 `Find*.cmake` 噪音过滤、debian 依赖展开、版本比较、差异分类、unknown 分支、
-决策五元组生成、报告环境信息提取。
+决策五元组生成、报告环境信息提取；构建系统适配器（CMake/Autotools/Meson）、
+画像 core/GUI 计分、bootstrap 源码门禁与 KYSEC 告警。
+
+### 1.3.1 打 VM 验收包
+
+```bash
+python scripts/make_dev_bundle.py     # → dist/dev/adapt-agent-v0.4-dev.zip
+```
+
+包内写入 `BUILD-INFO`（提交号、打包时间、已注册构建系统）。VM 上先跑：
+
+```bash
+bash run.sh --version
+```
+
+输出里的 `adapters=` 与 `commit=` 对不上，就说明拿的是旧包——先换包再排查代码。
+
 
 ### 1.4 运行
 

@@ -14,7 +14,7 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ..buildsystems import BuildAdapter, detect_build_system
+from ..buildsystems import BuildAdapter, detect_build_system, supported_text
 from ..runner import which
 
 
@@ -105,7 +105,10 @@ def inspect_source(src: Path, out: Path) -> PreflightReport:
         problems.append("源码目录不存在: %s" % src)
         required = {"gcc", "g++", "pkg-config"}
     elif detection.adapter is None:
-        problems.append("源码目录缺少受支持的构建系统（当前支持 CMake/Autotools）: %s" % src)
+        problems.append(
+            "源码目录缺少受支持的构建系统（当前支持 %s）: %s"
+            % (supported_text(), src)
+        )
         required = {"gcc", "g++", "pkg-config"}
     else:
         required = set(detection.adapter.required_tools()) | {"gcc", "g++", "pkg-config"}

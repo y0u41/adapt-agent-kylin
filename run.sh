@@ -5,6 +5,7 @@
 #   bash run.sh bootstrap --src <源码目录> --out /data/work/adapt/bootstrap
 #   bash run.sh verify-env --manifest /data/work/adapt/bootstrap/env-manifest.json --profile full
 #   bash run.sh verify --out /data/work/adapt/full
+#   bash run.sh --version                     # 查看当前包版本与已注册构建系统
 #   bash run.sh --src <源码目录> --out <产物目录> --adapt --yes
 #   bash run.sh all --src <源码目录> --out <产物目录> --yes   # 一条命令：bootstrap + adapt
 #   bash run.sh --src <源码目录> --out <产物目录> --configure
@@ -32,11 +33,27 @@ fi
 export PYTHONPATH="$AGENT_HOME${PYTHONPATH:+:$PYTHONPATH}"
 
 usage() {
-  sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 # bootstrap / verify-env / verify 直接转发给 Python CLI，参数由 argparse 校验。
 case "${1:-}" in
+  version|--version|-v)
+    "$PYTHON" - <<'PY'
+from adapt_agent import __version__
+from adapt_agent.buildsystems import supported_text
+
+print("adapt-agent %s" % __version__)
+print("构建系统: %s" % supported_text())
+PY
+    if [ -f "$ROOT/BUILD-INFO" ]; then
+      echo "---- BUILD-INFO ----"
+      sed 's/^/  /' "$ROOT/BUILD-INFO"
+    else
+      echo "（仓库内运行：无 BUILD-INFO，版本以 git 提交为准）"
+    fi
+    exit 0
+    ;;
   bootstrap|verify-env|verify)
     CMD="$1"
     shift
