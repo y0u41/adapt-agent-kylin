@@ -25,6 +25,12 @@ def test_compare_ignores_timestamps(tmp_path):
     assert ce.compare_json(left, right) == []
 
 
+def test_compare_ignores_deb_noise(tmp_path):
+    left = _run(tmp_path, "legacy", {"deb": {"sha256": "a", "size": 1, "path": "/a"}})
+    right = _run(tmp_path, "next", {"deb": {"sha256": "b", "size": 2, "path": "/b"}})
+    assert ce.compare_json(left, right) == []
+
+
 def test_compare_detects_value(tmp_path):
     left = _run(tmp_path, "legacy", {"status": "ok"})
     right = _run(tmp_path, "next", {"status": "fail"})

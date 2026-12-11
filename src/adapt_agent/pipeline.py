@@ -25,6 +25,7 @@ from .adapt_report import write_adapt_report
 from .artifacts import collect_artifacts, ldd_missing
 from .audit import LLMCallAudit
 from .context import build_plan_context, request_fields
+from . import orchestrator
 from .detector import inspect_source, scan_source
 from .differ import DiffResult, build_decisions, diff, dump_decisions, dump_diff, load_kb
 from .diagnoser import Diagnoser, save_diagnosis
@@ -334,6 +335,20 @@ class AdaptPipeline:
             raise RuntimeError(
                 "环境不满足 %s 构建：%s" % (mode, "；".join(result.get("failures", [])))
             )
+
+    @property
+    def adapter(self):
+        cached = getattr(self, "_adapter", None)
+        if cached is None:
+            from .buildsystems import detect_build_system
+            from .buildsystems.cmake import CmakeAdapter
+
+            cached = detect_build_system(self.src) or CmakeAdapter()
+            self._adapter = cached
+        return cached
+
+    def _diagnose_build_packages(self, text: str) -> list[str]:
+        return _diagnose_build_packages(text)
 
     def preflight(self) -> None:
         """启动前检查：目录、工具链、env-manifest 门禁与输入指纹。"""
@@ -843,46 +858,8 @@ class AdaptPipeline:
         return out
 
     def configure(self) -> None:
-        """执行 CMake 配置；失败时按策略做受控修复或升级。"""
-        t0 = time.monotonic()
-        assert self.plan is not None
-        paths = builder.BuildPaths(self.src, self.out / "build", self.out / "stage")
-        paths.ensure(fresh=self.opt.fresh)
-        cmake_args = list(self.plan.cmake_args)
-        attempts = 0
-        while True:
-            attempts += 1
-            result = builder.configure(
-                paths, cmake_args, self.runner, timeout=self.opt.configure_timeout
-            )
-            if result.ok:
-                self.mark(
-                    "configure",
-                    "ok",
-                    duration_s=round(time.monotonic() - t0, 3),
-                    exit_code=0,
-                    log=result.log,
-                    attempts=attempts,
-                )
-                return
-            repaired = self._repair_configure(result, cmake_args)
-            if repaired and attempts < self.opt.max_repairs:
-                continue
-            if attempts < self.opt.max_repairs:
-                action, _ = self._diagnose_and_fix("configure", result, paths, 0)
-                if action == "configure":
-                    cmake_args[:] = list(self.plan.cmake_args) if self.plan else cmake_args
-                    continue
-            self.mark(
-                "configure",
-                "fail",
-                duration_s=round(time.monotonic() - t0, 3),
-                exit_code=result.exit_code,
-                log=result.log,
-                attempts=attempts,
-                errors=builder.first_errors(result),
-            )
-            raise RuntimeError("configure 失败，见 %s" % result.log)
+        """执行配置；命令由构建系统适配器提供。"""
+        orchestrator.build.configure(self, self.adapter)
 
     def _repair_configure(self, result, cmake_args: list[str]) -> bool:
         if self.opt.no_rule_repair:
@@ -920,94 +897,11 @@ class AdaptPipeline:
 
     def build(self) -> None:
         """执行编译；OOM 时降并发重试，并把尝试次数写入状态。"""
-        t0 = time.monotonic()
-        paths = builder.BuildPaths(self.src, self.out / "build", self.out / "stage")
-        jobs = max(1, self.opt.jobs)
-        attempts = 0
-        while True:
-            attempts += 1
-            result = builder.build(paths, self.runner, jobs=jobs, timeout=self.opt.build_timeout)
-            if result.ok:
-                self.mark(
-                    "build",
-                    "ok",
-                    duration_s=round(time.monotonic() - t0, 3),
-                    exit_code=0,
-                    log=result.log,
-                    jobs=jobs,
-                    attempts=attempts,
-                )
-                return
-            if builder.is_oom(result) and jobs > 1:
-                self._record_decision(
-                    "lower_parallelism",
-                    "jobs=%d" % (jobs - 1),
-                    "构建日志出现 OOM 特征",
-                    "降低并发后重试",
-                    result="ok",
-                )
-                jobs -= 1
-                attempts -= 1  # OOM 降并发不计入修复轮次
-                continue
-            packages = [] if self.opt.no_rule_repair else _diagnose_build_packages(result.tail or "")
-            if packages and not self.opt.install_deps:
-                packages = []
-            if packages and attempts < self.opt.max_repairs:
-                install = self._apt_install(packages, "logs/install-repair-build.log")
-                self._record_decision(
-                    "install_package",
-                    " ".join(packages),
-                    "构建日志命中缺失头文件/库映射",
-                    "安装后重新 configure + build",
-                    result="ok" if install.ok else "fail",
-                )
-                if install.ok:
-                    cfg = builder.configure(
-                        paths,
-                        self.plan.cmake_args if self.plan else [],
-                        self.runner,
-                        timeout=self.opt.configure_timeout,
-                    )
-                    if not cfg.ok:
-                        break
-                    continue
-            if attempts < self.opt.max_repairs:
-                action, new_jobs = self._diagnose_and_fix("build", result, paths, jobs)
-                if action == "build":
-                    jobs = max(1, new_jobs)
-                    continue
-                if action == "configure":
-                    cfg = builder.configure(
-                        paths,
-                        self.plan.cmake_args if self.plan else [],
-                        self.runner,
-                        timeout=self.opt.configure_timeout,
-                    )
-                    if cfg.ok:
-                        continue
-                    break
-            self.mark(
-                "build",
-                "fail",
-                duration_s=round(time.monotonic() - t0, 3),
-                exit_code=result.exit_code,
-                log=result.log,
-                attempts=attempts,
-                oom=builder.is_oom(result),
-                errors=builder.first_errors(result),
-            )
-            raise RuntimeError("build 失败，见 %s" % result.log)
+        orchestrator.build.build(self, self.adapter)
 
     def install_stage(self) -> None:
         """把构建产物安装到暂存树（DESTDIR），不改动宿主系统。"""
-        t0 = time.monotonic()
-        paths = builder.BuildPaths(self.src, self.out / "build", self.out / "stage")
-        paths.ensure(fresh=False)
-        result = builder.install(paths, self.runner, timeout=self.opt.install_timeout)
-        if not result.ok:
-            self.mark("install-stage", "fail", duration_s=round(time.monotonic() - t0, 3), exit_code=result.exit_code, log=result.log)
-            raise RuntimeError("安装到暂存目录失败，见 %s" % result.log)
-        self.mark("install-stage", "ok", duration_s=round(time.monotonic() - t0, 3), exit_code=0, log=result.log)
+        orchestrator.build.install_stage(self, self.adapter)
 
     def package(self) -> None:
         """由暂存树生成 .deb，控制字段与依赖由 dpkg 工具链计算。"""

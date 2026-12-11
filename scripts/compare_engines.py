@@ -72,6 +72,16 @@ def diff_paths(left, right, prefix="") -> list[str]:
     return [] if left == right else ["%s: %r != %r" % (prefix, left, right)]
 
 
+def _strip_build_noise(name: str, data):
+    """产物哈希/大小/路径天然不稳定，不参与行为对比。"""
+    if name == "state.json" and isinstance(data, dict):
+        deb = data.get("deb")
+        if isinstance(deb, dict):
+            for key in ("sha256", "size", "path"):
+                deb.pop(key, None)
+    return data
+
+
 def compare_json(legacy: Path, nxt: Path) -> list[str]:
     problems = []
     for name in JSON_FILES:
@@ -82,6 +92,8 @@ def compare_json(legacy: Path, nxt: Path) -> list[str]:
         if left is None or right is None:
             problems.append("%s: 缺失（legacy=%s, next=%s）" % (name, left is not None, right is not None))
             continue
+        left = _strip_build_noise(name, left)
+        right = _strip_build_noise(name, right)
         diffs = diff_paths(normalize(left), normalize(right), name)
         problems.extend(diffs[:10])
     return problems
