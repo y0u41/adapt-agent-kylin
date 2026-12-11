@@ -39,13 +39,9 @@ usage() {
 # bootstrap / verify-env / verify 直接转发给 Python CLI，参数由 argparse 校验。
 case "${1:-}" in
   version|--version|-v)
-    "$PYTHON" - <<'PY'
-from adapt_agent import __version__
-from adapt_agent.buildsystems import supported_text
-
-print("adapt-agent %s" % __version__)
-print("构建系统: %s" % supported_text())
-PY
+    if ! "$PYTHON" -m adapt_agent.cli version; then
+      echo "（adapt_agent 读取失败，以下仅显示包内 BUILD-INFO）" >&2
+    fi
     if [ -f "$ROOT/BUILD-INFO" ]; then
       echo "---- BUILD-INFO ----"
       sed 's/^/  /' "$ROOT/BUILD-INFO"

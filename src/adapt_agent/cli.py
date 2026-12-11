@@ -22,6 +22,7 @@ import json
 import sys
 from pathlib import Path
 
+from . import __version__
 from .differ import build_decisions, diff, dump_decisions, dump_diff, load_kb
 from .prober import dump_env, probe
 from .profiler import dump_profile, profile_repo
@@ -160,6 +161,7 @@ def _positive_int(value: str) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="adapt-agent", description="AI 智能体驱动的编译适配工具（初赛 MVP）")
+    parser.add_argument("--version", action="version", version="adapt-agent %s" % __version__)
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_analyze = sub.add_parser("analyze", help="一键分析：感知 + 探测 + 差异 + 报告")
@@ -235,7 +237,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_verify_run.add_argument("--install-deb", action="store_true", help="重新安装 deb 做冒烟")
     p_verify_run.set_defaults(func=_cmd_verify_run)
 
+    p_version = sub.add_parser("version", help="打印版本与已注册构建系统")
+    p_version.set_defaults(func=_cmd_version)
+
     return parser
+
+
+def _cmd_version(args: argparse.Namespace) -> int:
+    from . import __version__
+    from .buildsystems import supported_text
+
+    print("adapt-agent %s" % __version__)
+    print("构建系统: %s" % supported_text())
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:

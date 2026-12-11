@@ -43,7 +43,7 @@ pip install -e . -i https://mirrors.aliyun.com/pypi/simple
 ### 1.3 测试
 
 ```bash
-python -m pytest              # 期望：全绿（2026-12-11：208 项）
+python -m pytest              # 期望：全绿（2026-12-11：209 项）
 ```
 
 当前覆盖：CMake 解析（find_package / pkg_check_modules / find_library）、

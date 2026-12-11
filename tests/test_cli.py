@@ -60,3 +60,12 @@ def test_adapt_rejects_negative_repairs(tmp_path):
     with pytest.raises(SystemExit) as excinfo:
         main(["adapt", "--src", str(_repo(tmp_path)), "--max-repairs", "-1"])
     assert excinfo.value.code == 2
+
+
+def test_cli_version_subcommand(capsys):
+    from adapt_agent.cli import main
+
+    assert main(["version"]) == 0
+    out = capsys.readouterr().out
+    assert "adapt-agent" in out
+    assert "构建系统:" in out
