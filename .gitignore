@@ -16,6 +16,9 @@ docs/runs/**/build/
 docs/runs/**/stage/
 docs/runs/**/dist/
 docs/runs/**/logs/
+# 证据包压解后即删；不要把它们本身提交进仓库
+docs/runs/*.tar.gz
+docs/runs/**/*.tar.gz
 
 # 编辑器
 .vscode/
