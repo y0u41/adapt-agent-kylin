@@ -33,5 +33,7 @@ dist/
 
 # coverage
 .coverage
-htmlcov/
-
+htmlcov/\n
+# Office temp files
+~\$*.docx
+~WRL*.tmp
