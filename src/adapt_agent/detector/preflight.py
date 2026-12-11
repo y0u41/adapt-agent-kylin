@@ -105,7 +105,7 @@ def inspect_source(src: Path, out: Path) -> PreflightReport:
         problems.append("源码目录不存在: %s" % src)
         required = {"gcc", "g++", "pkg-config"}
     elif detection.adapter is None:
-        problems.append("源码目录缺少 CMakeLists.txt（当前仅支持 CMake）: %s" % src)
+        problems.append("源码目录缺少受支持的构建系统（当前支持 CMake/Autotools）: %s" % src)
         required = {"gcc", "g++", "pkg-config"}
     else:
         required = set(detection.adapter.required_tools()) | {"gcc", "g++", "pkg-config"}

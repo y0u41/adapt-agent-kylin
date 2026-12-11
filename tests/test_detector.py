@@ -20,7 +20,7 @@ def test_inspect_source_problems(tmp_path, monkeypatch):
     src = tmp_path / "src"
     src.mkdir()
     report = inspect_source(src, tmp_path)
-    assert any("CMakeLists.txt" in item for item in report.problems)
+    assert any("构建系统" in item for item in report.problems)
     assert any("dpkg-deb" in item for item in report.problems)
     assert report.environment["tools"]["cmake"] == ""
 

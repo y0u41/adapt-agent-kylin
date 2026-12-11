@@ -1,6 +1,6 @@
 
 from adapt_agent.env_manifest import build_manifest
-from adapt_agent.verify_env import check_headers, check_packages, verify
+from adapt_agent.verify_env import check_headers, check_packages, check_source, verify
 
 from test_profiler import make_repo
 
@@ -50,3 +50,14 @@ def test_verify_missing_source_fails(tmp_path):
     result = verify(manifest, "minimal", src=tmp_path / "does-not-exist", skip_platform=False)
     assert result["ok"] is False
     assert any("源码目录不存在" in f for f in result["failures"])
+
+
+def test_check_source_accepts_autotools(tmp_path):
+    (tmp_path / "configure").write_text("#!/bin/sh\n", encoding="utf-8")
+    assert check_source(tmp_path)["ok"] is True
+
+
+def test_check_source_rejects_unknown(tmp_path):
+    result = check_source(tmp_path)
+    assert result["ok"] is False
+    assert any("构建系统" in item for item in result["problems"])

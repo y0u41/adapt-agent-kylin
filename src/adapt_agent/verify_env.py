@@ -105,12 +105,14 @@ def check_commands(commands: list[str]) -> dict:
 
 
 def check_source(src: str | Path) -> dict:
+    from .detector import detect_source
+
     root = Path(src)
     problems: list[str] = []
     if not root.is_dir():
         problems.append("源码目录不存在: %s" % root)
-    elif not (root / "CMakeLists.txt").exists():
-        problems.append("源码目录缺少 CMakeLists.txt")
+    elif detect_source(root).supported is False:
+        problems.append("源码目录缺少受支持的构建系统（当前支持 CMake/Autotools）")
     return {"ok": not problems, "problems": problems, "root": str(root)}
 
 
