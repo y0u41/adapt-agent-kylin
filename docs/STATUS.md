@@ -24,7 +24,7 @@
 | `.deb` | 4,783,560 B；`install_ok=true`，版本 `KeePassXC 2.7.4-snapshot` |
 | 一致性 | 与 `2026-12-10-rebuild` 对比：58 文件、Installed-Size、19 项 Depends、CMake 参数一致；manifest 哈希按 ADR-0015 预期变更 |
 | 引擎对照 | legacy vs next：0 差异（state/plan/verify/profile/report/decision-log） |
-| 单元测试 | 248 项，`pytest` 全绿；mypy 门禁通过 |
+| 单元测试 | 249 项，`pytest` 全绿；mypy 门禁通过 |
 
 ## 3. 环境状态
 

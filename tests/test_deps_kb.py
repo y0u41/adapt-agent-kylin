@@ -61,3 +61,21 @@ def test_verified_metadata_records_provenance():
     assert verified.get("method") == "apt-cache show --no-all-versions"
     assert verified.get("on", "").startswith("Kylin")
     assert "catch2" in verified.get("rejected", [])
+
+
+def test_common_libraries_are_mapped():
+    kb = load_kb()
+    table = {item["find_package"].lower(): item for item in kb["mappings"]}
+
+    expected = {
+        "png": "libpng-dev",
+        "jpeg": "libjpeg-dev",
+        "libxml2": "libxml2-dev",
+        "sqlite3": "libsqlite3-dev",
+        "curl": "libcurl4-openssl-dev",
+        "gnutls": "libgnutls28-dev",
+        "eigen3": "libeigen3-dev",
+        "protobuf": "libprotobuf-dev",
+    }
+    for name, package in expected.items():
+        assert package in table[name]["apt"], name
