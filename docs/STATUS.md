@@ -15,7 +15,7 @@
 
 | 项 | 值 |
 |---|---|
-| 工具版本 | `0.3.0`（源码在 `src/adapt_agent/`，一键入口 `run.sh`） |
+| 工具版本 | `0.4.0`（源码在 `src/adapt_agent/`，一键入口 `run.sh`） |
 | 目标软件 | KeePassXC 2.7.4（源码哈希 `6a578e20…`） |
 | 平台 | 银河麒麟 V10 SP1（X86），3.8 GB 内存 + 4 GB swap |
 | bootstrap | `ready=True`，`failures=[]`，补装 5 个包（`10-clean` 每次还原后需重配免密 sudo） |
@@ -94,11 +94,10 @@
 > 详细决策与支持矩阵见 `plans/通用化路线.md`；矩阵缩水必须在本文件记录原因。
 ### 6.2 版本与发布计划
 
-- 当前代码是 v0.4 通用化开发线，但 `__version__` 仍是 `0.3.0`（对应 12-11 公开冻结标签）；
-- **冻结前（2027-02-08）统一 bump 到 0.4.0**，并在 `10-clean` 上重跑五个项目，用最终代码重新归档 `docs/runs/`；
-- 现有证据代表“v0.4 功能已验证”，报告中的部分模板文字（如非 CMake 项目的章节）已在后续提交通用化，
-  发布轮会重新生成最终报告；
-- 版本号变更会让 `env-manifest` 的 `tool_version` 变化，旧 manifest 需重跑 bootstrap，属预期。
+- 2026-12-12 已将 `__version__` bump 到 **0.4.0**，并用 `scripts/final_matrix.sh`
+  在 `10-clean` 上重跑五个项目（证据目录 `docs/runs/<发布日期>-release/`）；
+- 发布轮会重新生成各项目的 8 章报告；`env-manifest` 的 `tool_version` 随之变化，旧 manifest 需重跑 bootstrap，属预期；
+- 冻结前（2027-02-08）不再改动支持矩阵与报告口径，只做缺陷修复与材料打磨。
 
 
 ## 7. 目录结构

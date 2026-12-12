@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "adapt-agent"
-version = "0.3.0"
+version = "0.4.0"
 description = "AI 智能体驱动的开源软件编译适配与自动化测试工具（复赛）"
 requires-python = ">=3.8"
 dependencies = []

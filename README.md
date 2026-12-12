@@ -8,7 +8,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.8%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Kylin](https://img.shields.io/badge/Kylin-V10%20SP1%20%2F%20x86__64-1f6feb)](https://www.kylinos.cn/)
-[![Version](https://img.shields.io/badge/version-0.3.0-2ea44f)](https://github.com/y0u41/adapt-agent-kylin/releases/tag/v0.3.0-semifinal)
+[![Version](https://img.shields.io/badge/version-0.4.0-2ea44f)](https://github.com/y0u41/adapt-agent-kylin/releases/tag/v0.4.0)
 [![Tests](https://img.shields.io/badge/tests-249%20passed-brightgreen)](#-实测结果)
 [![CI](https://github.com/y0u41/adapt-agent-kylin/actions/workflows/ci.yml/badge.svg)](https://github.com/y0u41/adapt-agent-kylin/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-yellow)](LICENSE)
@@ -56,7 +56,7 @@ Adapt Agent 把这件事变成一条命令，并且每一步都留下证据：
 
 ```bash
 bash run.sh --version
-# adapt-agent 0.3.0
+# adapt-agent 0.4.0
 # 构建系统: CMake/Autotools/Meson
 # ---- BUILD-INFO ----  commit=... packed_at=...
 ```
@@ -191,6 +191,8 @@ bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
 | Autotools | ✅ 已验证（jq 1.7.1） |
 | Meson | ✅ 已验证（libmpdclient 2.20，meson 0.53） |
 | Make | ✅ 已验证（lz4 1.9.4） |
+
+发布说明见 [`docs/releases/v0.4.0.md`](docs/releases/v0.4.0.md)。
 
 不在矩阵内的项目，工具不会假装成功：失败阶段会落盘 `escalate.json`，写明卡在哪、日志尾部与首个错误行、下一步建议，并在报告第 8 章引用。
 详见 [`docs/plans/通用化路线.md`](docs/plans/通用化路线.md)。

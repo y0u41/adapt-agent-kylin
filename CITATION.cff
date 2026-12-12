@@ -4,7 +4,7 @@ title: "Adapt Agent: Automated Source Compilation and Adaptation for Kylin"
 abstract: "One-command pipeline that audits dependencies, gates the environment, builds and packages open-source software, and produces a verified software profile and adaptation report."
 authors:
   - name: "Adapt Agent Authors"
-version: "0.3.0"
+version: "0.4.0"
 date-released: "2026-12-11"
 license: "Apache-2.0"
 repository-code: "https://github.com/y0u41/adapt-agent-kylin"

@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NAME = "adapt-agent-v0.4-dev"
 OUT = ROOT / "dist" / "dev" / (NAME + ".zip")
 SRC_PKG = ROOT / "src" / "adapt_agent"
-EXTRAS = ("run.sh", "pyproject.toml", "scripts/compare_engines.py")
+EXTRAS = ("run.sh", "pyproject.toml", "scripts/compare_engines.py", "scripts/final_matrix.sh")
 SKIP_DIRS = {"__pycache__", ".pytest_cache"}
 SKIP_SUFFIXES = {".pyc", ".pyo"}
 
