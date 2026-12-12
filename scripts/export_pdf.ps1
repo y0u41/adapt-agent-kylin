@@ -66,8 +66,13 @@ try {
 
     # 3. 保存 docx（目录排版随之落盘）并导出 PDF
     $doc.Save()
-    $doc.ExportAsFixedFormat($Pdf, 17)   # wdExportFormatPDF
+    # wdExportOptimizeForOnScreen=1：不嵌入完整字体，PDF 体积显著下降；
+    # 参数顺序：Out, Format, OpenAfter, OptimizeFor, Range, From, To, Item,
+    #           IncludeDocProps, KeepIRM, CreateBookmarks, DocStructureTags,
+    #           BitmapMissingFonts, UseISO19005_1
+    $doc.ExportAsFixedFormat($Pdf, 17, $false, 1, 0, 0, 0, 0, $true, $true, 1, $true, $false, $false)
     $doc.Close($false)
+
 
     Write-Output "PDF  : $Pdf"
     Write-Output "页数 : $pages"
