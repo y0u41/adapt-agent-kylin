@@ -97,41 +97,7 @@ for entry in "${PROJECTS[@]}"; do
     --manifest "$boot/env-manifest.json"
   adapt_rc=$?
 
-  python3 - "$boot" "$out" "$name" "$SUMMARY" "$boot_rc" "$adapt_rc" <<'PY'
-import json, sys
-from pathlib import Path
-
-boot_dir, out_dir, name, summary, boot_rc, adapt_rc = sys.argv[1:7]
-boot = {}
-state = {}
-profile = {}
-for path, target in ((Path(boot_dir) / "bootstrap.json", boot), (Path(out_dir) / "state.json", state),
-                     (Path(out_dir) / "software-profile.json", profile)):
-    if path.exists():
-        try:
-            target.update(json.loads(path.read_text(encoding="utf-8")))
-        except json.JSONDecodeError:
-            pass
-
-deb = state.get("deb", {})
-comp = profile.get("completeness_v2", {})
-core = comp.get("core", {})
-gui = comp.get("gui", {})
-profile_text = "-"
-if core:
-    profile_text = "核心 %s/%s" % (core.get("passed", 0), core.get("total", 0))
-    if gui.get("applicable"):
-        profile_text += " + GUI %s/%s" % (gui.get("passed", 0), gui.get("total", 0))
-row = "| %s | %s | %s | %s | %s | %s |" % (
-    name,
-    "ok" if boot.get("ready") else "fail(%s)" % boot_rc,
-    state.get("status", "missing"),
-    Path(deb.get("path", "")).name or "-",
-    profile_text,
-)
-with open(summary, "a", encoding="utf-8") as fh:
-    fh.write(row + "\n")
-PY
+  python3 "$ROOT/scripts/matrix_row.py" "$boot" "$out" "$name" "$SUMMARY" "$boot_rc" "$adapt_rc"
 
   if [ "$boot_rc" -ne 0 ] || [ "$adapt_rc" -ne 0 ]; then
     FAILED=1

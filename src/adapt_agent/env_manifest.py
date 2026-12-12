@@ -37,7 +37,9 @@ BUILD_TOOLS = [
 # 否则适配器连 configure 都进不去。
 BUILD_SYSTEM_TOOL_PACKAGES: dict[str, tuple[str, ...]] = {
     "meson": ("meson", "ninja-build"),
-    "autotools": (),
+    # 预生成 configure 的 tarball 也需要 libtoolize 通过命令检查；
+    # 10-clean 快照不含 libtool，必须由 bootstrap 补齐。
+    "autotools": ("libtool",),
     "cmake": (),
     "make": (),
 }
