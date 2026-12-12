@@ -73,11 +73,16 @@ class LegacyBackend:
         pipeline.state["status"] = "fail"
         pipeline.state["failed_phase"] = name
         pipeline.state["finished_at"] = _now()
+        escalate_path = pipeline._write_escalate(name, exc)
+        if escalate_path:
+            pipeline.state["escalate"] = escalate_path.name
         pipeline.save_state()
         try:
             pipeline.report()
         except Exception as report_exc:  # noqa: BLE001 - 报告失败不掩盖原始错误
             print("警告：失败报告生成失败：%s" % report_exc, file=sys.stderr)
+        if escalate_path:
+            print("已生成交接文件: %s" % escalate_path)
         print("阶段失败 [%s]: %s" % (name, exc))
 
     def on_finish(self) -> None:

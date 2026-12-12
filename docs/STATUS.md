@@ -23,7 +23,7 @@
 | full 构建 | `status=ok`，画像 **15/15**，`ldd_missing=[]`，报告 8 章 |
 | `.deb` | 约 4.78 MB；`install_ok=true`，版本 `KeePassXC 2.7.4-snapshot` |
 | 一致性 | 严格 A/B 对比 11 项，0 FAIL；重建后 manifest 哈希一致 |
-| 单元测试 | 234 项，`pytest` 全绿；mypy 门禁通过 |
+| 单元测试 | 235 项，`pytest` 全绿；mypy 门禁通过 |
 
 ## 3. 环境状态
 

@@ -1,5 +1,6 @@
 import json
 
+from adapt_agent.backends.legacy import LegacyBackend
 from adapt_agent.escalate import build_escalate, classify_reason, write_escalate
 
 
@@ -56,3 +57,29 @@ def test_write_escalate_creates_file(tmp_path):
     payload = json.loads(path.read_text(encoding="utf-8"))
     assert payload["schema_version"] == 1
     assert payload["kind"] == "escalate"
+
+
+def test_legacy_backend_records_escalate_on_failure(tmp_path):
+    events = {}
+
+    class FakePipeline:
+        def __init__(self):
+            self.state = {}
+            self.out = tmp_path
+
+        def _write_escalate(self, name, exc):
+            events["phase"] = name
+            return tmp_path / "escalate.json"
+
+        def save_state(self):
+            events["saved"] = True
+
+        def report(self):
+            events["reported"] = True
+
+    pipeline = FakePipeline()
+    LegacyBackend(pipeline).on_failure("configure", RuntimeError("boom"))
+
+    assert pipeline.state["escalate"] == "escalate.json"
+    assert pipeline.state["failed_phase"] == "configure"
+    assert events == {"phase": "configure", "saved": True, "reported": True}
