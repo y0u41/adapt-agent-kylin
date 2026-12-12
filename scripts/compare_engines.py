@@ -172,9 +172,19 @@ def compare_report(legacy: Path, nxt: Path) -> list[str]:
     rh = re.findall(r"(?m)^## .+$", right)
     if len(lh) != len(rh):
         problems.append("report.md: 章节数 %d != %d" % (len(lh), len(rh)))
-    for token in ("15 / 15", "4.78", "373"):
+    # 只比"结构性/身份性"内容；耗时、大小、安装路径天然波动，不进对比。
+    for label, token in (("软件", "软件"), ("画像", "画像完整度"), ("证据索引", "证据索引")):
         if (token in left) != (token in right):
-            problems.append("report.md: 关键数字 %s 出现不一致" % token)
+            problems.append("report.md: 缺少「%s」段落（legacy=%s, next=%s）" % (label, token in left, token in right))
+    for field in ("软件", "版本"):
+        pattern = r"(?m)^\|\s*%s\s*\|\s*([^|]+?)\s*\|$" % field
+        lv = re.search(pattern, left)
+        rv = re.search(pattern, right)
+        if bool(lv) != bool(rv) or (lv and rv and lv.group(1) != rv.group(1)):
+            problems.append(
+                "report.md: %s 不一致（%s != %s）"
+                % (field, lv.group(1) if lv else "缺失", rv.group(1) if rv else "缺失")
+            )
     return problems
 
 

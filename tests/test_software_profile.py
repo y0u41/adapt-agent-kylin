@@ -266,3 +266,27 @@ def test_completeness_v2_library_counts_as_binary():
     assert items["core.binary"]["ok"] is True
     assert items["core.installed_size"]["ok"] is True
     assert result["core"]["passed"] == 8
+
+
+def test_runtime_deps_retries_ldd_once(tmp_path, monkeypatch):
+    import adapt_agent.software_profile as sp
+
+    binary = tmp_path / "app"
+    binary.write_bytes(b"\x7fELF" + b"\x00" * 32)
+    calls = []
+
+    def fake_run(cmd, timeout=30):
+        calls.append(cmd)
+        if len(calls) == 1:
+            return 1, "", "不是动态可执行文件"
+        return 0, "\tlinux-vdso.so.1 (0x00007ffd)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f)\n", ""
+
+    monkeypatch.setattr(sp, "which", lambda name: "/usr/bin/ldd")
+    monkeypatch.setattr(sp, "_run", fake_run)
+    monkeypatch.setattr(sp.time, "sleep", lambda seconds: None)
+
+    result = sp.runtime_deps(binary)
+
+    assert len(calls) == 2
+    assert result["ldd_exit"] == 0
+    assert result["needed"] == ["libc.so.6"]

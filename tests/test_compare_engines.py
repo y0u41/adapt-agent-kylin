@@ -77,3 +77,22 @@ def test_check_complete_accepts_full_run(tmp_path):
     for name in ("plan.json", "verify.json", "software-profile.json", "report.md"):
         (root / name).write_text("{}", encoding="utf-8")
     assert ce.check_complete(root, "full") == []
+
+
+def test_compare_report_ignores_timing_numbers(tmp_path):
+    left = _run(tmp_path, "legacy", {})
+    right = _run(
+        tmp_path,
+        "next",
+        {},
+        report="# x\n## 1. a\n## 2. b\n核心 10/10，GUI 5/5\n",
+    )
+    # 仅为数字/文案差异，不应被当成行为差异
+    assert ce.compare_report(left, right) == []
+
+
+def test_compare_report_detects_identity_mismatch(tmp_path):
+    left = _run(tmp_path, "legacy", {}, report="# x\n## 1. a\n| 软件 | KeePassXC |\n")
+    right = _run(tmp_path, "next", {}, report="# x\n## 1. a\n| 软件 | other |\n")
+    diffs = ce.compare_report(left, right)
+    assert any("软件" in item for item in diffs)

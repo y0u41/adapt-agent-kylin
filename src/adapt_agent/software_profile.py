@@ -17,6 +17,7 @@ import html
 import json
 import re
 import subprocess
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -251,7 +252,10 @@ def runtime_deps(binary: str | Path) -> dict:
             "ldd_error": "ldd 不可用",
         }
     code, out, err = _run(["ldd", str(binary)], timeout=120)
-    if code == 127 and "timed out" in (err or "").lower():
+    if code != 0:
+        # 曾在 VM 上遇到 ldd 偶发返回「不是动态可执行文件」（同一二进制前后两次结果不同），
+        # 重试一次；真正的非动态文件仍会失败并走 readelf 回退。
+        time.sleep(0.2)
         code, out, err = _run(["ldd", str(binary)], timeout=120)
     libs: list[dict] = []
     missing: list[str] = []
