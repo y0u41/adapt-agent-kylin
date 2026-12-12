@@ -23,7 +23,8 @@
 | full 构建 | `status=ok`，画像 **核心 10/10 + GUI 5/5**，`ldd_missing=[]`，报告 8 章 |
 | `.deb` | 4,783,560 B；`install_ok=true`，版本 `KeePassXC 2.7.4-snapshot` |
 | 一致性 | 与 `2026-12-10-rebuild` 对比：58 文件、Installed-Size、19 项 Depends、CMake 参数一致；manifest 哈希按 ADR-0015 预期变更 |
-| 单元测试 | 238 项，`pytest` 全绿；mypy 门禁通过 |
+| 引擎对照 | legacy vs next：0 差异（state/plan/verify/profile/report/decision-log） |
+| 单元测试 | 240 项，`pytest` 全绿；mypy 门禁通过 |
 
 ## 3. 环境状态
 
@@ -59,7 +60,7 @@
 2. 按 `复赛/提交清单.md` 做一次线下提交物核对（U 盘/现场机）；
 3. 现场演示脚本彩排：`10-clean` → 配免密 sudo → bootstrap → full → 验收（实测 162 s 构建，整轮约 6–8 分钟）；
 4. 答辩稿与 PPT 过一遍，确认无“视频/线上提交”表述；
-5. （可选）`--engine=legacy` 对照一轮，确认双引擎输出一致。
+5. ✅ `--engine=legacy` 对照已跑，0 差异；把结论写进答辩材料。
 
 ## 6. 通用化 v0.4（进行中）
 
@@ -73,6 +74,7 @@
 | M2 | ✅ jq 1.7.1 端到端通过；证据已归档 `runs/2026-12-11-jq/` |
 | M3 | ✅ Meson（libmpdclient 2.20）与 Make（lz4 1.9.4）端到端通过；画像补 upstream 元数据/库依赖 |
 | M4 | ✅ `escalate.json` 已接入 adapt/bootstrap 与报告；两次负向验证通过（`runs/2026-12-12-escalate/`） |
+| M5 | ✅ 双引擎对照 0 差异（`runs/2026-12-12-engine-parity/`）；`ldd` 偶发失败已加重试 |
 
 ### 6.1 五项目矩阵（2026-12-11）
 
