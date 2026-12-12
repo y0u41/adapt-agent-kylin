@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import json
 import time
-from typing import Any
+from typing import TYPE_CHECKING
 
 from ..artifacts import collect_artifacts
-from ..software_profile import build_software_profile, dump_profile
+from ..software_profile import build_software_profile, dump_software_profile
+
+if TYPE_CHECKING:
+    from ..pipeline import AdaptPipeline
 
 
-def collect(pipe: Any) -> None:
+def collect(pipe: "AdaptPipeline") -> None:
     t0 = time.monotonic()
     deb = pipe.state.get("deb", {}).get("path")
     report = collect_artifacts(pipe.out / "stage", deb)
@@ -27,7 +30,7 @@ def collect(pipe: Any) -> None:
     )
 
 
-def software_profile(pipe: Any) -> None:
+def software_profile(pipe: "AdaptPipeline") -> None:
     t0 = time.monotonic()
     assert pipe.plan is not None
     artifacts = json.loads((pipe.out / "artifacts.json").read_text(encoding="utf-8"))
@@ -39,7 +42,7 @@ def software_profile(pipe: Any) -> None:
         env=pipe.env or {},
         binary_version=pipe.state.get("binary_version", ""),
     )
-    dump_profile(profile, pipe.out / "software-profile.json")
+    dump_software_profile(profile, pipe.out / "software-profile.json")
     pipe.mark(
         "software-profile",
         "ok",

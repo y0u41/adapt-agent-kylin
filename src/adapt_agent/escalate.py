@@ -14,7 +14,9 @@ import json
 import re
 from pathlib import Path
 
+from .files import load_json
 from .timeutil import now_iso as _now
+from functools import partial
 
 SCHEMA_VERSION = 1
 
@@ -80,6 +82,8 @@ REASON_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("permission", ("Permission denied", "权限不够")),
 )
 
+_load_json = partial(load_json, default={})
+
 _ERROR_LINE = re.compile(
     r"(?i)(error|fatal|失败|cannot|not found|no such file|undefined reference|permission denied)"
 )
@@ -109,11 +113,6 @@ def classify_reason(phase: str, error: str, logs: list[str]) -> str:
     return "%s_failed" % phase.replace("-", "_")
 
 
-def _load_json(path: Path) -> dict:
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
 
 
 def build_escalate(

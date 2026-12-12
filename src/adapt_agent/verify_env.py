@@ -12,48 +12,21 @@ from __future__ import annotations
 import glob
 import re
 import shutil
-import subprocess
 import sys
+from functools import partial
 from pathlib import Path
 
+from .apt import installed_packages
 from .env_manifest import (
     profile_headers,
     profile_packages,
     validate_manifest,
 )
+from .runner import run_capture, which
+from .sysinfo import swap_total_gb
 from .timeutil import now_iso as _now
 
-
-def _run(cmd: list[str], timeout: int = 60) -> tuple[int, str, str]:
-    try:
-        proc = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=timeout, check=False
-        )
-        return proc.returncode, proc.stdout, proc.stderr
-    except (OSError, subprocess.SubprocessError) as exc:
-        return 127, "", str(exc)
-
-
-def installed_packages() -> dict[str, str]:
-    """一次 dpkg-query 拿到所有已安装包；失败返回空。"""
-    if shutil.which("dpkg-query") is None:
-        return {}
-    code, out, _ = _run(["dpkg-query", "-W", "-f=${Package}\t${Version}\t${Status}\n"])
-    if code != 0:
-        return {}
-    packages: dict[str, str] = {}
-    for line in out.splitlines():
-        parts = line.split("\t")
-        if len(parts) < 2:
-            continue
-        name = parts[0].strip()
-        version = parts[1].strip()
-        status = parts[2].strip() if len(parts) > 2 else ""
-        if "installed" not in status and status:
-            continue
-        if name:
-            packages[name] = version
-    return packages
+_run = partial(run_capture, timeout=60)
 
 
 def check_packages(packages: list[str], installed: dict[str, str] | None = None) -> dict:
@@ -172,19 +145,7 @@ def check_source(src: str | Path) -> dict:
 
 
 def check_swap(min_gb: int = 4) -> dict:
-    try:
-        text = Path("/proc/swaps").read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return {"ok": False, "total_gb": 0, "detail": "/proc/swaps 不可读"}
-    total_kb = 0
-    for line in text.splitlines()[1:]:
-        parts = line.split()
-        if len(parts) >= 4:
-            try:
-                total_kb += int(parts[2])
-            except ValueError:
-                continue
-    total_gb = round(total_kb / 1024 / 1024, 1)
+    total_gb = swap_total_gb()
     return {
         "ok": total_gb >= min_gb,
         "total_gb": total_gb,

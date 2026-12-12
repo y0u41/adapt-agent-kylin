@@ -1,0 +1,55 @@
+"""防膨胀门禁：结构规则用测试固定，改坏了立刻红灯。"""
+
+from __future__ import annotations
+
+import ast
+import re
+from pathlib import Path
+
+SRC = Path(__file__).resolve().parents[1] / "src" / "adapt_agent"
+
+
+def _modules() -> list[Path]:
+    return sorted(SRC.rglob("*.py"))
+
+
+def test_subprocess_is_only_used_in_runner():
+    for path in _modules():
+        if path.name == "runner.py":
+            continue
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import) and any(a.name == "subprocess" for a in node.names):
+                raise AssertionError("%s 直接 import subprocess" % path.name)
+            if (
+                isinstance(node, ast.Attribute)
+                and isinstance(node.value, ast.Name)
+                and node.value.id == "subprocess"
+            ):
+                raise AssertionError("%s 直接调用 subprocess" % path.name)
+
+
+def test_layers_do_not_reach_into_pipeline_privates():
+    pattern = re.compile(r"\b(?:pipe|ctx|pipeline)\._[a-z]\w*")
+    for path in _modules():
+        if path.name == "pipeline.py":
+            continue
+        hits = pattern.findall(path.read_text(encoding="utf-8"))
+        assert not hits, "%s 访问了 pipeline 的私有成员：%s" % (path.name, hits)
+
+
+def test_top_level_symbol_names_are_unique():
+    owners: dict[str, str] = {}
+    for path in _modules():
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in tree.body:
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                continue
+            if node.name.startswith("__"):
+                continue
+            assert node.name not in owners, "%s 与 %s 都定义了 %s" % (
+                owners.get(node.name),
+                path.name,
+                node.name,
+            )
+            owners[node.name] = path.name

@@ -7,9 +7,9 @@
 from __future__ import annotations
 
 import time
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from .. import builder
+from .. import logscan
 from ..buildsystems.base import BuildPaths
 from ..resolver.packages import diagnose_build_packages
 from ..resolver.repair import repair_configure
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from ..pipeline import AdaptPipeline
 
 
-def configure(pipe: Any, adapter) -> None:
+def configure(pipe: "AdaptPipeline", adapter) -> None:
     t0 = time.monotonic()
     assert pipe.plan is not None
     paths = BuildPaths(pipe.src, pipe.out / "build", pipe.out / "stage")
@@ -44,7 +44,7 @@ def configure(pipe: Any, adapter) -> None:
         if repaired and attempts < pipe.opt.max_repairs:
             continue
         if attempts < pipe.opt.max_repairs:
-            action, _ = pipe._diagnose_and_fix("configure", result, paths, 0)
+            action, _ = pipe.diagnose_and_fix("configure", result, paths, 0)
             if action == "configure":
                 cmake_args[:] = list(pipe.plan.cmake_args) if pipe.plan else cmake_args
                 continue
@@ -55,12 +55,12 @@ def configure(pipe: Any, adapter) -> None:
             exit_code=result.exit_code,
             log=result.log,
             attempts=attempts,
-            errors=builder.first_errors(result),
+            errors=logscan.first_errors(result),
         )
         raise RuntimeError("configure 失败，见 %s" % result.log)
 
 
-def build(pipe: Any, adapter) -> None:
+def build(pipe: "AdaptPipeline", adapter) -> None:
     t0 = time.monotonic()
     paths = BuildPaths(pipe.src, pipe.out / "build", pipe.out / "stage")
     jobs = max(1, pipe.opt.jobs)
@@ -81,8 +81,8 @@ def build(pipe: Any, adapter) -> None:
                 attempts=attempts,
             )
             return
-        if builder.is_oom(result) and jobs > 1:
-            pipe._record_decision(
+        if logscan.is_oom(result) and jobs > 1:
+            pipe.record_decision(
                 "lower_parallelism",
                 "jobs=%d" % (jobs - 1),
                 "构建日志出现 OOM 特征",
@@ -98,8 +98,8 @@ def build(pipe: Any, adapter) -> None:
         if packages and not pipe.opt.install_deps:
             packages = []
         if packages and attempts < pipe.opt.max_repairs:
-            install = pipe._apt_install(packages, "logs/install-repair-build.log")
-            pipe._record_decision(
+            install = pipe.apt_install(packages, "logs/install-repair-build.log")
+            pipe.record_decision(
                 "install_package",
                 " ".join(packages),
                 "构建日志命中缺失头文件/库映射",
@@ -117,7 +117,7 @@ def build(pipe: Any, adapter) -> None:
                     break
                 continue
         if attempts < pipe.opt.max_repairs:
-            action, new_jobs = pipe._diagnose_and_fix("build", result, paths, jobs)
+            action, new_jobs = pipe.diagnose_and_fix("build", result, paths, jobs)
             if action == "build":
                 jobs = max(1, new_jobs)
                 continue
@@ -138,13 +138,13 @@ def build(pipe: Any, adapter) -> None:
             exit_code=result.exit_code,
             log=result.log,
             attempts=attempts,
-            oom=builder.is_oom(result),
-            errors=builder.first_errors(result),
+            oom=logscan.is_oom(result),
+            errors=logscan.first_errors(result),
         )
         raise RuntimeError("build 失败，见 %s" % result.log)
 
 
-def install_stage(pipe: Any, adapter) -> None:
+def install_stage(pipe: "AdaptPipeline", adapter) -> None:
     t0 = time.monotonic()
     paths = BuildPaths(pipe.src, pipe.out / "build", pipe.out / "stage")
     paths.ensure(fresh=False)

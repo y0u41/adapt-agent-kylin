@@ -14,9 +14,7 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
-import os
 import sys
 import time
 from dataclasses import dataclass, field
@@ -26,6 +24,7 @@ from typing import TYPE_CHECKING
 
 from . import __version__
 from .adapt_report import write_adapt_report
+from .apt import install as apt_install
 from .audit import LLMCallAudit
 from .context import build_plan_context, request_fields
 from .decision_log import DecisionLog, load_rows, merge_rows
@@ -33,6 +32,7 @@ from .detector import inspect_source, scan_source
 from .differ import DiffResult, build_decisions, diff, dump_diff, load_kb
 from .diagnoser import Diagnoser, save_diagnosis
 from .engine import Engine
+from .files import hash_tree, sha256_file as _sha256
 from .fixer import apply_plan, plan_fix
 from .llm import LLMClient, LLMConfig
 from .orchestrator import build as build_stage
@@ -58,15 +58,15 @@ from .planner import (
 )
 from .prober import dump_env, probe
 from .profiler import RepoProfile, dump_profile as dump_repo_profile
-from .reporter import render, write_report
+from .analysis_report import render, write_report
 from .reporting.report import report as report_step
 from .resolver.install import install_dependencies as install_step
 from .runner import CommandRunner, run_capture as _run_capture, which
 from .schemas import normalize_plan_review, validate_plan_review
-from .software_profile import build_software_profile, dump_profile
+from .software_profile import build_software_profile, dump_software_profile
 from .timeutil import now_iso as _now
 from .validator import artifacts as artifacts_step
-from .validator.verify import verify as verify_step
+from .validator.verify import smoke_test as verify_step
 
 if TYPE_CHECKING:
     from typing import Callable
@@ -101,10 +101,7 @@ class AdaptOptions:
     engine: str = "next"
 
 
-HASH_SKIP_DIRS = {
-    ".git", ".svn", ".hg", "build", "_build", "node_modules",
-    "__pycache__", ".pytest_cache", "dist", "stage",
-}
+DRY_RUN_PHASES: frozenset[str] = frozenset({"preflight", "analyze", "plan", "report"})
 
 # 阶段顺序：全仓库只在这里定义一次。编排、续跑、失败交接、测试都引用它。
 PHASES: tuple[str, ...] = (
@@ -121,29 +118,6 @@ PHASES: tuple[str, ...] = (
     "verify",
     "report",
 )
-
-# 干跑只做不产生副作用的阶段。
-DRY_RUN_PHASES: frozenset[str] = frozenset({"preflight", "analyze", "plan", "report"})
-
-
-def hash_tree(root: Path) -> str:
-    """计算源码树的内容哈希（跳过构建目录与 VCS 目录）。"""
-    h = hashlib.sha256()
-    for path in sorted(root.rglob("*")):
-        if not path.is_file() or path.is_symlink():
-            continue
-        rel_path = path.relative_to(root)
-        if any(part in HASH_SKIP_DIRS for part in rel_path.parts[:-1]):
-            continue
-        rel = str(rel_path).replace(os.sep, "/")
-        h.update(rel.encode("utf-8"))
-        h.update(b"\0")
-        try:
-            h.update(path.read_bytes())
-        except OSError:
-            continue
-        h.update(b"\0")
-    return h.hexdigest()
 
 
 class AdaptPipeline:
@@ -256,7 +230,7 @@ class AdaptPipeline:
         return False
 
     def record_resume(self, phase: str) -> None:
-        self._record_decision(
+        self.record_decision(
             "resume_skip",
             phase,
             "input_hash 匹配且产物存在",
@@ -508,7 +482,7 @@ class AdaptPipeline:
         new_plan, applied = apply_llm_review(plan, review)
         self.plan = new_plan
         for item in applied:
-            self._record_decision(
+            self.record_decision(
                 item["action"],
                 item["target"],
                 item["rationale"],
@@ -547,13 +521,13 @@ class AdaptPipeline:
             packages.update(apt or [getattr(item, "name", "")])
         return sorted(p for p in packages if p)
 
-    def _installed_apt(self) -> set[str]:
+    def installed_apt(self) -> set[str]:
         """当前环境里已安装的 apt 包集合（env 可能尚未探测）。"""
         env = self.env or {}
         apt = env.get("apt") if isinstance(env, dict) else None
         return set(apt) if isinstance(apt, dict) else set()
 
-    def _diagnose_and_fix(self, phase: str, result, paths, jobs: int) -> tuple[str | None, int]:
+    def diagnose_and_fix(self, phase: str, result, paths, jobs: int) -> tuple[str | None, int]:
         """失败后调用 Diagnoser + Fixer；返回 (下一步, jobs)。
 
         下一步：configure / build / escalate / None（表示没调用或无法处理）
@@ -591,7 +565,7 @@ class AdaptPipeline:
 
         if not diagnosis.ok or diagnosis.data is None:
             reason = diagnosis.error or "；".join(diagnosis.problems) or "诊断失败"
-            self._record_decision(
+            self.record_decision(
                 "escalate",
                 phase,
                 reason,
@@ -607,7 +581,7 @@ class AdaptPipeline:
         try:
             fix = plan_fix(action)
         except ValueError as exc:
-            self._record_decision(
+            self.record_decision(
                 "escalate",
                 phase,
                 str(exc),
@@ -622,8 +596,8 @@ class AdaptPipeline:
             if not self.opt.install_deps:
                 ok = False
             else:
-                ok = self._apt_install(fix.packages, "logs/install-diagnose.log").ok
-            self._record_decision(
+                ok = self.apt_install(fix.packages, "logs/install-diagnose.log").ok
+            self.record_decision(
                 "install_package",
                 " ".join(fix.packages),
                 data.get("root_cause", ""),
@@ -637,7 +611,7 @@ class AdaptPipeline:
             apply_plan(self.plan, fix, data.get("root_cause", ""))
             dump_plan(self.plan, self.out / "plan.json")
             target = fix.option if fix.kind == "cmake" else "%s=OFF" % fix.feature
-            self._record_decision(
+            self.record_decision(
                 "set_cmake_option",
                 target,
                 data.get("root_cause", ""),
@@ -648,7 +622,7 @@ class AdaptPipeline:
             )
             return "configure", jobs
         if fix.kind == "jobs":
-            self._record_decision(
+            self.record_decision(
                 "lower_parallelism",
                 "jobs=%d" % fix.jobs,
                 data.get("root_cause", ""),
@@ -660,7 +634,7 @@ class AdaptPipeline:
             return "build", fix.jobs
         if fix.kind == "clean":
             paths.ensure(fresh=True)
-            self._record_decision(
+            self.record_decision(
                 "rebuild_clean",
                 "build/",
                 data.get("root_cause", ""),
@@ -672,7 +646,7 @@ class AdaptPipeline:
             return "configure", jobs
 
         reason = fix.reason or data.get("root_cause", "")
-        self._record_decision(
+        self.record_decision(
             "escalate",
             phase,
             reason,
@@ -706,27 +680,22 @@ class AdaptPipeline:
             llm=llm_info,
         )
 
-    def _apt_install(self, packages: list[str], log_name: str):
-        cmd = ["sudo", "-n", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "install", "-y", *packages]
-        result = self.runner.run(cmd, log_name, timeout=1800)
-        if not result.ok and "Unable to locate package" in (result.tail or ""):
-            self.runner.run(["sudo", "-n", "apt-get", "update"], "logs/apt-update.log", timeout=900)
-            result = self.runner.run(cmd, log_name, timeout=1800)
-        return result
+    def apt_install(self, packages: list[str], log_name: str):
+        return apt_install(packages, self.runner, log_name)
 
-    def _backfill_decisions(self, installed: set[str], ok: bool) -> None:
+    def backfill_decisions(self, installed: set[str], ok: bool) -> None:
         self.log.backfill(installed, ok)
 
-    def _backfill_installed_decisions(self) -> None:
+    def backfill_installed_decisions(self) -> None:
         """把目标包已经在环境里的 install_package 决策回填为 ok。"""
-        self.log.backfill_installed(self._installed_apt())
+        self.log.backfill_installed(self.installed_apt())
 
-    def _finalize_decisions(self) -> None:
+    def finalize_decisions(self) -> None:
         """报告前收口：最终不允许 decision-log 残留 pending。"""
-        self.log.finalize(self._installed_apt())
+        self.log.finalize(self.installed_apt())
 
     @staticmethod
-    def _merge_decisions(old: list[dict], new: list[dict]) -> list[dict]:
+    def merge_decisions(old: list[dict], new: list[dict]) -> list[dict]:
         return merge_rows(old, new)
 
     @property
@@ -747,7 +716,7 @@ class AdaptPipeline:
         dep = resolve_depends(stage, main_binary or "", package, self.out)
         if main_binary and dep.method != "shlibdeps":
             self.state.setdefault("warnings", []).extend(dep.notes)
-            self._record_decision(
+            self.record_decision(
                 "dependency_solver_fallback",
                 dep.method,
                 "dpkg-shlibdeps 没能给出依赖，改用 ldd 备用方案",
@@ -788,7 +757,7 @@ class AdaptPipeline:
             self.mark("package", "fail", duration_s=round(time.monotonic() - t0, 3), exit_code=result.exit_code, log=result.log)
             raise RuntimeError("打包失败，见 %s" % result.log)
         if meta.replaces:
-            self._record_decision(
+            self.record_decision(
                 "declare_replaces",
                 package,
                 "暂存树中的文件已被系统包占用：%s；dpkg 默认拒绝覆盖" % ", ".join(meta.replaces),
@@ -909,7 +878,7 @@ class AdaptPipeline:
             print("警告：escalate.json 生成失败：%s" % escalate_exc, file=sys.stderr)
             return None
 
-    def _record_decision(
+    def record_decision(
         self,
         action: str,
         target: str,
@@ -933,14 +902,6 @@ class AdaptPipeline:
     def run(self) -> int:
         """由引擎按 `PHASES` 顺序执行；输入指纹一致且产物存在时跳过已完成阶段。"""
         return Engine(self).run()
-
-
-def _sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def run_adapt(options: AdaptOptions) -> int:

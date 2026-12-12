@@ -1,4 +1,4 @@
-from adapt_agent.reporter import _os_pretty
+from adapt_agent.analysis_report import _os_pretty
 
 
 def test_os_pretty_prefers_pretty_name():
@@ -11,4 +11,4 @@ def test_os_pretty_falls_back_to_first_line():
 
 
 def test_os_pretty_handles_empty():
-    assert _os_pretty("") == "未探测"
+    assert _os_pretty("") == "unknown"

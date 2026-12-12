@@ -4,14 +4,17 @@ from __future__ import annotations
 
 import json
 import time
-from typing import Any
+from typing import TYPE_CHECKING
 
 from ..adapt_report import write_adapt_report
 
+if TYPE_CHECKING:
+    from ..pipeline import AdaptPipeline
 
-def report(pipe: Any) -> None:
+
+def report(pipe: "AdaptPipeline") -> None:
     t0 = time.monotonic()
-    pipe._finalize_decisions()
+    pipe.finalize_decisions()
     phases = pipe.state.get("phases", {})
     metrics = {
         "total_duration_s": round(

@@ -22,17 +22,22 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import time
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
 
-from . import env_manifest
+from . import apt, env_manifest
 from .decision_log import DecisionLog
 from .env_manifest import build_manifest, dump_manifest, profile_packages, sha256_file
-from .runner import CommandRunner, which
+from .files import hash_tree, read_text
+from .runner import CommandRunner, run_capture, which
+from .sysinfo import disk_free_gb, mem_total_gb, pretty_os, os_release_text, swap_total_gb
 from .timeutil import now_iso as _now
+
+# 所有外部命令最终都走 runner.run_capture；这里只保留原来的默认超时。
+_run = partial(run_capture, timeout=60)
 from .verify_env import check_swap, installed_packages, verify
 
 
@@ -55,48 +60,11 @@ def _kysec_note(src: str | Path) -> str:
     return ""
 
 
-def _run(cmd: list[str], timeout: int = 60) -> tuple[int, str, str]:
-    try:
-        proc = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=timeout, check=False
-        )
-        return proc.returncode, proc.stdout, proc.stderr
-    except (OSError, subprocess.SubprocessError) as exc:
-        return 127, "", str(exc)
-
-
-def _read(path: str) -> str:
-    try:
-        return Path(path).read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return ""
-
-
-def _os_pretty() -> str:
-    text = _read("/etc/kylin-release") or _read("/etc/os-release")
-    match = re.search(r'PRETTY_NAME="?([^"\n]+)', text)
-    if match:
-        return match.group(1).strip()
-    return text.strip().splitlines()[0] if text.strip() else "unknown"
-
-
-def _mem_total_gb() -> float:
-    text = _read("/proc/meminfo")
-    match = re.search(r"MemTotal:\s+(\d+)\s+kB", text)
-    return round(int(match.group(1)) / 1024 / 1024, 1) if match else 0.0
-
-
-def _disk_free_gb(path: str | Path) -> float:
-    try:
-        return round(shutil.disk_usage(str(path)).free / 1024 ** 3, 1)
-    except OSError:
-        return 0.0
-
-
-def _tree_sha256(root: Path) -> str:
-    from .pipeline import hash_tree
-
-    return hash_tree(root)
+_read = read_text
+_os_pretty = pretty_os
+_mem_total_gb = mem_total_gb
+_disk_free_gb = disk_free_gb
+_tree_sha256 = hash_tree
 
 
 def _ensure_dir(path: Path) -> bool:
@@ -287,10 +255,7 @@ class Bootstrap:
         )
 
     def _sudo_ok(self) -> bool:
-        # 先清掉当前 tty 的 sudo 时间戳，避免"刚才输过密码"被误判成 NOPASSWD。
-        _run(["sudo", "-k"])
-        code, _, _ = _run(["sudo", "-n", "true"], timeout=10)
-        return code == 0
+        return apt.sudo_ok()
 
     def install_packages(self) -> None:
         t0 = time.monotonic()
@@ -340,16 +305,7 @@ class Bootstrap:
             )
             self._phase("install", "fail", reason="sudo 未配置免密")
             return
-        result = self.runner.run(
-            ["sudo", "-n", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "install", "-y", *missing],
-            "logs/apt-install.log",
-        )
-        if not result.ok and "Unable to locate package" in (result.tail or ""):
-            self.runner.run(["sudo", "-n", "apt-get", "update"], "logs/apt-update.log")
-            result = self.runner.run(
-                ["sudo", "-n", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "install", "-y", *missing],
-                "logs/apt-install.log",
-            )
+        result = apt.install(missing, self.runner, "logs/apt-install.log")
         for pkg in missing:
             self.log.add(
                 "install_package",

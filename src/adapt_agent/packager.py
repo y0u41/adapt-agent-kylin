@@ -8,15 +8,18 @@
 
 from __future__ import annotations
 
-import hashlib
 import re
 import shutil
-import subprocess
 import tempfile
 from dataclasses import asdict, dataclass, field
+from functools import partial
 from pathlib import Path
 
-from .runner import CommandResult, CommandRunner, which
+from .files import read_text, sha256_file
+from .runner import CommandResult, CommandRunner, run_capture, which
+
+_run_capture = partial(run_capture, timeout=60)
+_read = read_text
 
 
 @dataclass
@@ -36,25 +39,6 @@ class DebMeta:
 
     def to_dict(self) -> dict:
         return asdict(self)
-
-
-def _run_capture(cmd: list[str], cwd: str | Path | None = None) -> tuple[int, str, str]:
-    try:
-        proc = subprocess.run(
-            cmd,
-            cwd=str(cwd) if cwd else None,
-            capture_output=True,
-            text=True,
-            timeout=60,
-            check=False,
-        )
-        return proc.returncode, proc.stdout, proc.stderr
-    except (OSError, subprocess.SubprocessError) as exc:
-        return 127, "", str(exc)
-
-
-def _read(path: Path) -> str:
-    return path.read_text(encoding="utf-8", errors="replace")
 
 
 def _autotools_identity(src: Path) -> tuple[str, str]:
@@ -374,34 +358,6 @@ def resolve_depends(
     )
 
 
-def shlibs_depends(
-    stage: Path,
-    binary_rel: str = "",
-    package: str = "",
-) -> list[str]:
-    """用 dpkg-shlibdeps 求运行时依赖；失败返回空列表。"""
-    if not binary_rel or which("dpkg-shlibdeps") is None:
-        return []
-    binary = stage / binary_rel
-    if not binary.exists():
-        return []
-    with tempfile.TemporaryDirectory(prefix="adapt-deb-") as tmp:
-        debian = Path(tmp) / "debian"
-        debian.mkdir()
-        (debian / "control").write_text(
-            "Source: %s\n\nPackage: %s\nArchitecture: any\n"
-            "Maintainer: adapt-agent <adapt-agent@example.invalid>\n"
-            "Description: temp control for dpkg-shlibdeps\n" % (package, package),
-            encoding="utf-8",
-        )
-        code, out, _ = _run_capture(
-            ["dpkg-shlibdeps", "-O", str(binary.resolve())], cwd=tmp
-        )
-        if code != 0:
-            return []
-        return _parse_shlibs_depends(out)
-
-
 def ldd_depends(stage: Path, binary_rel: str = "") -> list[str]:
     """回退方案：ldd → dpkg -S → 包名。"""
     if not binary_rel:
@@ -481,21 +437,6 @@ def deb_fields(deb: Path) -> dict:
     return fields
 
 
-def deb_contents(deb: Path) -> list[str]:
-    code, out, _ = _run_capture(["dpkg-deb", "--contents", str(deb)])
-    if code != 0:
-        return []
-    return [line for line in out.splitlines() if line.strip()]
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
 def find_main_binary(stage: Path, package: str) -> str | None:
     candidates = [stage / "usr" / "bin" / package, stage / "usr" / "bin" / ("%s-bin" % package)]
     for cand in candidates:
@@ -512,21 +453,3 @@ def find_main_binary(stage: Path, package: str) -> str | None:
             except OSError:
                 continue
     return None
-
-
-def package_summary(stage: Path, meta: DebMeta, deb: Path) -> dict:
-    fields = deb_fields(deb)
-    return {
-        "meta": meta.to_dict(),
-        "deb": str(deb),
-        "sha256": sha256_file(deb),
-        "size": deb.stat().st_size,
-        "fields": fields,
-        "contents_count": len(deb_contents(deb)),
-        "main_binary": find_main_binary(stage, meta.package),
-    }
-
-
-def ensure_tools() -> list[str]:
-    missing = [t for t in ("dpkg-deb", "dpkg") if shutil.which(t) is None]
-    return missing

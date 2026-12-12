@@ -363,7 +363,7 @@ def test_finalize_decisions_removes_pending(tmp_path):
         {"action": "escalate", "target": "Unknown", "result": "pending"},
         {"action": "install_package", "target": "not-installed", "result": "pending"},
     ]
-    pipe._finalize_decisions()
+    pipe.finalize_decisions()
     assert [d["result"] for d in pipe.decisions] == ["escalated", "skipped"]
 
 
@@ -371,7 +371,7 @@ def test_diagnose_and_fix_sets_cmake_option(tmp_path):
     pipe, paths, result = _diagnosis_pipe(
         tmp_path, {"type": "set_cmake_option", "option": "WITH_XC_DOCS", "value": "OFF"}
     )
-    action, _ = pipe._diagnose_and_fix("configure", result, paths, 0)
+    action, _ = pipe.diagnose_and_fix("configure", result, paths, 0)
     assert action == "configure"
     assert "-DWITH_XC_DOCS=OFF" in pipe.plan.cmake_args
     assert (pipe.out / "diagnosis" / "0001-configure.json").exists()
@@ -385,8 +385,8 @@ def test_diagnose_and_fix_installs_package(tmp_path, monkeypatch):
     pipe, paths, result = _diagnosis_pipe(
         tmp_path, {"type": "install_package", "packages": ["libminizip-dev"]}
     )
-    monkeypatch.setattr(pipe, "_apt_install", lambda *a, **k: SimpleNamespace(ok=True))
-    action, _ = pipe._diagnose_and_fix("configure", result, paths, 0)
+    monkeypatch.setattr(pipe, "apt_install", lambda *a, **k: SimpleNamespace(ok=True))
+    action, _ = pipe.diagnose_and_fix("configure", result, paths, 0)
     assert action == "configure"
     decisions = (pipe.out / "decision-log.jsonl").read_text(encoding="utf-8")
     assert "libminizip-dev" in decisions
@@ -394,7 +394,7 @@ def test_diagnose_and_fix_installs_package(tmp_path, monkeypatch):
 
 def test_diagnose_and_fix_escalates_invalid_action(tmp_path):
     pipe, paths, result = _diagnosis_pipe(tmp_path, {"type": "run_shell", "command": "rm -rf /"})
-    action, _ = pipe._diagnose_and_fix("configure", result, paths, 0)
+    action, _ = pipe.diagnose_and_fix("configure", result, paths, 0)
     assert action == "escalate"
     decisions = (pipe.out / "decision-log.jsonl").read_text(encoding="utf-8")
     assert "escalated" in decisions
@@ -408,19 +408,19 @@ def _pipe(tmp_path):
 
 
 def test_installed_apt_defaults_empty(tmp_path):
-    assert _pipe(tmp_path)._installed_apt() == set()
+    assert _pipe(tmp_path).installed_apt() == set()
 
 
 def test_installed_apt_reads_env(tmp_path):
     pipe = _pipe(tmp_path)
     pipe.env = {"apt": {"a": "1", "b": "2"}}
-    assert pipe._installed_apt() == {"a", "b"}
+    assert pipe.installed_apt() == {"a", "b"}
 
 
 def test_installed_apt_ignores_malformed(tmp_path):
     pipe = _pipe(tmp_path)
     pipe.env = {"apt": ["x"]}
-    assert pipe._installed_apt() == set()
+    assert pipe.installed_apt() == set()
 
 
 def test_missing_packages_uses_apt_then_name(tmp_path):

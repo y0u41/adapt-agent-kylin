@@ -11,6 +11,11 @@ from typing import Sequence
 
 from .differ import DiffResult
 from .profiler import RepoProfile
+from .report_table import table
+from functools import partial
+from .sysinfo import pretty_os as _os_pretty
+
+_table = partial(table, empty=None)
 
 STATUS_LABEL = {
     "ok": "✅ 满足",
@@ -21,21 +26,6 @@ STATUS_LABEL = {
 }
 
 
-def _table(headers: "Sequence[str]", rows: "Sequence[Sequence[object]]") -> str:
-    lines = ["| " + " | ".join(headers) + " |"]
-    lines.append("|" + "|".join(["---"] * len(headers)) + "|")
-    for row in rows:
-        lines.append("| " + " | ".join(str(c).replace("|", "\\|") for c in row) + " |")
-    return "\n".join(lines)
-
-
-def _os_pretty(os_release: str | None) -> str:
-    """os_release 是多行 key=value；优先取 PRETTY_NAME，其次第一行。"""
-    for line in (os_release or "").splitlines():
-        if line.startswith("PRETTY_NAME="):
-            return line.split("=", 1)[1].strip().strip('"')
-    first = (os_release or "").splitlines()
-    return first[0] if first else "未探测"
 
 
 def render(profile: RepoProfile, diff_result: DiffResult, env: dict, src: str) -> str:

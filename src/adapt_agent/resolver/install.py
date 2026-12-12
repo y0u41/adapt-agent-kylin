@@ -4,15 +4,18 @@ from __future__ import annotations
 
 import json
 import time
-from typing import Any
+from typing import TYPE_CHECKING
 
+from ..apt import installed_packages, sudo_ok
 from ..differ import build_decisions, diff, dump_decisions, dump_diff
 from ..planner import apply_llm_review, build_plan, dump_plan
 from ..prober import dump_env, probe
-from ..runner import run_capture, which
+
+if TYPE_CHECKING:
+    from ..pipeline import AdaptPipeline
 
 
-def install_dependencies(pipe: Any) -> None:
+def install_dependencies(pipe: "AdaptPipeline") -> None:
     t0 = time.monotonic()
     assert pipe.plan is not None
     assert pipe.profile is not None
@@ -24,41 +27,30 @@ def install_dependencies(pipe: Any) -> None:
         pipe.mark("install", "skipped", reason="dry-run")
         return
     if not pipe.opt.install_deps:
-        pipe._backfill_installed_decisions()
+        pipe.backfill_installed_decisions()
         pipe.mark("install", "skipped", reason="--no-install-deps")
         return
 
-    installed_apt = pipe._installed_apt()
+    installed_apt = pipe.installed_apt()
     packages = [p for p in packages if p not in installed_apt]
     if not packages:
-        pipe._backfill_installed_decisions()
+        pipe.backfill_installed_decisions()
         reason = "依赖均已安装"
         if skipped_requested:
             reason = "跳过指定包: %s" % " ".join(sorted(skipped_requested))
         pipe.mark("install", "skipped", reason=reason)
         return
 
-    if which("sudo") is None:
-        raise RuntimeError(
-            "需要安装依赖但缺少 sudo：%s；请预装后加 --no-install-deps"
-            % " ".join(packages)
-        )
-    run_capture(["sudo", "-k"])
-    code, out, err = run_capture(
-        ["sudo", "-n", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "--version"]
-    )
-    if code != 0:
-        detail_lines = (err or out).strip().splitlines()
-        detail_text = detail_lines[-1] if detail_lines else "sudo -n 失败"
+    if not sudo_ok():
         raise RuntimeError(
             "需要安装依赖但 sudo 未配置免密：%s；"
-            "请按 docs/复赛/执行卡.md 第 0.4 节配置 NOPASSWD，"
-            "或预装后加 --no-install-deps" % detail_text
+            "请按 docs/复赛/提交清单.md 第 5 节配置 NOPASSWD，"
+            "或预装后加 --no-install-deps" % " ".join(packages)
         )
 
-    result = pipe._apt_install(packages, "logs/install-deps.log")
+    result = pipe.apt_install(packages, "logs/install-deps.log")
     installed = set(packages) if result.ok else set()
-    pipe._backfill_decisions(installed, result.ok)
+    pipe.backfill_decisions(installed, result.ok)
     if not result.ok:
         pipe.mark(
             "install",
@@ -79,7 +71,7 @@ def install_dependencies(pipe: Any) -> None:
     pipe.diff_result = diff(pipe.profile, env_dict, pipe.kb)
     dump_diff(pipe.diff_result, pipe.out / "deps-diff-after-install.json")
     new_decisions = build_decisions(pipe.diff_result)
-    pipe.decisions = pipe._merge_decisions(pipe.decisions, new_decisions)
+    pipe.decisions = pipe.merge_decisions(pipe.decisions, new_decisions)
     dump_decisions(pipe.decisions, pipe.out / "decision-log.jsonl")
     previous_review = pipe.plan.llm_review if pipe.plan else None
     previous_confidence = pipe.plan.confidence if pipe.plan else 0.0
@@ -97,7 +89,7 @@ def install_dependencies(pipe: Any) -> None:
             {"confidence": previous_confidence, "llm_review": previous_review},
         )
     dump_plan(pipe.plan, pipe.out / "plan.json")
-    pipe._backfill_installed_decisions()
+    pipe.backfill_installed_decisions()
     pipe.mark(
         "install",
         "ok",

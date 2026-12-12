@@ -26,7 +26,7 @@ from . import __version__
 from .differ import build_decisions, diff, dump_decisions, dump_diff, load_kb
 from .prober import dump_env, probe
 from .profiler import dump_profile, profile_repo
-from .reporter import render, write_report
+from .analysis_report import render, write_report
 
 
 def _cmd_analyze(args: argparse.Namespace) -> int:

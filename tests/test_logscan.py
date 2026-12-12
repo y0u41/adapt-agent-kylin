@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from adapt_agent.builder import first_errors, is_oom
+from adapt_agent.logscan import first_errors, is_oom
 from adapt_agent.runner import CommandResult
 
 

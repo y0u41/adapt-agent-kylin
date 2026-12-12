@@ -8,14 +8,13 @@ detector 层只回答三个问题：
 
 from __future__ import annotations
 
-import os
-import re
 import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..buildsystems import BuildAdapter, detect_build_system, supported_text
 from ..runner import which
+from ..sysinfo import arch, disk_free_gb, disk_total_gb, kernel, mem_total_gb, os_release_text
 
 
 @dataclass
@@ -45,39 +44,26 @@ def detect_source(src: Path) -> Detection:
 
 
 def _os_release() -> str:
-    try:
-        text = Path("/etc/os-release").read_text(encoding="utf-8", errors="replace")
-        m = re.search(r'PRETTY_NAME="?([^"\n]+)"?', text)
-        return m.group(1) if m else ""
-    except OSError:
-        return ""
+    return os_release_text()
 
 
 def _mem_total() -> str:
-    try:
-        text = Path("/proc/meminfo").read_text(encoding="utf-8", errors="replace")
-        m = re.search(r"MemTotal:\s+(\d+)\s+kB", text)
-        if m:
-            return "%.1f GB" % (int(m.group(1)) / 1024 / 1024)
-    except OSError:
-        pass
-    return ""
+    value = mem_total_gb()
+    return "%.1f GB" % value if value else ""
 
 
 def _disk_free(path: Path) -> str:
-    try:
-        usage = shutil.disk_usage(path)
-        return "%.1f GB free / %.1f GB" % (usage.free / 1e9, usage.total / 1e9)
-    except OSError:
-        return ""
+    free = disk_free_gb(path)
+    total = disk_total_gb(path)
+    return "%.1f GB free / %.1f GB" % (free, total) if total else ""
 
 
 def environment_snapshot(out: Path) -> dict:
     """保持与 v0.3 相同的字段与顺序，避免 state 漂移。"""
     return {
         "os_release": _os_release(),
-        "kernel": os.uname().release if hasattr(os, "uname") else "",
-        "arch": os.uname().machine if hasattr(os, "uname") else "",
+        "kernel": kernel(),
+        "arch": arch(),
         "mem_total": _mem_total(),
         "disk": _disk_free(out),
         "tools": {

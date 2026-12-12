@@ -5,15 +5,18 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING
 
 from ..artifacts import ldd_missing
 from ..packager import deb_fields
 from ..runner import run_capture, which
 from .binary import detect_binary_version
 
+if TYPE_CHECKING:
+    from ..pipeline import AdaptPipeline
 
-def verify(pipe: Any, preserve_install: bool = False) -> None:
+
+def smoke_test(pipe: "AdaptPipeline", preserve_install: bool = False) -> None:
     t0 = time.monotonic()
     if not pipe.opt.verify:
         pipe.mark("verify", "skipped", reason="--no-verify")
@@ -61,7 +64,7 @@ def verify(pipe: Any, preserve_install: bool = False) -> None:
         result["install_ok"] = install.ok
         result["install_skipped"] = False
         result["install_log"] = install.log
-        pipe._record_decision(
+        pipe.record_decision(
             "install_deb",
             Path(deb).name,
             "安装冒烟：用 dpkg -i 安装刚生成的包",

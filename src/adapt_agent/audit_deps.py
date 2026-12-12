@@ -14,8 +14,10 @@ from __future__ import annotations
 
 import re
 from fnmatch import fnmatch
+from functools import partial
 from pathlib import Path
 
+from .files import read_text
 from .profiler import profile_repo
 
 SKIP_DIRS = {
@@ -94,13 +96,7 @@ HEADER_PACKAGES: dict[str, dict] = {
 THIRDPARTY_DIRS = ("thirdparty", "3rdparty", "ext", "vendor", "src/thirdparty", "src/3rdparty")
 
 
-def _read(path: Path) -> str:
-    try:
-        if path.stat().st_size > MAX_FILE_BYTES:
-            return ""
-        return path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return ""
+_read = partial(read_text, max_bytes=MAX_FILE_BYTES)
 
 
 def _walk_sources(root: Path) -> list[Path]:

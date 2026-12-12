@@ -5,12 +5,12 @@
 
 from __future__ import annotations
 
-import hashlib
 import os
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from .runner import which
+from .files import sha256_file
+from .runner import run_capture, which
 
 
 @dataclass
@@ -42,14 +42,6 @@ class ArtifactReport:
             "summary": self.summary,
             "items": [i.to_dict() for i in self.items],
         }
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def is_elf(path: Path) -> bool:
@@ -145,16 +137,9 @@ def ldd_missing(binary: str | Path) -> list[str]:
     """返回 ldd 中 not found 的库名；非 Linux 返回空。"""
     if which("ldd") is None:
         return []
-    import subprocess
-
-    try:
-        proc = subprocess.run(
-            ["ldd", str(binary)], capture_output=True, text=True, timeout=30, check=False
-        )
-    except (OSError, subprocess.SubprocessError):
-        return []
+    code, out, _ = run_capture(["ldd", str(binary)])
     missing = []
-    for line in proc.stdout.splitlines():
+    for line in out.splitlines():
         if "not found" in line:
             missing.append(line.strip())
     return missing

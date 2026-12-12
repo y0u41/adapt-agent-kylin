@@ -13,6 +13,9 @@ import re
 from dataclasses import asdict, dataclass, field
 from fnmatch import fnmatch as name_matches
 from pathlib import Path
+from functools import partial
+
+from .files import read_text
 
 SKIP_DIRS = {
     ".git", ".svn", ".hg", "build", "_build", "node_modules",
@@ -63,13 +66,7 @@ class RepoProfile:
         return data
 
 
-def _read(path: Path) -> str:
-    try:
-        if path.stat().st_size > MAX_FILE_BYTES:
-            return ""
-        return path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return ""
+_read = partial(read_text, max_bytes=MAX_FILE_BYTES)
 
 
 def _walk_files(root: Path, patterns: set[str], limit: int = MAX_CMAKE_FILES) -> list[Path]:

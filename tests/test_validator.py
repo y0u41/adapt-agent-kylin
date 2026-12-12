@@ -34,7 +34,7 @@ class FakePipe:
     def mark(self, name, status, **extra):
         self.marks.append((name, status))
 
-    def _record_decision(self, action, target, rationale, expected, **extra):
+    def record_decision(self, action, target, rationale, expected, **extra):
         self.decisions.append((action, extra.get("result")))
 
     def save_state(self):
@@ -51,7 +51,7 @@ def _no_desktop_check(monkeypatch):
 def test_install_success_marks_verify_ok(tmp_path):
     pipe = FakePipe(tmp_path, exit_code=0)
 
-    verify_stage.verify(pipe)
+    verify_stage.smoke_test(pipe)
 
     assert pipe.marks == [("verify", "ok")]
     assert pipe.decisions == [("install_deb", "ok")]
@@ -61,7 +61,7 @@ def test_install_failure_fails_the_phase(tmp_path):
     pipe = FakePipe(tmp_path, exit_code=1)
 
     with pytest.raises(RuntimeError, match="安装冒烟失败"):
-        verify_stage.verify(pipe)
+        verify_stage.smoke_test(pipe)
 
     assert pipe.marks == [("verify", "fail")]
     assert pipe.decisions == [("install_deb", "fail")]
@@ -72,7 +72,7 @@ def test_install_failure_fails_the_phase(tmp_path):
 def test_skipped_install_does_not_fail(tmp_path):
     pipe = FakePipe(tmp_path, exit_code=1, install_deb=False)
 
-    verify_stage.verify(pipe)
+    verify_stage.smoke_test(pipe)
 
     assert pipe.marks == [("verify", "ok")]
     assert pipe.decisions == []

@@ -212,14 +212,6 @@ def build_diagnosis_context(
     }
 
 
-def context_preview(context: dict, max_chars: int = MAX_EXCERPT_CHARS) -> tuple[str, dict[str, int]]:
-    """把上下文包序列化成脱敏预览，返回文本和脱敏统计。"""
-    import json
-
-    text = json.dumps(context, ensure_ascii=False, separators=(",", ":"))
-    return redact(text, max_chars=max_chars)
-
-
 def request_fields(context: dict) -> list[str]:
     """列出本次发送的顶层字段，写进审计。"""
     fields: list[str] = []
@@ -229,7 +221,3 @@ def request_fields(context: dict) -> list[str]:
         else:
             fields.append(key)
     return sorted(fields)
-
-
-def safe_basename(path: str | Path) -> str:
-    return os.path.basename(str(path).replace("\\", "/"))

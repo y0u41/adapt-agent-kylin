@@ -16,25 +16,21 @@ import configparser
 import html
 import json
 import re
-import subprocess
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from .files import read_text
 from .packager import detect_package_name, detect_version
+from .runner import run_capture as _run
 from .runner import which
+
+_read = read_text
 
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 
 UI_LIMIT = 300
 ACTION_LIMIT = 200
-
-
-def _read(path: Path) -> str:
-    try:
-        return path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return ""
 
 
 def parse_desktop(path: str | Path) -> dict:
@@ -208,14 +204,6 @@ def parse_source_actions(src: Path) -> dict:
         "actions": [a for a in dict.fromkeys(actions) if a][:ACTION_LIMIT],
         "window_titles": [t for t in dict.fromkeys(titles) if t][:50],
     }
-
-
-def _run(cmd: list[str], timeout: int = 30) -> tuple[int, str, str]:
-    try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
-        return proc.returncode, proc.stdout, proc.stderr
-    except (OSError, subprocess.SubprocessError) as exc:
-        return 127, "", str(exc)
 
 
 def _readelf_needed(binary: Path) -> list[str]:
@@ -799,7 +787,7 @@ def profile_completeness_v2(profile: dict) -> dict:
     }
 
 
-def dump_profile(profile: dict, out: str | Path) -> Path:
+def dump_software_profile(profile: dict, out: str | Path) -> Path:
     path = Path(out)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(profile, ensure_ascii=False, indent=2), encoding="utf-8")

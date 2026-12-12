@@ -18,6 +18,7 @@ import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from .files import tail_text
 from .timeutil import now_iso
 
 __all__ = ["CommandRunner", "CommandResult", "CommandError", "now_iso", "which", "tail_text"]
@@ -25,19 +26,6 @@ __all__ = ["CommandRunner", "CommandResult", "CommandError", "now_iso", "which",
 
 def which(name: str) -> str | None:
     return shutil.which(name)
-
-
-def tail_text(path: str | Path, max_chars: int = 4000) -> str:
-    """读文件尾部，避免把整份构建日志读进内存。"""
-    p = Path(path)
-    if not p.exists():
-        return ""
-    size = p.stat().st_size
-    with p.open("rb") as fh:
-        if size > max_chars:
-            fh.seek(-max_chars, os.SEEK_END)
-        data = fh.read()
-    return data.decode("utf-8", errors="replace")
 
 
 @dataclass
@@ -178,9 +166,15 @@ class CommandRunner:
 
 
 def run_capture(
-    cmd: list[str], timeout: int = 30, env: dict | None = None
+    cmd: list[str],
+    timeout: int = 30,
+    env: dict | None = None,
+    cwd: str | Path | None = None,
 ) -> tuple[int, str, str]:
-    """轻量命令捕获（不走日志），用于 sudo/apt 预检这类短命令。"""
+    """轻量命令捕获（不走日志），用于 sudo/apt 预检这类短命令。
+
+    全包只有这里直接调用 subprocess；需要留痕的命令请用 CommandRunner.run。
+    """
     try:
         proc = subprocess.run(
             cmd,
@@ -189,6 +183,7 @@ def run_capture(
             timeout=timeout,
             check=False,
             env=env,
+            cwd=str(cwd) if cwd else None,
         )
         return proc.returncode, proc.stdout, proc.stderr
     except subprocess.TimeoutExpired as exc:

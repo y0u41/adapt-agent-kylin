@@ -18,6 +18,7 @@ from pathlib import Path
 
 from .audit_deps import audit_source
 from .differ import diff, load_kb
+from .files import sha256_file
 from .planner import build_plan
 from .profiler import profile_repo
 from .timeutil import now_iso as _now
@@ -295,14 +296,6 @@ def profile_headers(manifest: dict, mode: str) -> list[dict]:
     if mode not in profiles:
         raise KeyError("manifest 中没有 %s 配置" % mode)
     return list(profiles[mode].get("headers", []))
-
-
-def sha256_file(path: str | Path) -> str:
-    h = hashlib.sha256()
-    with Path(path).open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def _tool_version() -> str:

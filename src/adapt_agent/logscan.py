@@ -62,14 +62,3 @@ def first_errors(result: CommandResult, limit: int = 5) -> list[str]:
             if len(found) >= limit:
                 return found
     return found
-
-
-def summarize_failure(result: CommandResult) -> dict:
-    return {
-        "exit_code": result.exit_code,
-        "timed_out": result.timed_out,
-        "duration_s": result.duration_s,
-        "log": result.log,
-        "oom": is_oom(result),
-        "errors": first_errors(result),
-    }

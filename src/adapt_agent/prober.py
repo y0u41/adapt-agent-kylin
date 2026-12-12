@@ -10,20 +10,17 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 from dataclasses import asdict, dataclass, field
+from functools import partial
 from pathlib import Path
 
+from .apt import installed_packages
+from .files import read_text
+from .runner import run_capture
+from .sysinfo import disk_free_gb, mem_total_gb
 
-def run(cmd: list[str], timeout: int = 60) -> tuple[int, str, str]:
-    try:
-        proc = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=timeout, check=False
-        )
-        return proc.returncode, proc.stdout, proc.stderr
-    except (OSError, subprocess.SubprocessError) as exc:  # pragma: no cover - 平台相关
-        return 127, "", str(exc)
+run = partial(run_capture, timeout=60)
 
 
 @dataclass
@@ -44,27 +41,18 @@ class EnvSnapshot:
 
 def _read_first(paths: list[str]) -> str:
     for item in paths:
-        try:
-            text = Path(item).read_text(encoding="utf-8", errors="replace").strip()
-            if text:
-                return text
-        except OSError:
-            continue
+        text = read_text(item).strip()
+        if text:
+            return text
     return ""
 
 
 def _probe_apt() -> tuple[dict, str | None]:
     if shutil.which("dpkg-query") is None:
         return {}, "dpkg-query 不可用（非 Debian 系或未安装 dpkg）"
-    code, out, err = run(["dpkg-query", "-W", "-f=${Package}\t${Version}\n"])
-    if code != 0:
-        return {}, f"dpkg-query 失败: {err.strip()[:200]}"
-    packages: dict[str, str] = {}
-    for line in out.splitlines():
-        if "\t" not in line:
-            continue
-        name, _, version = line.partition("\t")
-        packages[name.strip()] = version.strip()
+    packages = installed_packages()
+    if not packages:
+        return {}, "dpkg-query 失败或无已安装包"
     return packages, None
 
 
@@ -126,19 +114,13 @@ def _probe_toolchain() -> dict:
 def _probe_resources() -> dict:
     """内存 / 磁盘 / CPU：用于报告里的环境证据，也解释了为什么用 -j2。"""
     out: dict = {"cpu_count": os.cpu_count() or 0}
-    try:
-        meminfo = Path("/proc/meminfo").read_text(encoding="utf-8", errors="replace")
-        found = re.search(r"MemTotal:\s+(\d+)\s+kB", meminfo)
-        if found:
-            out["mem_total_gb"] = round(int(found.group(1)) / 1024 / 1024, 1)
-    except OSError:
-        pass
+    mem = mem_total_gb()
+    if mem:
+        out["mem_total_gb"] = mem
     for label, path in (("disk_root_free_gb", "/"), ("disk_data_free_gb", "/data")):
-        try:
-            usage = shutil.disk_usage(path)
-            out[label] = round(usage.free / 1024 ** 3, 1)
-        except OSError:
-            continue
+        value = disk_free_gb(path)
+        if value:
+            out[label] = value
     return out
 
 

@@ -33,10 +33,10 @@ class FakePipe:
         self.kb = {}
         self.decisions = []
 
-    def _record_decision(self, action, target, evidence, expected, result="pending"):
+    def record_decision(self, action, target, evidence, expected, result="pending"):
         self.decisions.append((action, target, result))
 
-    def _apt_install(self, packages, log_name):
+    def apt_install(self, packages, log_name):
         raise AssertionError("不应装包")
 
 

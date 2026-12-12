@@ -6,6 +6,9 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from .files import load_json as _load_json
+from .report_table import table as _table
+from .sysinfo import pretty_os as _pretty_os
 
 
 def _completeness_summary(completeness: dict) -> str:
@@ -27,32 +30,11 @@ def _completeness_summary(completeness: dict) -> str:
         text += "，GUI 不适用"
     return text
 
-def _table(headers: list[str], rows: list[list], empty: str = "（无）") -> str:
-    if not rows:
-        return empty + "\n"
-    out = ["| " + " | ".join(headers) + " |", "|" + "|".join(["---"] * len(headers)) + "|"]
-    for row in rows:
-        out.append("| " + " | ".join(_cell(x) for x in row) + " |")
-    return "\n".join(out) + "\n"
 
 
 def _cell(value) -> str:
     text = str(value if value is not None else "")
     return text.replace("|", "\\|").replace("\n", " ").strip()
-
-
-def _load_json(path: Path, default):
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return default
-
-
-def _pretty_os(text: str) -> str:
-    import re
-
-    match = re.search(r'PRETTY_NAME="?([^"\n]+)', text or "")
-    return match.group(1).strip() if match else (text or "").splitlines()[0] if text else ""
 
 
 def _load_audit(path: Path) -> list[dict]:
