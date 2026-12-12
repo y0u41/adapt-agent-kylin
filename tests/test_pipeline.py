@@ -116,6 +116,7 @@ def test_can_resume_requires_input_hash_and_artifacts(tmp_path):
 def test_manifest_gate_reads_bootstrap_and_blocks_not_ready(tmp_path, monkeypatch):
     import pytest
 
+    from adapt_agent.detector import preflight
     from adapt_agent.env_manifest import build_manifest, dump_manifest
 
     src = tmp_path / "src"
@@ -132,11 +133,11 @@ def test_manifest_gate_reads_bootstrap_and_blocks_not_ready(tmp_path, monkeypatc
     opts = AdaptOptions(src=str(src), out=str(tmp_path / "min"))
 
     (boot / "bootstrap.json").write_text(json.dumps({"ready": True}), encoding="utf-8")
-    pipeline.AdaptPipeline(opts)._check_manifest_gate()
+    preflight.check_manifest_gate(pipeline.AdaptPipeline(opts))
 
     (boot / "bootstrap.json").write_text(json.dumps({"ready": False}), encoding="utf-8")
     with pytest.raises(RuntimeError, match="bootstrap 未通过"):
-        pipeline.AdaptPipeline(opts)._check_manifest_gate()
+        preflight.check_manifest_gate(pipeline.AdaptPipeline(opts))
 
 
 def test_run_capture_returns_partial_output_on_timeout():

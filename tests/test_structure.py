@@ -8,6 +8,10 @@ from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "adapt_agent"
 
+# 单体上限：报告渲染、命令重试这类内聚函数实测 88 行以内；新代码按 80 行要求。
+MAX_FUNCTION_LINES = 90
+MAX_MODULE_LINES = 850
+
 
 def _modules() -> list[Path]:
     return sorted(SRC.rglob("*.py"))
@@ -36,6 +40,23 @@ def test_layers_do_not_reach_into_pipeline_privates():
             continue
         hits = pattern.findall(path.read_text(encoding="utf-8"))
         assert not hits, "%s 访问了 pipeline 的私有成员：%s" % (path.name, hits)
+
+
+def test_functions_are_short():
+    for path in _modules():
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                length = node.end_lineno - node.lineno + 1
+                assert length <= MAX_FUNCTION_LINES, "%s:%s 函数 %s 有 %d 行" % (
+                    path.name, node.lineno, node.name, length
+                )
+
+
+def test_modules_are_bounded():
+    for path in _modules():
+        length = len(path.read_text(encoding="utf-8").splitlines())
+        assert length <= MAX_MODULE_LINES, "%s 有 %d 行" % (path.name, length)
 
 
 def test_top_level_symbol_names_are_unique():

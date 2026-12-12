@@ -28,6 +28,7 @@ from .apt import install as apt_install
 from .audit import LLMCallAudit
 from .decision_log import DecisionLog, load_rows, merge_rows
 from .detector import inspect_source, scan_source
+from .detector.preflight import check_manifest_gate
 from .differ import DiffResult, build_decisions, diff, dump_diff, load_kb
 from .engine import Engine
 from .files import hash_tree, sha256_file as _sha256
@@ -232,74 +233,6 @@ class AdaptPipeline:
             evidence="state.json#input_hash",
         )
 
-    def _manifest_candidates(self) -> list[Path]:
-        candidates: list[Path] = []
-        if self.opt.manifest:
-            candidates.append(Path(self.opt.manifest))
-        candidates.append(self.out.parent / "bootstrap" / "env-manifest.json")
-        candidates.append(self.out / "env-manifest.json")
-        return candidates
-
-    def _check_manifest_gate(self) -> None:
-        """bootstrap 门禁：没有通过校验的 env-manifest 就不允许构建。"""
-        manifest_path: Path | None
-        if self.opt.manifest:
-            manifest_path = Path(self.opt.manifest)
-            if not manifest_path.exists():
-                raise RuntimeError("指定的 env-manifest 不存在: %s" % manifest_path)
-        else:
-            manifest_path = next(
-                (p for p in self._manifest_candidates() if p.exists()), None
-            )
-        if manifest_path is None:
-            raise RuntimeError(
-                "缺少 env-manifest，拒绝构建。先运行：\n"
-                "  bash run.sh bootstrap --src %s --out %s"
-                % (self.src, self.out.parent / "bootstrap")
-            )
-        from .env_manifest import load_manifest, validate_manifest
-        from .verify_env import verify
-
-        manifest = load_manifest(manifest_path)
-        self.manifest_data = manifest
-        problems = validate_manifest(manifest)
-        if problems:
-            raise RuntimeError("env-manifest 校验失败：%s" % "；".join(problems))
-        expected_root = (manifest.get("source") or {}).get("root", "")
-        if expected_root and Path(expected_root).resolve() != self.src:
-            raise RuntimeError(
-                "env-manifest 对应源码 %s，与当前 %s 不一致；请重跑 bootstrap"
-                % (expected_root, self.src)
-            )
-
-        bootstrap_path = manifest_path.parent / "bootstrap.json"
-        if bootstrap_path.exists():
-            try:
-                bootstrap = json.loads(bootstrap_path.read_text(encoding="utf-8"))
-            except json.JSONDecodeError:
-                bootstrap = {}
-            if bootstrap and not bootstrap.get("ready", False):
-                raise RuntimeError(
-                    "bootstrap 未通过（%s）；先修复环境再构建" % bootstrap_path
-                )
-
-        mode = "full" if self.opt.feature_mode in {"full", "auto"} else "minimal"
-        result = verify(manifest, mode, src=self.src)
-        (self.out / "verify-env.json").write_text(
-            json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
-        self.state["manifest"] = {
-            "path": str(manifest_path),
-            "hash": manifest.get("manifest_hash", ""),
-            "tool_version": manifest.get("tool_version", ""),
-            "profile": mode,
-            "verify_ok": result.get("ok", False),
-        }
-        if not result.get("ok"):
-            raise RuntimeError(
-                "环境不满足 %s 构建：%s" % (mode, "；".join(result.get("failures", [])))
-            )
-
     @property
     def adapter(self):
         cached = getattr(self, "_adapter", None)
@@ -315,7 +248,7 @@ class AdaptPipeline:
         """启动前检查：目录、工具链、env-manifest 门禁与输入指纹。"""
         t0 = time.monotonic()
         if not self.opt.dry_run and not self.opt.allow_unverified:
-            self._check_manifest_gate()
+            check_manifest_gate(self)
         report = inspect_source(self.src, self.out)
         problems = report.problems
         warnings = report.warnings

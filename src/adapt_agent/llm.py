@@ -117,7 +117,7 @@ def _parse_json_content(content: str) -> dict:
     return value
 
 
-def _error_text(body: dict | str) -> str:
+def _error_text(body: dict | str | None) -> str:
     if isinstance(body, dict):
         error = body.get("error")
         if isinstance(error, dict):
@@ -148,6 +148,15 @@ def _default_transport(url: str, payload: dict, headers: dict, timeout: int) -> 
             return exc.code, raw
 
 
+def _parse_json_content_from(body: dict | str | None):
+    """从响应体里取 JSON；失败时返回异常对象，由调用方决定重试还是退出。"""
+    try:
+        assert isinstance(body, dict)
+        return _parse_json_content(body["choices"][0]["message"]["content"])
+    except (KeyError, IndexError, TypeError, ValueError, AssertionError) as exc:
+        return exc
+
+
 class LLMClient:
     def __init__(
         self,
@@ -159,6 +168,86 @@ class LLMClient:
         self.audit = audit
         self.transport = transport or _default_transport
         self.calls = 0
+
+    def _request(
+        self,
+        url: str,
+        payload: dict,
+        headers: dict,
+        timeout: int,
+        transport: Transport,
+    ) -> tuple[int, dict | str | None, str]:
+        """一次模型调用；异常统一转成错误文本，不让网络问题冒出去。"""
+        try:
+            status, body = transport(url, payload, headers, timeout)
+            return status, body, ""
+        except Exception as exc:  # noqa: BLE001 - 网络异常统一回退
+            return 0, None, "%s: %s" % (type(exc).__name__, exc)
+
+    def _record_call(
+        self,
+        call_id: str,
+        phase: str,
+        request_fields: list[str],
+        request_preview: str,
+        request_sha256: str,
+        status: str,
+        latency_ms: int,
+        attempts: int,
+        *,
+        response_summary: str = "",
+        tokens: dict | None = None,
+        fallback: bool = True,
+        error: str = "",
+    ) -> None:
+        if not self.audit:
+            return
+        self.audit.record(
+            call_id=call_id,
+            phase=phase,
+            request_fields=request_fields,
+            request_preview=request_preview,
+            request_sha256=request_sha256,
+            status=status,
+            latency_ms=latency_ms,
+            response_summary=response_summary[:300],
+            tokens=tokens or {"prompt": 0, "completion": 0},
+            fallback=fallback,
+            attempts=attempts,
+            error=error[:300],
+        )
+
+    def _success(self, call_id, phase, request_fields, preview, request_sha256,
+                 data: dict, usage: dict, attempts: int, latency: int) -> LLMResult:
+        self.calls += 1
+        tokens = {
+            "prompt": int(usage.get("prompt_tokens", 0) or 0),
+            "completion": int(usage.get("completion_tokens", 0) or 0),
+        }
+        self._record_call(
+            call_id, phase, request_fields, preview, request_sha256,
+            "ok", latency, attempts,
+            response_summary=json.dumps(data, ensure_ascii=False), tokens=tokens, fallback=False,
+        )
+        return LLMResult(
+            ok=True, data=data, status="ok", fallback=False,
+            call_id=call_id, latency_ms=latency, attempts=attempts, tokens=tokens,
+        )
+
+    def _failure(self, call_id, phase, request_fields, preview, request_sha256,
+                 last_error: str, last_status: str, attempts: int, latency: int) -> LLMResult:
+        self.calls += 1
+        clean_error, _ = redact(last_error, max_chars=300)
+        if self.config.api_key:
+            clean_error = clean_error.replace(self.config.api_key, "<redacted-key>")
+        self._record_call(
+            call_id, phase, request_fields, preview, request_sha256,
+            last_status, latency, attempts, error=clean_error,
+        )
+        return LLMResult(
+            ok=False, error=clean_error, status=last_status, fallback=True,
+            call_id=call_id, latency_ms=latency, attempts=attempts,
+        )
 
     def complete_json(
         self,
@@ -201,6 +290,7 @@ class LLMClient:
         preview_clean, redaction_counts = redact(request_preview)
         if self.audit:
             self.audit.add_redaction(redaction_counts)
+        request_sha256 = sha256_text(json.dumps(payload, sort_keys=True))
 
         last_error = ""
         last_status = "error"
@@ -208,57 +298,32 @@ class LLMClient:
         attempts = 0
         for attempt in range(1, self.config.retries + 2):
             attempts = attempt
-            try:
-                status_code, body = self.transport(url, payload, headers, self.config.timeout)
-            except Exception as exc:  # noqa: BLE001 - 网络异常统一回退
-                last_error = "%s: %s" % (type(exc).__name__, exc)
-                last_status = "timeout" if "timeout" in str(exc).lower() else "transport_error"
+            status_code, body, transport_error = self._request(
+                url, payload, headers, self.config.timeout, self.transport
+            )
+            if transport_error:
+                last_error = transport_error
+                last_status = "timeout" if "timeout" in transport_error.lower() else "transport_error"
                 if attempt <= self.config.retries:
                     time.sleep(self.config.backoff * attempt)
                     continue
                 break
 
             if 200 <= status_code < 300:
-                try:
-                    content = body["choices"][0]["message"]["content"]  # type: ignore[index]
-                    data = _parse_json_content(content)
-                except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError) as exc:
-                    last_error = "响应不是合法 JSON: %s" % exc
+                parsed = _parse_json_content_from(body)
+                if isinstance(parsed, Exception):
+                    last_error = "响应不是合法 JSON: %s" % parsed
                     last_status = "invalid_json"
                     if attempt <= self.config.retries:
                         time.sleep(self.config.backoff * attempt)
                         continue
                     break
-                latency = int((time.monotonic() - started) * 1000)
-                self.calls += 1
-                usage = body.get("usage", {}) if isinstance(body, dict) else {}
-                tokens = {
-                    "prompt": int(usage.get("prompt_tokens", 0) or 0),
-                    "completion": int(usage.get("completion_tokens", 0) or 0),
-                }
-                if self.audit:
-                    self.audit.record(
-                        call_id=call_id,
-                        phase=phase,
-                        request_fields=request_fields,
-                        request_preview=preview_clean,
-                        request_sha256=sha256_text(json.dumps(payload, sort_keys=True)),
-                        status="ok",
-                        latency_ms=latency,
-                        response_summary=json.dumps(data, ensure_ascii=False)[:300],
-                        tokens=tokens,
-                        fallback=False,
-                        attempts=attempts,
-                    )
-                return LLMResult(
-                    ok=True,
-                    data=data,
-                    status="ok",
-                    fallback=False,
-                    call_id=call_id,
-                    latency_ms=latency,
-                    attempts=attempts,
-                    tokens=tokens,
+                return self._success(
+                    call_id, phase, request_fields, preview_clean, request_sha256,
+                    parsed,
+                    body.get("usage", {}) if isinstance(body, dict) else {},
+                    attempts,
+                    int((time.monotonic() - started) * 1000),
                 )
 
             last_error = "HTTP %s: %s" % (status_code, _error_text(body))
@@ -268,31 +333,7 @@ class LLMClient:
                 continue
             break
 
-        latency = int((time.monotonic() - started) * 1000)
-        self.calls += 1
-        clean_error, _ = redact(last_error, max_chars=300)
-        if self.config.api_key:
-            clean_error = clean_error.replace(self.config.api_key, "<redacted-key>")
-        if self.audit:
-            self.audit.record(
-                call_id=call_id,
-                phase=phase,
-                request_fields=request_fields,
-                request_preview=preview_clean,
-                request_sha256=sha256_text(json.dumps(payload, sort_keys=True)),
-                status=last_status,
-                latency_ms=latency,
-                response_summary="",
-                fallback=True,
-                attempts=attempts,
-                error=clean_error,
-            )
-        return LLMResult(
-            ok=False,
-            error=clean_error,
-            status=last_status,
-            fallback=True,
-            call_id=call_id,
-            latency_ms=latency,
-            attempts=attempts,
+        return self._failure(
+            call_id, phase, request_fields, preview_clean, request_sha256,
+            last_error, last_status, attempts, int((time.monotonic() - started) * 1000),
         )

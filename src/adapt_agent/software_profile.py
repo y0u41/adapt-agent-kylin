@@ -338,25 +338,18 @@ def _first_paragraph(path: Path, limit: int = 240) -> str:
     return ""
 
 
-def _upstream_metadata(src: Path) -> dict:
-    """无 GUI 项目也能有画像：从 pkg-config / 构建脚本 / LICENSE / README 取元数据。
+def _add_license(licenses: list[str], value: str) -> None:
+    for part in value.split(" AND "):
+        part = part.strip()
+        if part and part not in licenses:
+            licenses.append(part)
 
-    顺序固定、每项记录来源文件，保证结果可追溯；取不到就留空，不猜。
-    """
-    meta = {"summary": "", "homepage": "", "license": "", "vendor": "", "sources": []}
-    sources: list[str] = []
-    licenses: list[str] = []
 
-    def add_license(value: str) -> None:
-        for part in value.split(" AND "):
-            part = part.strip()
-            if part and part not in licenses:
-                licenses.append(part)
-
+def _pc_metadata(src: Path, meta: dict, licenses: list[str], sources: list[str]) -> None:
+    """从 pkg-config 文件取摘要、主页与许可证。"""
     pc_files: list[Path] = []
     for pattern in ("*.pc.in", "*.pc"):
         pc_files.extend(sorted(src.rglob(pattern)))
-    # 根目录 / 浅层的 .pc 更能代表项目本身；contrib/ 里的子模块库排在后面。
     pc_files.sort(key=lambda path: (len(path.relative_to(src).parts), path.as_posix()))
     for path in pc_files[:6]:
         text = _read(path)
@@ -375,9 +368,12 @@ def _upstream_metadata(src: Path) -> dict:
         if m:
             detected = detect_license_from_text(m.group(1))
             if detected:
-                add_license(detected)
+                _add_license(licenses, detected)
                 sources.append(rel)
 
+
+def _build_metadata(src: Path, meta: dict, licenses: list[str], sources: list[str]) -> None:
+    """从 meson.build / configure.ac / CMakeLists.txt 取主页与许可证。"""
     meson_build = src / "meson.build"
     if meson_build.is_file():
         m = re.search(
@@ -388,7 +384,7 @@ def _upstream_metadata(src: Path) -> dict:
             values = re.findall(r"'([^']+)'", raw) or [raw.strip()]
             for value in values:
                 if value:
-                    add_license(value)
+                    _add_license(licenses, value)
                     sources.append("meson.build")
 
     configure_ac = src / "configure.ac"
@@ -405,15 +401,18 @@ def _upstream_metadata(src: Path) -> dict:
 
     cmake = src / "CMakeLists.txt"
     if not meta["homepage"] and cmake.is_file():
-        m = re.search(r"HOMEPAGE_URL\s+\"?([^\"\s)]+)", _read(cmake), re.I)
+        m = re.search(r"HOMEPAGE_URL\s*\"?([^\"\s)]+)", _read(cmake), re.I)
         if m:
             meta["homepage"] = m.group(1).strip()
             sources.append("CMakeLists.txt")
 
+
+def _readme_metadata(src: Path, meta: dict, licenses: list[str], sources: list[str]) -> None:
+    """从 LICENSE 与 README 补齐许可证、摘要和主页；取不到就留空。"""
     for path in _license_files(src):
         detected = detect_license_from_text(_read(path)[:6000])
         if detected and detected not in licenses:
-            add_license(detected)
+            _add_license(licenses, detected)
             sources.append(path.relative_to(src).as_posix())
 
     readme_text = ""
@@ -431,13 +430,22 @@ def _upstream_metadata(src: Path) -> dict:
             meta["summary"] = text
             sources.append(readme_name)
     if not meta["homepage"] and readme_text:
-        # URL 常被折到下一行，允许跨行但限制距离，避免抓到正文里更远的链接。
         m = re.search(r"(?is)home\s*page.{0,120}?(https?://[^\s<>`)]+)", readme_text)
         if m:
             meta["homepage"] = m.group(1).rstrip(").,;")
             sources.append(readme_name)
 
-    # meson 里常见的 "BSD" 是宽泛写法，正文已给出具体条款时不再重复列出。
+
+def _upstream_metadata(src: Path) -> dict:
+    """无 GUI 项目也能有画像：从 pkg-config / 构建脚本 / LICENSE / README 取元数据。"""
+    meta = {"summary": "", "homepage": "", "license": "", "vendor": "", "sources": []}
+    sources: list[str] = []
+    licenses: list[str] = []
+    _pc_metadata(src, meta, licenses, sources)
+    _build_metadata(src, meta, licenses, sources)
+    _readme_metadata(src, meta, licenses, sources)
+
+    # meson 里的 "BSD" 是宽泛写法，正文已给出具体条款时不再重复列出。
     for generic, variants in (
         ("BSD", ("BSD-2-Clause", "BSD-3-Clause")),
         ("GPL", ("GPL-2.0", "GPL-3.0")),
@@ -510,32 +518,14 @@ def _source_appdata(src: Path) -> dict:
     return {}
 
 
-def build_software_profile(
-    src: str | Path,
-    stage: str | Path,
-    artifact_report,
-    plan: dict,
-    env: dict | None = None,
-    binary_version: str = "",
-) -> dict:
-    src = Path(src)
-    stage = Path(stage)
-    env = env or {}
-    artifacts = artifact_report.to_dict() if hasattr(artifact_report, "to_dict") else artifact_report
-
-    package = detect_package_name(src)
-    version = detect_version(src)
+def _desktop_and_appdata(src: Path, stage: Path, package: str) -> tuple[dict, dict, Path | None]:
     desktop_path = _find_desktop(stage, src)
     appdata_path = _find_appdata(stage, src)
     desktop = parse_desktop(desktop_path) if desktop_path else {}
     appdata = parse_appdata(appdata_path) if appdata_path else {}
-    # 暂存树的 appdata 可能被裁剪；用源码里的补全元数据
-    source_appdata = _source_appdata(src)
-    for key, value in source_appdata.items():
+    for key, value in _source_appdata(src).items():
         if key not in {"file", "error"} and not appdata.get(key):
             appdata[key] = value
-
-    # .desktop.in 占位符替换
     if desktop.get("entry"):
         entry = dict(desktop["entry"])
         for key, value in list(entry.items()):
@@ -545,33 +535,30 @@ def build_software_profile(
                 .replace("@CMAKE_INSTALL_BINDIR@", "bin")
             )
         desktop["entry"] = entry
+    return desktop, appdata, desktop_path
 
-    binaries = [i for i in artifacts.get("items", []) if i.get("kind") == "binaries"]
-    libraries = [i for i in artifacts.get("items", []) if i.get("kind") == "libraries"]
-    main_binary = artifacts.get("main_binary") or (binaries[0]["path"] if binaries else "")
-    main_binary_abs = stage / main_binary if main_binary else None
-    runtime_target = main_binary_abs if main_binary_abs else _find_library(stage)
-    runtime = (
-        runtime_deps(runtime_target)
-        if runtime_target
-        else {"libraries": [], "needed": [], "missing": [], "packages": []}
-    )
-    if runtime_target and not main_binary:
-        runtime["kind"] = "library"
 
+def _ui_from(src: Path) -> tuple[list, list, list, list]:
     ui_files = sorted((src / "src").rglob("*.ui")) if (src / "src").exists() else []
-    ui_entries = [parse_ui(p) for p in ui_files[:UI_LIMIT]]
-    ui_windows = [w for e in ui_entries for w in e.get("windows", []) if w.get("class") in {"QMainWindow", "QDialog", "QWizard"}]
-    ui_actions = [a for e in ui_entries for a in e.get("actions", []) if a.get("text") or a.get("name")]
-    source_actions = parse_source_actions(src)
+    ui_entries = [parse_ui(path) for path in ui_files[:UI_LIMIT]]
+    windows = [
+        window for entry in ui_entries for window in entry.get("windows", [])
+        if window.get("class") in {"QMainWindow", "QDialog", "QWizard"}
+    ]
+    actions = [
+        action for entry in ui_entries for action in entry.get("actions", [])
+        if action.get("text") or action.get("name")
+    ]
+    return ui_files, ui_entries, windows, actions
 
+
+def _identity(src: Path, package: str, version: str, desktop: dict, appdata: dict,
+              upstream: dict, desktop_path: Path | None) -> dict:
     entry = desktop.get("entry", {}) if desktop else {}
     app_id = appdata.get("id") or (desktop_path.stem if desktop_path else package)
     if app_id.endswith(".desktop"):
         app_id = app_id[: -len(".desktop")]
-    upstream = _upstream_metadata(src)
-    size_kb, file_count = _dir_size(stage)
-    identity = {
+    return {
         "package": package,
         "id": app_id,
         "name": entry.get("Name") or appdata.get("name") or package,
@@ -588,6 +575,41 @@ def build_software_profile(
         "mimetypes": entry.get("MimeType", ""),
     }
 
+
+def build_software_profile(
+    src: str | Path,
+    stage: str | Path,
+    artifact_report,
+    plan: dict,
+    env: dict | None = None,
+    binary_version: str = "",
+) -> dict:
+    src = Path(src)
+    stage = Path(stage)
+    env = env or {}
+    artifacts = artifact_report.to_dict() if hasattr(artifact_report, "to_dict") else artifact_report
+    package = detect_package_name(src)
+    version = detect_version(src)
+    desktop, appdata, desktop_path = _desktop_and_appdata(src, stage, package)
+
+    binaries = [i for i in artifacts.get("items", []) if i.get("kind") == "binaries"]
+    libraries = [i for i in artifacts.get("items", []) if i.get("kind") == "libraries"]
+    main_binary = artifacts.get("main_binary") or (binaries[0]["path"] if binaries else "")
+    main_binary_abs = stage / main_binary if main_binary else None
+    runtime_target = main_binary_abs if main_binary_abs else _find_library(stage)
+    runtime = (
+        runtime_deps(runtime_target)
+        if runtime_target
+        else {"libraries": [], "needed": [], "missing": [], "packages": []}
+    )
+    if runtime_target and not main_binary:
+        runtime["kind"] = "library"
+
+    ui_files, ui_entries, windows, actions = _ui_from(src)
+    source_actions = parse_source_actions(src)
+    upstream = _upstream_metadata(src)
+    size_kb, file_count = _dir_size(stage)
+    identity = _identity(src, package, version, desktop, appdata, upstream, desktop_path)
     profile = {
         "schema_version": 1,
         "identity": identity,
@@ -595,30 +617,23 @@ def build_software_profile(
         "appdata": appdata,
         "binaries": [
             {
-                "path": b["path"],
-                "size": b.get("size", 0),
-                "sha256": b.get("sha256", ""),
-                "version_output": binary_version if b["path"] == main_binary else "",
+                "path": item["path"],
+                "size": item.get("size", 0),
+                "sha256": item.get("sha256", ""),
+                "version_output": binary_version if item["path"] == main_binary else "",
             }
-            for b in binaries
+            for item in binaries
         ],
-        "libraries": [i for i in artifacts.get("items", []) if i.get("kind") == "libraries"],
+        "libraries": libraries,
         "runtime": runtime,
-        "install": {
-            "size_kb": size_kb,
-            "files": file_count,
-            "root": str(stage),
-        },
-        "upstream": {
-            "sources": upstream["sources"],
-            "vendor": upstream["vendor"],
-        },
+        "install": {"size_kb": size_kb, "files": file_count, "root": str(stage)},
+        "upstream": {"sources": upstream["sources"], "vendor": upstream["vendor"]},
         "ui": {
             "source": "static",
             "files_scanned": len(ui_entries),
-            "windows": ui_windows[:UI_LIMIT],
+            "windows": windows[:UI_LIMIT],
             "menus": [m for e in ui_entries for m in e.get("menus", [])][:UI_LIMIT],
-            "actions": ui_actions[:ACTION_LIMIT],
+            "actions": actions[:ACTION_LIMIT],
             "widget_classes": _merge_counts([e.get("widget_classes", {}) for e in ui_entries]),
             "main_window_actions": source_actions,
             "note": "静态解析 .ui 与源码，未启动 GUI；运行时控件树留作增强项",
@@ -638,7 +653,7 @@ def build_software_profile(
         "evidence": {
             "repo_profile": "repo-profile.json",
             "artifacts": "artifacts.json",
-            "ui_files": [str(p.relative_to(src)).replace("\\", "/") for p in ui_files[:20]],
+            "ui_files": [str(path.relative_to(src)).replace("\\", "/") for path in ui_files[:20]],
         },
     }
     profile["completeness"] = profile_completeness(profile)

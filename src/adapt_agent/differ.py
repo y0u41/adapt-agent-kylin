@@ -73,15 +73,15 @@ def _lookup(kb: dict, name: str) -> dict | None:
     return None
 
 
-def diff(profile: RepoProfile, env: dict, kb: dict | None = None) -> DiffResult:
-    """把源码依赖与环境快照做差，分出阻塞/未知/可选三类。"""
-    kb = kb or load_kb()
-    apt_installed: dict[str, str] = env.get("apt", {})
-    pkg_config: dict[str, str] = env.get("pkg_config", {})
-
+def _diff_declared(
+    profile: RepoProfile,
+    apt_installed: dict[str, str],
+    pkg_config: dict[str, str],
+    kb: dict,
+) -> list[DiffItem]:
+    """比对源码声明的依赖与当前环境。"""
     items: list[DiffItem] = []
     seen: set[tuple[str, str]] = set()
-
     for dep in profile.find_packages:
         if (dep.name, dep.kind) in seen:
             continue
@@ -104,40 +104,18 @@ def diff(profile: RepoProfile, env: dict, kb: dict | None = None) -> DiffResult:
             continue
 
         apt_pkgs = list(entry.get("apt", []))
-        # 组件级映射：Qt5 COMPONENTS Svg → libqt5svg5-dev；X11 COMPONENTS Xi XTest → libxi-dev/libxtst-dev
         hints = kb.get("component_hints", {}).get(dep.name, {})
         for component in dep.components:
             apt_pkgs.extend(hints.get(component, []))
         apt_pkgs = list(dict.fromkeys(apt_pkgs))
-        installed = {p: apt_installed[p] for p in apt_pkgs if p in apt_installed}
-        missing = [p for p in apt_pkgs if p not in apt_installed]
-
-        status = "ok"
-        extra_notes = []
-        if missing:
-            status = "missing"
-        elif dep.version:
-            for module in entry.get("pkg_config", []):
-                current = pkg_config.get(module)
-                if not current:
-                    continue
-                if not (is_numeric_version(current) and is_numeric_version(dep.version)):
-                    # 版本不可比较时不下"偏低"的结论（v0.1 曾把描述词当版本，误报 version_low）
-                    extra_notes.append(
-                        "%s 的版本不是数字（%s），未参与比较" % (module, current)
-                    )
-                    continue
-                if version_lt(current, dep.version):
-                    status = "version_low"
-                    installed[module] = current
-
+        installed = {pkg: apt_installed[pkg] for pkg in apt_pkgs if pkg in apt_installed}
+        status, extra_notes = _version_status(dep, entry, apt_installed, pkg_config, apt_pkgs, installed)
         if not dep.required and status != "ok":
             status = "optional"
 
         base_note = entry.get("note", "") or extra_note
         if extra_notes:
             base_note = "；".join([base_note] + extra_notes) if base_note else "；".join(extra_notes)
-
         items.append(
             DiffItem(
                 name=dep.name,
@@ -150,23 +128,58 @@ def diff(profile: RepoProfile, env: dict, kb: dict | None = None) -> DiffResult:
                 evidence=evidence,
             )
         )
+    return items
 
-    for pkg in profile.debian_build_depends:
-        if pkg in apt_installed:
+
+def _version_status(dep, entry: dict, apt_installed: dict[str, str], pkg_config: dict[str, str],
+                    apt_pkgs: list[str], installed: dict) -> tuple[str, list[str]]:
+    """判断缺失与版本偏低；版本不可比较时不下结论。"""
+    missing = [pkg for pkg in apt_pkgs if pkg not in apt_installed]
+    if missing:
+        return "missing", []
+    if not dep.version:
+        return "ok", []
+    notes: list[str] = []
+    status = "ok"
+    for module in entry.get("pkg_config", []):
+        current = pkg_config.get(module)
+        if not current:
             continue
-        items.append(
-            DiffItem(
-                name=pkg,
-                source="debian",
-                status="missing",
-                apt=[pkg],
-                note="debian/control 声明的构建依赖",
-                evidence="debian/control",
-            )
+        if not (is_numeric_version(current) and is_numeric_version(dep.version)):
+            notes.append("%s 的版本不是数字（%s），未参与比较" % (module, current))
+            continue
+        if version_lt(current, dep.version):
+            status = "version_low"
+            installed[module] = current
+    return status, notes
+
+
+def _diff_debian(profile: RepoProfile, apt_installed: dict[str, str]) -> list[DiffItem]:
+    """debian/control 里的构建依赖单独比对。"""
+    return [
+        DiffItem(
+            name=pkg,
+            source="debian",
+            status="missing",
+            apt=[pkg],
+            note="debian/control 声明的构建依赖",
+            evidence="debian/control",
         )
+        for pkg in profile.debian_build_depends
+        if pkg not in apt_installed
+    ]
+
+
+def diff(profile: RepoProfile, env: dict, kb: dict | None = None) -> DiffResult:
+    """把源码依赖与环境快照做差，分出阻塞/未知/可选三类。"""
+    kb = kb or load_kb()
+    apt_installed: dict[str, str] = env.get("apt", {})
+    pkg_config: dict[str, str] = env.get("pkg_config", {})
+    items = _diff_declared(profile, apt_installed, pkg_config, kb)
+    items += _diff_debian(profile, apt_installed)
 
     order = {"missing": 0, "version_low": 1, "unknown": 2, "optional": 3, "ok": 4}
-    items.sort(key=lambda i: (order[i.status], i.name.lower()))
+    items.sort(key=lambda item: (order[item.status], item.name.lower()))
 
     summary = {
         "required_ok": sum(1 for i in items if i.status == "ok"),
