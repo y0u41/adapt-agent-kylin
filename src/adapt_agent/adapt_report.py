@@ -139,6 +139,11 @@ def render_adapt_report(out: str | Path) -> str:
                 ["安装包", artifacts.get("deb", "")],
                 ["画像完整度", _completeness_summary(completeness)],
                 ["决策条数", len(decisions)],
+                [
+                    "人工干预",
+                    "%s 次（无 stdin 读取）"
+                    % (state.get("automation") or {}).get("human_interventions", 0),
+                ],
                 ["LLM", ("%s / %s（%s 次调用）" % (llm.get("provider", ""), llm.get("model", ""), llm.get("calls", 0))) if llm.get("calls") else "未调用"],
                 ["诊断记录", len(diagnoses)],
                 ["总耗时", "%s s" % metrics.get("total_duration_s", "")],

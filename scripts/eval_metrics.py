@@ -156,11 +156,19 @@ def render_markdown(rows: list[dict], summary: dict) -> str:
     lines.append("")
     lines.append("```text")
     lines.append("决策数        %d" % summary["decisions"])
-    lines.append("决策回填率    %.1f%%" % (summary["backfill_rate"] * 100))
-    lines.append("证据完整率    %.1f%%" % (summary["evidence_rate"] * 100))
+    if summary["decisions"]:
+        lines.append("决策回填率    %.1f%%" % (summary["backfill_rate"] * 100))
+        lines.append("证据完整率    %.1f%%" % (summary["evidence_rate"] * 100))
+    else:
+        # 没有修复动作 ≠ 质量差；分母为 0 时显示 N/A，避免误读成 0%。
+        lines.append("决策回填率    N/A（本组无决策）")
+        lines.append("证据完整率    N/A（本组无决策）")
     lines.append("一次通过率    %.1f%%" % (summary["first_pass_rate"] * 100))
     lines.append("模型调用      %d 次，回退 %d 次" % (summary["llm_calls"], summary["llm_fallbacks"]))
-    lines.append("拒绝率        %.1f%%" % (summary["rejection_rate"] * 100))
+    if summary["llm_calls"]:
+        lines.append("拒绝率        %.1f%%" % (summary["rejection_rate"] * 100))
+    else:
+        lines.append("拒绝率        N/A（未调用模型）")
     lines.append("```")
     return "\n".join(lines) + "\n"
 

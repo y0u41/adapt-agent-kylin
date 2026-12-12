@@ -25,7 +25,7 @@
 | 一致性 | 与 `2026-12-10-rebuild` 对比：58 文件、Installed-Size、19 项 Depends、CMake 参数一致；manifest 哈希按 ADR-0015 预期变更 |
 | 引擎对照 | legacy vs next：0 差异（state/plan/verify/profile/report/decision-log） |
 | 发布轮 | v0.4.0 五项目 5/5、全部安装成功（`runs/2026-12-12-release/`） |
-| 单元测试 | 251 项，`pytest` 全绿；mypy 门禁通过 |
+| 单元测试 | 252 项，`pytest` 全绿；mypy 门禁通过 |
 
 ## 3. 环境状态
 

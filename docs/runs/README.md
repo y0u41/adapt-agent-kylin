@@ -46,6 +46,7 @@ docs/runs/
 | `2026-12-12-escalate/` | 两次真实失败：不支持构建系统、Meson 版本不足；均产出 `escalate.json` |
 | `2026-12-12-keepassxc-v04/` | v0.4 默认引擎在 `10-clean` 上复跑 KeePassXC：与 12-10 基线一致，检查点提前达成 |
 | `2026-12-12-release/` | **v0.4.0 发布轮**：五项目 5/5、全部安装成功；源码包哈希与 manifest 一并归档 |
+| `eval-metrics-v04.md` | v0.4 发布轮指标：5 次构建一次通过率 100%，无修复动作（回填/证据率标 N/A） |
 | `2026-12-12-engine-parity/` | legacy vs next 双引擎对照：0 差异（含 ldd 偶发与脚本过期断言的修复记录） |
 
 > 还原快照前必须先把证据搬出 VM（`/data/work` 在 VM 磁盘上，会被一并回滚）。

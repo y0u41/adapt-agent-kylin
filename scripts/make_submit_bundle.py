@@ -49,6 +49,7 @@ WHITELIST_FILES = [
     "docs/plans/通用化路线.md",
     "docs/runs/README.md",
     "docs/runs/eval-metrics.md",
+    "docs/runs/eval-metrics-v04.md",
     "docs/releases/v0.4.0.md",
 ]
 
