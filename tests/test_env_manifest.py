@@ -70,11 +70,17 @@ def test_manifest_rejects_tool_version_mismatch(tmp_path):
 
 
 def test_manifest_header_checks_cover_private_qt(tmp_path):
+    """KeePassXC 的项目专属检查项来自知识库，不再强加给所有项目。"""
     src = _make_repo(tmp_path)
     manifest = build_manifest(src)
     patterns = [h["pattern"] for h in manifest["profiles"]["full"]["headers"]]
-    assert any("qplatformnativeinterface.h" in p for p in patterns)
-    assert any("libusb-1.0/libusb.h" in p for p in patterns)
+    assert not any("qplatformnativeinterface.h" in p for p in patterns)
+
+    from adapt_agent import kb
+
+    checks = kb.headers_by_package()
+    assert any("qplatformnativeinterface.h" in p for p in checks["qtbase5-private-dev"])
+    assert any("libusb-1.0/libusb.h" in p for p in checks["libusb-1.0-0-dev"])
 
 
 def test_manifest_is_json_serializable(tmp_path):

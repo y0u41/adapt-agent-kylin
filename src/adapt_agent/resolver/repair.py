@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from .. import kb as knowledge
 from .packages import MISSING_DEP_PATTERNS, kb_lookup
 
 if TYPE_CHECKING:
@@ -31,9 +32,10 @@ def repair_configure(pipe: "AdaptPipeline", result, cmake_args: list[str]) -> bo
     for pattern in MISSING_DEP_PATTERNS:
         names.extend(pattern.findall(text))
     packages: list[str] = []
-    # YubiKey 内置 ykcore 的 libusb 检查不是 find_package，单独兜底
-    if "libusb-1.0 dev package required" in text:
-        packages.append("libusb-1.0-0-dev")
+    # 某些项目的内置依赖不走 find_package，用知识库里的错误文本规则兜底。
+    for rule in knowledge.load().get("error_rules", []):
+        if rule.get("pattern") and rule["pattern"] in text:
+            packages.append(rule["package"])
     for name in dict.fromkeys(names):
         entry = kb_lookup(pipe.kb, name)
         if entry:

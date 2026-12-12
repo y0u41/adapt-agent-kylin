@@ -17,6 +17,7 @@ from fnmatch import fnmatch
 from functools import partial
 from pathlib import Path
 
+from . import kb as knowledge
 from .files import read_text
 from .profiler import profile_repo
 
@@ -33,65 +34,6 @@ INCLUDE_RE = re.compile(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]')
 
 # 外部头文件 → apt 包 + 头文件检查模式。
 # 只收录能明确归因的系统第三方头；工程内部头不匹配。
-HEADER_PACKAGES: dict[str, dict] = {
-    "botan-2/": {
-        "package": "libbotan-2-dev",
-        "header": "/usr/include/botan-2/botan/botan.h",
-    },
-    "argon2.h": {
-        "package": "libargon2-dev",
-        "header": "/usr/include/argon2.h",
-    },
-    "minizip/": {
-        "package": "libminizip-dev",
-        "header": "/usr/include/minizip/unzip.h",
-    },
-    "qrencode.h": {
-        "package": "libqrencode-dev",
-        "header": "/usr/include/qrencode.h",
-    },
-    "winscard.h": {
-        "package": "libpcsclite-dev",
-        "header": "/usr/include/PCSC/winscard.h",
-    },
-    "pcsclite.h": {
-        "package": "libpcsclite-dev",
-        "header": "/usr/include/PCSC/pcsclite.h",
-    },
-    "libusb.h": {
-        "package": "libusb-1.0-0-dev",
-        "header": "/usr/include/libusb-1.0/libusb.h",
-    },
-    "qpa/qplatformnativeinterface.h": {
-        "package": "qtbase5-private-dev",
-        "header": "/usr/include/*/qt5/QtGui/*/QtGui/qpa/qplatformnativeinterface.h",
-    },
-    "X11/": {
-        "package": "libx11-dev",
-        "header": "/usr/include/X11/Xlib.h",
-    },
-    "X11/extensions/XTest.h": {
-        "package": "libxtst-dev",
-        "header": "/usr/include/X11/extensions/XTest.h",
-    },
-    "X11/extensions/XInput2.h": {
-        "package": "libxi-dev",
-        "header": "/usr/include/X11/extensions/XInput2.h",
-    },
-    "readline/": {
-        "package": "libreadline-dev",
-        "header": "/usr/include/readline/readline.h",
-    },
-    "zlib.h": {
-        "package": "zlib1g-dev",
-        "header": "/usr/include/zlib.h",
-    },
-    "openssl/": {
-        "package": "libssl-dev",
-        "header": "/usr/include/openssl/ssl.h",
-    },
-}
-
 # 构建目录里常见的第三方内嵌目录；命中时提示需要额外审计。
 THIRDPARTY_DIRS = ("thirdparty", "3rdparty", "ext", "vendor", "src/thirdparty", "src/3rdparty")
 
@@ -115,10 +57,7 @@ def _walk_sources(root: Path) -> list[Path]:
 
 def _match_header(header: str) -> dict | None:
     """最长前缀优先，避免 X11/extensions/XTest.h 被 X11/ 抢先匹配。"""
-    for key in sorted(HEADER_PACKAGES, key=len, reverse=True):
-        if header == key or header.startswith(key):
-            return HEADER_PACKAGES[key]
-    return None
+    return knowledge.header_entry(header)
 
 
 def scan_includes(root: Path) -> list[dict]:
@@ -170,10 +109,11 @@ def scan_thirdparty(root: Path) -> list[dict]:
 
 
 def _feature_options(profile) -> list[dict]:
+    prefix = knowledge.project_for_root(profile.root).get("feature_prefix", "")
     return [
         {"name": opt["name"], "default": opt.get("default") or "", "file": opt.get("file", "")}
         for opt in profile.cmake_options
-        if str(opt.get("name", "")).startswith("WITH_XC_")
+        if prefix and str(opt.get("name", "")).startswith(prefix)
     ]
 
 
@@ -189,7 +129,8 @@ def audit_source(src: str | Path) -> dict:
         hidden_packages.setdefault(item["package"], item["header"])
     for entry in thirdparty:
         if "ykcore" in entry["path"] or (root / "src" / "ykcore").is_dir():
-            hidden_packages.setdefault("libusb-1.0-0-dev", HEADER_PACKAGES["libusb.h"]["header"])
+            libusb = knowledge.header_entry("libusb.h") or {}
+        hidden_packages.setdefault(libusb["package"], libusb["header"])
 
     declares = sorted(
         {

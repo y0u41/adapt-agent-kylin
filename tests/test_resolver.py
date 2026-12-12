@@ -50,6 +50,17 @@ def test_repair_configure_disables_coverage():
     assert pipe.decisions == [("set_cmake_option", "WITH_COVERAGE=OFF", "pending")]
 
 
+def test_repair_configure_uses_kb_error_rules():
+    from types import SimpleNamespace
+
+    pipe = FakePipe()
+    pipe.apt_install = lambda packages, log_name: SimpleNamespace(ok=True)
+    result = SimpleNamespace(tail="libusb-1.0 dev package required")
+
+    assert repair_configure(pipe, result, []) is True
+    assert pipe.decisions == [("install_package", "libusb-1.0-0-dev", "ok")]
+
+
 def test_install_dependencies_dry_run_skips():
     from adapt_agent.resolver import install_dependencies
 

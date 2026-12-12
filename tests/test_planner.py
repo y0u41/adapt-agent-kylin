@@ -19,26 +19,24 @@ def _env():
     }
 
 
-def test_minimal_plan_closes_optional_features(tmp_path):
+def test_minimal_plan_has_no_project_specific_flags(tmp_path):
+    """未在知识库登记的项目不应用 KeePassXC 的开关。"""
     profile = profile_repo(make_repo(tmp_path))
     result = diff(profile, _env())
     plan = build_plan(profile, result, feature_mode="minimal")
     args = " ".join(plan.cmake_args)
-    assert "-DWITH_TESTS=OFF" in args
-    assert "-DWITH_XC_DOCS=OFF" in args
-    assert "-DWITH_XC_AUTOTYPE=OFF" in args
-    assert any(d["option"] == "WITH_XC_AUTOTYPE" for d in plan.disabled_features)
+    assert "-DCMAKE_BUILD_TYPE=Release" in args
+    assert "WITH_XC" not in args
+    assert plan.disabled_features == []
     assert "zlib1g-dev" in plan.install_packages
 
 
-def test_full_plan_opens_all(tmp_path):
+def test_full_plan_has_no_project_specific_flags(tmp_path):
     profile = profile_repo(make_repo(tmp_path))
     result = diff(profile, _env())
     plan = build_plan(profile, result, feature_mode="full")
-    assert "-DWITH_XC_ALL=ON" in plan.cmake_args
-    assert "WITH_XC_KEESHARE" in plan.enabled_features
-    # full 模式应把可选依赖也放进安装计划
-    assert "libquazip5-dev" in plan.install_packages
+    assert "-DWITH_XC_ALL=ON" not in plan.cmake_args
+    assert plan.enabled_features == []
 
 
 def test_unknown_lowers_confidence(tmp_path):

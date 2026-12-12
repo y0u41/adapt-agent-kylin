@@ -59,6 +59,14 @@ def test_modules_are_bounded():
         assert length <= MAX_MODULE_LINES, "%s 有 %d 行" % (path.name, length)
 
 
+def test_package_names_live_only_in_the_kb():
+    """包名一旦散落到代码里，就会出现第二份需要同步的知识库。"""
+    literal = re.compile(r"[\"'](?:lib[a-z0-9.+-]+-dev|qtbase5[a-z-]*|qttools5[a-z-]*)[\"']")
+    for path in _modules():
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            assert not literal.search(line), "%s:%d 写死了包名" % (path.name, lineno)
+
+
 def test_top_level_symbol_names_are_unique():
     owners: dict[str, str] = {}
     for path in _modules():

@@ -16,53 +16,11 @@ import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from . import kb as knowledge
 from .differ import DiffResult
 from .profiler import RepoProfile
 
 SCHEMA_VERSION = 1
-
-# CMake 特性开关 → 需要的 find_package 依赖。
-# 依赖缺失且该依赖是可选时，关闭特性比硬装更可控。
-FEATURE_DEPS: dict[str, set[str]] = {
-    # KeePassXC 2.7.4 的实际依赖（已核对 CMakeLists）：
-    "WITH_XC_KEESHARE": {"Minizip"},
-    "WITH_XC_YUBIKEY": {"PCSC"},
-    "WITH_XC_AUTOTYPE": {"X11", "Qt5X11Extras"},
-    "WITH_XC_X11": {"X11", "Qt5X11Extras"},
-    # 以下特性只依赖 Qt 模块，不需要额外 apt 包
-    "WITH_XC_BROWSER": set(),
-    "WITH_XC_SSHAGENT": set(),
-    "WITH_XC_FDOSECRETS": set(),
-    "WITH_XC_NETWORKING": set(),
-    "WITH_XC_UPDATECHECK": set(),
-}
-
-# 默认构建（上游默认）：AutoType / X11 / UpdateCheck 开，其余可选特性关。
-DEFAULT_ON_FEATURES = {"WITH_XC_AUTOTYPE", "WITH_XC_X11", "WITH_XC_UPDATECHECK"}
-
-# minimal：只保留能稳定编译的核心。
-MINIMAL_OFF_FEATURES = {
-    "WITH_XC_X11",
-    "WITH_XC_AUTOTYPE",
-    "WITH_XC_NETWORKING",
-    "WITH_XC_UPDATECHECK",
-    "WITH_XC_BROWSER",
-    "WITH_XC_YUBIKEY",
-    "WITH_XC_SSHAGENT",
-    "WITH_XC_KEESHARE",
-    "WITH_XC_FDOSECRETS",
-}
-
-BUILD_TOOLS = [
-    "cmake",
-    "ninja-build",
-    "gcc",
-    "g++",
-    "pkg-config",
-    "dpkg-dev",
-    "desktop-file-utils",
-]
-
 
 @dataclass
 class BuildPlan:
@@ -102,15 +60,20 @@ def _guard_by_name(profile: RepoProfile) -> dict[str, str]:
     return out
 
 
-def _guard_disabled(guard: str, disabled: set[str], enabled: set[str], name: str) -> bool:
-    """依赖是否被本次关闭的特性守卫。"""
-    if name in {"X11", "Qt5X11Extras"} and disabled & {"WITH_XC_X11", "WITH_XC_AUTOTYPE"}:
-        return True
-    for option in re.findall(r"WITH_XC_[A-Z0-9_]+", guard or ""):
+def _guard_disabled(
+    guard: str,
+    disabled: set[str],
+    enabled: set[str],
+    name: str,
+    project: dict,
+) -> bool:
+    """依赖是否被本次关闭的特性守卫；守卫关系来自知识库。"""
+    features = project.get("features", {})
+    for option in project.get("guard_groups", {}).get(name, []):
         if option in disabled:
             return True
-        # 默认关闭/本次未启用的特性，不应为它装依赖
-        if option in FEATURE_DEPS and option not in enabled:
+    for option in re.findall(r"[A-Z][A-Z0-9_]{3,}", guard or ""):
+        if option in disabled or (option in features and option not in enabled):
             return True
     return False
 
@@ -131,17 +94,17 @@ def _initial_install_plan(
     diff_result: DiffResult,
     feature_mode: str,
     extra_packages: list[str] | None,
+    project: dict,
 ) -> set[str]:
-    """从差异结果和通用构建工具得到初始安装清单。"""
-    required = _dep_required(profile)
+    """从差异结果、构建工具和项目知识得到初始安装清单。"""
     install = set(diff_result.summary.get("install_plan", []))
     if feature_mode in {"full", "auto"}:
-        install.update(_missing_optional_apt(diff_result, required))
-    install.update(BUILD_TOOLS)
+        install.update(_missing_optional_apt(diff_result, _dep_required(profile)))
+    install.update(knowledge.build_tools())
     if any(dep.name == "Qt5" for dep in profile.find_packages):
-        install.add("libqt5svg5-dev")
+        install.update(project.get("qt_packages", []))
     if feature_mode in {"full", "auto"}:
-        install.add("libusb-1.0-0-dev")
+        install.update(project.get("auto_packages", []))
     if extra_packages:
         install.update(extra_packages)
     return install
@@ -151,40 +114,35 @@ def _feature_settings(
     profile: RepoProfile,
     diff_result: DiffResult,
     feature_mode: str,
+    project: dict,
 ) -> tuple[list[str], list[dict], list[str]]:
-    """根据特性模式给出 CMake 参数、关闭项与启用项。"""
+    """根据特性模式和项目知识给出 CMake 参数、关闭项与启用项。"""
     installed = _installed_dep_names(diff_result)
     declared = {item.name for item in diff_result.items}
     disabled: list[dict] = []
     enabled: list[str] = []
-    args = [
-        "-G", "Ninja",
-        "-DCMAKE_BUILD_TYPE=Release",
-        "-DWITH_TESTS=OFF",
-        "-DWITH_XC_DOCS=OFF",
-    ]
+    features = project.get("features", {})
+    args = ["-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release"] + list(project.get("cmake_args", []))
     if feature_mode == "full":
-        args.append("-DWITH_XC_ALL=ON")
-        return args, disabled, sorted(FEATURE_DEPS)
+        args.extend(project.get("full_args", []))
+        return args, disabled, sorted(features)
 
     if feature_mode == "minimal":
-        for feature in sorted(MINIMAL_OFF_FEATURES):
+        for feature in sorted(project.get("minimal_off", [])):
             args.append("-D%s=OFF" % feature)
             disabled.append({"option": feature, "reason": "minimal 模式只保留核心构建"})
         return args, disabled, enabled
 
-    for feature, deps in FEATURE_DEPS.items():
+    default_on = set(project.get("default_on", []))
+    for feature, deps in features.items():
         missing = sorted(d for d in deps if d in declared and d not in installed)
-        if feature in DEFAULT_ON_FEATURES:
+        if feature in default_on:
             if not missing:
                 enabled.append(feature)
             else:
                 args.append("-D%s=OFF" % feature)
                 disabled.append(
-                    {
-                        "option": feature,
-                        "reason": "依赖未满足：%s" % "、".join(missing),
-                    }
+                    {"option": feature, "reason": "依赖未满足：%s" % "、".join(missing)}
                 )
             continue
         if feature_mode == "auto" and deps and not missing:
@@ -192,10 +150,7 @@ def _feature_settings(
             enabled.append(feature)
         elif feature_mode == "auto" and deps:
             disabled.append(
-                {
-                    "option": feature,
-                    "reason": "可选特性，依赖未满足：%s" % "、".join(missing),
-                }
+                {"option": feature, "reason": "可选特性，依赖未满足：%s" % "、".join(missing)}
             )
     return args, disabled, enabled
 
@@ -206,13 +161,14 @@ def _discard_guarded_packages(
     install: set[str],
     disabled: list[dict],
     enabled: list[str],
+    project: dict,
 ) -> None:
     """关闭某项特性后，不再为它安装依赖。"""
     disabled_options = {item["option"] for item in disabled}
     guards = _guard_by_name(profile)
     for item in diff_result.items:
         if _guard_disabled(
-            guards.get(item.name, ""), disabled_options, set(enabled), item.name
+            guards.get(item.name, ""), disabled_options, set(enabled), item.name, project
         ):
             for pkg in item.apt:
                 install.discard(pkg)
@@ -251,11 +207,12 @@ def build_plan(
     if feature_mode not in {"minimal", "default", "full", "auto"}:
         raise ValueError("feature_mode 必须是 minimal/default/full/auto")
 
-    install = _initial_install_plan(profile, diff_result, feature_mode, extra_packages)
-    cmake_args, disabled, enabled = _feature_settings(profile, diff_result, feature_mode)
-    if {"WITH_XC_X11", "WITH_XC_AUTOTYPE"} & set(enabled):
-        install.add("qtbase5-private-dev")
-    _discard_guarded_packages(profile, diff_result, install, disabled, enabled)
+    project = knowledge.project_for_root(profile.root)
+    install = _initial_install_plan(profile, diff_result, feature_mode, extra_packages, project)
+    cmake_args, disabled, enabled = _feature_settings(profile, diff_result, feature_mode, project)
+    for feature in enabled:
+        install.update(project.get("feature_packages", {}).get(feature, []))
+    _discard_guarded_packages(profile, diff_result, install, disabled, enabled, project)
 
     unknown = [
         {"name": item.name, "evidence": item.evidence, "note": item.note}

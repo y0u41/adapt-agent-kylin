@@ -1345,5 +1345,214 @@
       "catch2"
     ],
     "rejected_reason": "麒麟源缺少该包，未写入知识库"
-  }
+  },
+  "headers": {
+    "@package:qtbase5-dev:0": {
+      "package": "qtbase5-dev",
+      "header": "/usr/include/*/qt5/QtCore/qglobal.h"
+    },
+    "@package:qttools5-dev:1": {
+      "package": "qttools5-dev",
+      "header": "/usr/include/*/qt5/QtHelp/*.h"
+    },
+    "@package:libqt5svg5-dev:2": {
+      "package": "libqt5svg5-dev",
+      "header": "/usr/include/*/qt5/QtSvg/*.h"
+    },
+    "@package:libqt5x11extras5-dev:3": {
+      "package": "libqt5x11extras5-dev",
+      "header": "/usr/include/*/qt5/QtX11Extras/*.h"
+    },
+    "qpa/qplatformnativeinterface.h": {
+      "package": "qtbase5-private-dev",
+      "header": "/usr/include/*/qt5/QtGui/*/QtGui/qpa/qplatformnativeinterface.h"
+    },
+    "botan-2/": {
+      "package": "libbotan-2-dev",
+      "header": "/usr/include/botan-2/botan/botan.h"
+    },
+    "argon2.h": {
+      "package": "libargon2-dev",
+      "header": "/usr/include/argon2.h"
+    },
+    "zlib.h": {
+      "package": "zlib1g-dev",
+      "header": "/usr/include/zlib.h"
+    },
+    "minizip/": {
+      "package": "libminizip-dev",
+      "header": "/usr/include/minizip/unzip.h"
+    },
+    "qrencode.h": {
+      "package": "libqrencode-dev",
+      "header": "/usr/include/qrencode.h"
+    },
+    "winscard.h": {
+      "package": "libpcsclite-dev",
+      "header": "/usr/include/PCSC/winscard.h"
+    },
+    "pcsclite.h": {
+      "package": "libpcsclite-dev",
+      "header": "/usr/include/PCSC/pcsclite.h"
+    },
+    "libusb.h": {
+      "package": "libusb-1.0-0-dev",
+      "header": "/usr/include/libusb-1.0/libusb.h"
+    },
+    "X11/": {
+      "package": "libx11-dev",
+      "header": "/usr/include/X11/Xlib.h"
+    },
+    "X11/extensions/XInput2.h": {
+      "package": "libxi-dev",
+      "header": "/usr/include/X11/extensions/XInput2.h"
+    },
+    "X11/extensions/XTest.h": {
+      "package": "libxtst-dev",
+      "header": "/usr/include/X11/extensions/XTest.h"
+    },
+    "readline/": {
+      "package": "libreadline-dev",
+      "header": "/usr/include/readline/readline.h"
+    },
+    "openssl/": {
+      "package": "libssl-dev",
+      "header": "/usr/include/openssl/ssl.h"
+    },
+    "@package:libgcrypt20-dev:4": {
+      "package": "libgcrypt20-dev",
+      "header": "/usr/include/gcrypt.h"
+    },
+    "@package:libmicrohttpd-dev:5": {
+      "package": "libmicrohttpd-dev",
+      "header": "/usr/include/microhttpd.h"
+    },
+    "microhttpd.h": {
+      "package": "libmicrohttpd-dev",
+      "header_check": ""
+    }
+  },
+  "libraries": {
+    "X11": "libx11-dev",
+    "Xi": "libxi-dev",
+    "Xtst": "libxtst-dev",
+    "argon2": "libargon2-dev",
+    "botan-2": "libbotan-2-dev",
+    "crypto": "libssl-dev",
+    "microhttpd": "libmicrohttpd-dev",
+    "minizip": "libminizip-dev",
+    "pcsclite": "libpcsclite-dev",
+    "qrencode": "libqrencode-dev",
+    "readline": "libreadline-dev",
+    "ssl": "libssl-dev",
+    "z": "zlib1g-dev"
+  },
+  "build_tools": [
+    "cmake",
+    "ninja-build",
+    "gcc",
+    "g++",
+    "pkg-config",
+    "dpkg-dev",
+    "desktop-file-utils"
+  ],
+  "projects": {
+    "keepassxc": {
+      "cmake_args": [
+        "-DWITH_TESTS=OFF",
+        "-DWITH_XC_DOCS=OFF"
+      ],
+      "full_args": [
+        "-DWITH_XC_ALL=ON"
+      ],
+      "features": {
+        "WITH_XC_AUTOTYPE": [
+          "Qt5X11Extras",
+          "X11"
+        ],
+        "WITH_XC_BROWSER": [],
+        "WITH_XC_FDOSECRETS": [],
+        "WITH_XC_KEESHARE": [
+          "Minizip"
+        ],
+        "WITH_XC_NETWORKING": [],
+        "WITH_XC_SSHAGENT": [],
+        "WITH_XC_UPDATECHECK": [],
+        "WITH_XC_X11": [
+          "Qt5X11Extras",
+          "X11"
+        ],
+        "WITH_XC_YUBIKEY": [
+          "PCSC"
+        ]
+      },
+      "default_on": [
+        "WITH_XC_AUTOTYPE",
+        "WITH_XC_UPDATECHECK",
+        "WITH_XC_X11"
+      ],
+      "minimal_off": [
+        "WITH_XC_AUTOTYPE",
+        "WITH_XC_BROWSER",
+        "WITH_XC_FDOSECRETS",
+        "WITH_XC_KEESHARE",
+        "WITH_XC_NETWORKING",
+        "WITH_XC_SSHAGENT",
+        "WITH_XC_UPDATECHECK",
+        "WITH_XC_X11",
+        "WITH_XC_YUBIKEY"
+      ],
+      "qt_packages": [
+        "libqt5svg5-dev"
+      ],
+      "auto_packages": [
+        "libusb-1.0-0-dev"
+      ],
+      "feature_packages": {
+        "WITH_XC_X11": [
+          "qtbase5-private-dev"
+        ],
+        "WITH_XC_AUTOTYPE": [
+          "qtbase5-private-dev"
+        ]
+      },
+      "guard_groups": {
+        "X11": [
+          "WITH_XC_X11",
+          "WITH_XC_AUTOTYPE"
+        ],
+        "Qt5X11Extras": [
+          "WITH_XC_X11",
+          "WITH_XC_AUTOTYPE"
+        ]
+      },
+      "manifest_extra_packages": [
+        "qtbase5-dev",
+        "qtbase5-dev-tools",
+        "qttools5-dev",
+        "qttools5-dev-tools",
+        "libqt5svg5-dev",
+        "libqt5x11extras5-dev",
+        "qtbase5-private-dev",
+        "libbotan-2-dev",
+        "libargon2-dev",
+        "zlib1g-dev",
+        "libminizip-dev",
+        "libqrencode-dev",
+        "libpcsclite-dev",
+        "libusb-1.0-0-dev",
+        "libx11-dev",
+        "libxi-dev",
+        "libxtst-dev",
+        "libreadline-dev"
+      ],
+      "feature_prefix": "WITH_XC_"
+    }
+  },
+  "error_rules": [
+    {
+      "pattern": "libusb-1.0 dev package required",
+      "package": "libusb-1.0-0-dev"
+    }
+  ]
 }

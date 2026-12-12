@@ -16,6 +16,7 @@ import json
 import re
 from pathlib import Path
 
+from . import kb as knowledge
 from .audit_deps import audit_source
 from .differ import diff, load_kb
 from .files import sha256_file
@@ -45,56 +46,10 @@ BUILD_SYSTEM_TOOL_PACKAGES: dict[str, tuple[str, ...]] = {
     "make": (),
 }
 
-# 依赖知识库之外的 Qt/系统开发包。它们不会出现在 find_package 里，
-# 但 full 模式编译实际需要（已在 12-08 的 VM 实测中验证）。
-FULL_EXTRA_PACKAGES = [
-    "qtbase5-dev",
-    "qtbase5-dev-tools",
-    "qttools5-dev",
-    "qttools5-dev-tools",
-    "libqt5svg5-dev",
-    "libqt5x11extras5-dev",
-    "qtbase5-private-dev",
-    "libbotan-2-dev",
-    "libargon2-dev",
-    "zlib1g-dev",
-    "libminizip-dev",
-    "libqrencode-dev",
-    "libpcsclite-dev",
-    "libusb-1.0-0-dev",
-    "libx11-dev",
-    "libxi-dev",
-    "libxtst-dev",
-    "libreadline-dev",
-]
+# 头文件检查模式由 deps-kb.json 统一提供，不再在代码里维护第二份映射。
 
 # 包 → 头文件检查模式（glob）。用于在编译前确认开发包真的装上了。
-PACKAGE_HEADERS: dict[str, list[str]] = {
-    "qtbase5-dev": ["/usr/include/*/qt5/QtCore/qglobal.h"],
-    "qtbase5-dev-tools": [],
-    "qttools5-dev": ["/usr/include/*/qt5/QtHelp/*.h"],
-    "qttools5-dev-tools": [],
-    "libqt5svg5-dev": ["/usr/include/*/qt5/QtSvg/*.h"],
-    "libqt5x11extras5-dev": ["/usr/include/*/qt5/QtX11Extras/*.h"],
-    "qtbase5-private-dev": [
-        "/usr/include/*/qt5/QtGui/*/QtGui/qpa/qplatformnativeinterface.h"
-    ],
-    "libbotan-2-dev": ["/usr/include/botan-2/botan/botan.h"],
-    "libargon2-dev": ["/usr/include/argon2.h"],
-    "zlib1g-dev": ["/usr/include/zlib.h"],
-    "libminizip-dev": ["/usr/include/minizip/unzip.h"],
-    "libqrencode-dev": ["/usr/include/qrencode.h"],
-    "libpcsclite-dev": ["/usr/include/PCSC/winscard.h", "/usr/include/PCSC/pcsclite.h"],
-    "libusb-1.0-0-dev": ["/usr/include/libusb-1.0/libusb.h"],
-    "libx11-dev": ["/usr/include/X11/Xlib.h"],
-    "libxi-dev": ["/usr/include/X11/extensions/XInput2.h"],
-    "libxtst-dev": ["/usr/include/X11/extensions/XTest.h"],
-    "libreadline-dev": ["/usr/include/readline/readline.h"],
-    "libssl-dev": ["/usr/include/openssl/ssl.h"],
-    "libgcrypt20-dev": ["/usr/include/gcrypt.h"],
-    "libmicrohttpd-dev": ["/usr/include/microhttpd.h"],
-    "libboost-dev": [],
-}
+PACKAGE_HEADERS: dict[str, list[str]] = knowledge.headers_by_package()
 
 # 命令名 → 说明。构建链路会直接调用它们。
 BASE_COMMANDS = [
@@ -191,7 +146,7 @@ def build_manifest(
     minimal = sorted(set(planned["minimal"]) | extra | set(tool_packages))
     full = sorted(
         set(planned["full"])
-        | set(FULL_EXTRA_PACKAGES)
+        | set(knowledge.project_for_root(root).get("manifest_extra_packages", []))
         | hidden
         | extra
         | set(tool_packages)

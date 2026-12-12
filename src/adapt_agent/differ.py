@@ -16,6 +16,7 @@ import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from . import kb as knowledge
 from .profiler import RepoProfile
 from .timeutil import now_iso as _now
 
@@ -67,10 +68,7 @@ def version_lt(a: str, b: str) -> bool:
 
 
 def _lookup(kb: dict, name: str) -> dict | None:
-    for entry in kb.get("mappings", []):
-        if entry["find_package"].lower() == name.lower():
-            return entry
-    return None
+    return knowledge.lookup(name, kb)
 
 
 def _diff_declared(
