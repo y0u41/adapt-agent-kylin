@@ -96,3 +96,32 @@ def test_compare_report_detects_identity_mismatch(tmp_path):
     right = _run(tmp_path, "next", {}, report="# x\n## 1. a\n| 软件 | other |\n")
     diffs = ce.compare_report(left, right)
     assert any("软件" in item for item in diffs)
+
+
+def test_normalize_root_handles_linux_paths_on_windows(tmp_path):
+    from pathlib import Path
+
+    data = {"install": {"root": "/data/work/adapt/kpxc/stage"}}
+    out = ce.normalize_root(data, Path("/data/work/adapt/kpxc"))
+    assert out["install"]["root"] == "<OUT>/stage"
+
+
+def test_compare_json_uses_declared_roots(tmp_path):
+    from pathlib import Path
+
+    left = tmp_path / "legacy"
+    right = tmp_path / "next"
+    left.mkdir()
+    right.mkdir()
+    payload = {"install": {"root": "/data/work/adapt/kpxc/stage"}}
+    (left / "software-profile.json").write_text(json.dumps(payload), encoding="utf-8")
+    (right / "software-profile.json").write_text(json.dumps(payload), encoding="utf-8")
+
+    problems = ce.compare_json(
+        left,
+        right,
+        legacy_root=Path("/data/work/adapt/kpxc"),
+        next_root=Path("/data/work/adapt/kpxc"),
+    )
+
+    assert problems == []

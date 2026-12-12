@@ -32,14 +32,20 @@ JSON_FILES = ("state.json", "plan.json", "verify.json", "software-profile.json",
 
 
 def normalize_root(value, root: Path):
-    """把各自输出目录替换成 <OUT>，消除路径差异。"""
-    text = str(root)
+    """把各自输出目录替换成 <OUT>，消除路径差异。
+
+    证据里记录的是 Linux 绝对路径（正斜杠），而对比可能在 Windows 上跑，
+    `str(Path("/a/b"))` 会变成反斜杠，所以两种写法都要替换。
+    """
+    variants = {str(root), root.as_posix()}
     if isinstance(value, dict):
         return {key: normalize_root(item, root) for key, item in value.items()}
     if isinstance(value, list):
         return [normalize_root(item, root) for item in value]
     if isinstance(value, str):
-        return value.replace(text, "<OUT>").replace("\\", "/")
+        for text in variants:
+            value = value.replace(text, "<OUT>")
+        return value.replace("\\", "/")
     return value
 
 
@@ -116,7 +122,15 @@ def check_complete(root: Path, mode: str = "full") -> list[str]:
     return []
 
 
-def compare_json(legacy: Path, nxt: Path) -> list[str]:
+def compare_json(
+    legacy: Path,
+    nxt: Path,
+    legacy_root: Path | None = None,
+    next_root: Path | None = None,
+) -> list[str]:
+    """legacy_root/next_root 用于离线回放：证据里记录的是 VM 绝对路径，
+    本地对比时应传入当时的输出目录，否则路径差异会淹没真实差异。
+    """
     problems = []
     for name in JSON_FILES:
         left = load_json(legacy / name)
@@ -126,8 +140,8 @@ def compare_json(legacy: Path, nxt: Path) -> list[str]:
         if left is None or right is None:
             problems.append("%s: 缺失（legacy=%s, next=%s）" % (name, left is not None, right is not None))
             continue
-        left = normalize_root(_strip_build_noise(name, left), legacy)
-        right = normalize_root(_strip_build_noise(name, right), nxt)
+        left = normalize_root(_strip_build_noise(name, left), legacy_root or legacy)
+        right = normalize_root(_strip_build_noise(name, right), next_root or nxt)
         diffs = diff_paths(normalize(left), normalize(right), name)
         problems.extend(diffs[:10])
     return problems
@@ -193,6 +207,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--legacy", required=True)
     parser.add_argument("--next", required=True)
     parser.add_argument("--mode", choices=["full", "dry"], default="full")
+    parser.add_argument(
+        "--legacy-root",
+        help="legacy 运行时的输出目录（离线回放用；默认取 --legacy 的值）",
+    )
+    parser.add_argument(
+        "--next-root",
+        help="next 运行时的输出目录（离线回放用；默认取 --next 的值）",
+    )
     args = parser.parse_args(argv)
 
     legacy = Path(args.legacy)
@@ -209,7 +231,12 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     problems = (
-        compare_json(legacy, nxt)
+        compare_json(
+            legacy,
+            nxt,
+            legacy_root=Path(args.legacy_root) if args.legacy_root else None,
+            next_root=Path(args.next_root) if args.next_root else None,
+        )
         + compare_decisions(legacy, nxt)
         + compare_report(legacy, nxt)
     )
