@@ -273,20 +273,31 @@ def test_runtime_deps_retries_ldd_once(tmp_path, monkeypatch):
 
     binary = tmp_path / "app"
     binary.write_bytes(b"\x7fELF" + b"\x00" * 32)
+    # 库路径必须真实存在：runtime_deps 只对存在的路径查询归属包。
+    # 不能写 /lib/x86_64-linux-gnu/libc.so.6，它在 Linux 上存在、在 Windows 上不存在，
+    # 会让同一个测试在两个平台上走不同的分支。
+    libc = tmp_path / "libc.so.6"
+    libc.write_bytes(b"")
     calls = []
 
     def fake_run(cmd, timeout=30):
-        calls.append(cmd)
-        if len(calls) == 1:
-            return 1, "", "不是动态可执行文件"
-        return 0, "\tlinux-vdso.so.1 (0x00007ffd)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f)\n", ""
+        calls.append(cmd[0])
+        if cmd[0] == "ldd":
+            if calls.count("ldd") == 1:
+                return 1, "", "不是动态可执行文件"
+            return 0, "\tlinux-vdso.so.1 (0x00007ffd)\n\tlibc.so.6 => %s (0x00007f)\n" % libc, ""
+        if cmd[:2] == ["dpkg", "-S"]:
+            return 0, "libc6:amd64: %s\n" % libc, ""
+        return 0, "2.31", ""
 
-    monkeypatch.setattr(sp, "which", lambda name: "/usr/bin/ldd")
+    monkeypatch.setattr(sp, "which", lambda name: "/usr/bin/%s" % name)
     monkeypatch.setattr(sp, "_run", fake_run)
     monkeypatch.setattr(sp.time, "sleep", lambda seconds: None)
 
     result = sp.runtime_deps(binary)
 
-    assert len(calls) == 2
+    assert calls.count("ldd") == 2  # 首次失败后只重试一次
     assert result["ldd_exit"] == 0
     assert result["needed"] == ["libc.so.6"]
+    assert result["packages"] == ["libc6"]
+    assert result["libraries"][0]["version"] == "2.31"
