@@ -10,13 +10,14 @@ import time
 from typing import Any
 
 from .. import builder
+from ..buildsystems.base import BuildPaths
 from ..resolver.packages import diagnose_build_packages
 
 
 def configure(pipe: Any, adapter) -> None:
     t0 = time.monotonic()
     assert pipe.plan is not None
-    paths = builder.BuildPaths(pipe.src, pipe.out / "build", pipe.out / "stage")
+    paths = BuildPaths(pipe.src, pipe.out / "build", pipe.out / "stage")
     paths.ensure(fresh=pipe.opt.fresh)
     cmake_args = list(pipe.plan.cmake_args)
     attempts = 0
@@ -57,7 +58,7 @@ def configure(pipe: Any, adapter) -> None:
 
 def build(pipe: Any, adapter) -> None:
     t0 = time.monotonic()
-    paths = builder.BuildPaths(pipe.src, pipe.out / "build", pipe.out / "stage")
+    paths = BuildPaths(pipe.src, pipe.out / "build", pipe.out / "stage")
     jobs = max(1, pipe.opt.jobs)
     attempts = 0
     while True:
@@ -141,7 +142,7 @@ def build(pipe: Any, adapter) -> None:
 
 def install_stage(pipe: Any, adapter) -> None:
     t0 = time.monotonic()
-    paths = builder.BuildPaths(pipe.src, pipe.out / "build", pipe.out / "stage")
+    paths = BuildPaths(pipe.src, pipe.out / "build", pipe.out / "stage")
     paths.ensure(fresh=False)
     result = adapter.install(paths, pipe.runner, timeout=pipe.opt.install_timeout)
     if not result.ok:

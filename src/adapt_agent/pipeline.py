@@ -19,7 +19,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import __version__
-from . import builder
 from .adapt_report import write_adapt_report
 from .artifacts import collect_artifacts, ldd_missing
 from .audit import LLMCallAudit

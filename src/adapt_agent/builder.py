@@ -1,7 +1,7 @@
-"""配置 / 编译 / 安装：只负责执行与结果采集，不做决策。
+"""构建日志分析工具：OOM 判定、错误行提取、失败摘要。
 
-决策（装包、关特性、降并发）在 pipeline / fixer 中完成。
-具体命令由 `buildsystems/` 适配器提供；本模块保留通用日志分析工具。
+配置/编译/安装命令一律由 `buildsystems/` 适配器构造；
+本模块不再提供 CMake 专用 wrapper，避免与适配器形成第二套实现。
 """
 
 from __future__ import annotations
@@ -9,8 +9,6 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from .buildsystems.base import BuildPaths
-from .buildsystems.cmake import CmakeAdapter
 from .runner import CommandResult, CommandRunner
 
 OOM_MARKERS = (
@@ -34,40 +32,6 @@ ERROR_PATTERNS = (
     re.compile(r"^.*cannot find -l.*", re.M),
     re.compile(r"^.*No such file or directory.*", re.M),
 )
-
-
-def configure(
-    paths: BuildPaths,
-    cmake_args: list[str],
-    runner: CommandRunner,
-    timeout: int = 300,
-    env: dict | None = None,
-) -> CommandResult:
-    return CmakeAdapter().configure(paths, cmake_args, runner, timeout=timeout, env=env)
-
-
-def build(
-    paths: BuildPaths,
-    runner: CommandRunner,
-    jobs: int = 2,
-    timeout: int = 7200,
-    target: str | None = None,
-    env: dict | None = None,
-) -> CommandResult:
-    return CmakeAdapter().build(
-        paths, runner, jobs=jobs, timeout=timeout, target=target, env=env
-    )
-
-
-def install(
-    paths: BuildPaths,
-    runner: CommandRunner,
-    prefix: str = "/usr",
-    timeout: int = 300,
-    env: dict | None = None,
-) -> CommandResult:
-    """安装到 DESTDIR 暂存目录，不污染目标系统。"""
-    return CmakeAdapter().install(paths, runner, prefix=prefix, timeout=timeout, env=env)
 
 
 def is_oom(result: CommandResult) -> bool:

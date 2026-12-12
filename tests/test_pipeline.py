@@ -300,7 +300,7 @@ def _diagnosis(**overrides):
 def _diagnosis_pipe(tmp_path, action):
     from types import SimpleNamespace
 
-    from adapt_agent.builder import BuildPaths
+    from adapt_agent.buildsystems.base import BuildPaths
     from adapt_agent.planner import BuildPlan
 
     src = tmp_path / "src"
