@@ -227,6 +227,153 @@ def _parse_shlibs_depends(text: str) -> list[str]:
     return []
 
 
+def _depend_names(depends: list[str]) -> set[str]:
+    """从带版本约束和替代关系的 Depends 里取包名。"""
+    names: set[str] = set()
+    for item in depends:
+        for alternative in item.split("|"):
+            name = alternative.split("(", 1)[0].strip()
+            if name:
+                names.add(name.split(":", 1)[0].strip())
+    return names
+
+
+@dataclass
+class DependsResult:
+    depends: list[str]
+    method: str  # shlibdeps | ldd | none
+    log: str
+    problems: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+
+
+def needed_libraries(binary: Path) -> list[str]:
+    """读 ELF 的直接依赖（NEEDED）；读不到返回空列表，由调用方如实记录。"""
+    code, out, _ = _run_capture(["readelf", "-d", str(binary)])
+    if code != 0:
+        code, out, _ = _run_capture(["objdump", "-p", str(binary)])
+    if code != 0:
+        return []
+    return sorted(set(re.findall(r"\(NEEDED\)\s+Shared library:\s+\[([^\]]+)\]", out)))
+
+
+def library_paths(binary: Path) -> dict[str, str]:
+    """ldd 输出的「库名 → 实际路径」；解析不出来时返回空字典。"""
+    code, out, _ = _run_capture(["ldd", str(binary)])
+    if code != 0:
+        return {}
+    mapping: dict[str, str] = {}
+    for line in out.splitlines():
+        if "=>" in line:
+            left, right = line.split("=>", 1)
+            if "not found" in right:
+                continue
+            target = right.strip().split(" ")[0]
+            lib = left.strip()
+        elif line.strip().startswith("/"):
+            target = line.strip().split(" ")[0]
+            lib = Path(target).name
+        else:
+            continue
+        if target and Path(target).exists():
+            mapping.setdefault(lib, target)
+    return mapping
+
+
+def owning_package(path: str) -> str:
+    code, out, _ = _run_capture(["dpkg", "-S", path])
+    if code != 0 or not out:
+        return ""
+    first = out.splitlines()[0]
+    name = first.split(":", 1)[0].strip() if ": " in first else first.split(":", 1)[0].strip()
+    return name.split(":", 1)[0].strip()
+
+
+def resolve_depends(
+    stage: Path,
+    binary_rel: str,
+    package: str,
+    log_dir: str | Path | None = None,
+) -> DependsResult:
+    """求 Depends，并留下完整日志。失败时不悄悄降级，而是把问题列出来。
+
+    发布轮曾出现 dpkg-shlibdeps 失败后走 ldd 备用方案、结果又缺了 Qt5 等直接依赖的情况。
+    现在每一步都写 `logs/package-deps.log`，并且用 readelf 的 NEEDED 列表反查：
+    每个有归属包的直接依赖都必须出现在 Depends 里，否则拒绝打包。
+    """
+    base = Path(log_dir) if log_dir else stage.parent
+    log_path = base / "logs" / "package-deps.log"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    lines: list[str] = ["# 运行时依赖求解\n"]
+    notes: list[str] = []
+    problems: list[str] = []
+
+    if not binary_rel:
+        lines.append("# 没有主二进制，跳过依赖求解\n")
+        log_path.write_text("".join(lines), encoding="utf-8")
+        return DependsResult(depends=[], method="none", log=str(log_path), problems=problems)
+
+    binary = stage / binary_rel
+    if not binary.exists():
+        problems.append("主二进制不存在：%s" % binary_rel)
+        log_path.write_text("".join(lines), encoding="utf-8")
+        return DependsResult(depends=[], method="none", log=str(log_path), problems=problems)
+
+    with tempfile.TemporaryDirectory(prefix="adapt-deb-") as tmp:
+        debian = Path(tmp) / "debian"
+        debian.mkdir()
+        (debian / "control").write_text(
+            "Source: %s\n\nPackage: %s\nArchitecture: any\n"
+            "Maintainer: adapt-agent <adapt-agent@example.invalid>\n"
+            "Description: temp control for dpkg-shlibdeps\n" % (package, package),
+            encoding="utf-8",
+        )
+        cmd = ["dpkg-shlibdeps", "-O", str(binary.resolve())]
+        code, out, err = _run_capture(cmd, cwd=tmp)
+        lines.append("# cmd: %s\n# cwd: %s\n# exit: %s\n" % (" ".join(cmd), tmp, code))
+        lines.append(out + ("\n" + err if err else "") + "\n")
+
+    depends = _parse_shlibs_depends(out)
+    if code == 0 and depends:
+        method = "shlibdeps"
+    else:
+        method = "ldd"
+        reason = "dpkg-shlibdeps 失败" if code != 0 else "dpkg-shlibdeps 未输出依赖"
+        notes.append("%s，改用 ldd 结果；该结果必须覆盖所有直接依赖" % reason)
+        lines.append("# fallback: %s\n" % reason)
+        depends = ldd_depends(stage, binary_rel)
+        lines.append("# ldd 解析出的包: %s\n" % ", ".join(depends))
+
+    # 完整性校验：NEEDED 里的每个库，若能查到归属包，就必须出现在 Depends 中。
+    needed = needed_libraries(binary)
+    mapping = library_paths(binary)
+    names = _depend_names(depends)
+    lines.append("# NEEDED: %s\n" % ", ".join(needed))
+    lines.append("# ldd 路径: %s\n" % ", ".join("%s=%s" % kv for kv in sorted(mapping.items())))
+    if needed:
+        if not mapping:
+            problems.append("ldd 无法解析直接依赖，不能确认 Depends 完整")
+        else:
+            for lib in needed:
+                path = mapping.get(lib)
+                if not path:
+                    problems.append("直接依赖 %s 无法解析为文件，不能确认 Depends 完整" % lib)
+                    continue
+                pkg = owning_package(path)
+                lines.append("# %s -> %s\n" % (lib, pkg or "无归属包"))
+                if pkg and pkg not in names:
+                    problems.append("直接依赖 %s（归属 %s）未列入 Depends" % (lib, pkg))
+
+    log_path.write_text("".join(lines), encoding="utf-8")
+    return DependsResult(
+        depends=depends or ["libc6"],
+        method=method,
+        log=str(log_path),
+        problems=problems,
+        notes=notes,
+    )
+
+
 def shlibs_depends(
     stage: Path,
     binary_rel: str = "",

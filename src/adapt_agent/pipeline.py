@@ -44,8 +44,7 @@ from .packager import (
     detect_version,
     file_conflicts,
     find_main_binary,
-    ldd_depends,
-    shlibs_depends,
+    resolve_depends,
 )
 from .planner import (
     PLANNER_SYSTEM_PROMPT,
@@ -772,18 +771,42 @@ class AdaptPipeline:
         package = detect_package_name(self.src)
         version = detect_version(self.src)
         main_binary = find_main_binary(stage, package)
-        depends = []
-        if main_binary:
-            depends = shlibs_depends(stage, main_binary, package)
-            if not depends:
-                depends = ldd_depends(stage, main_binary)
+        dep = resolve_depends(stage, main_binary or "", package, self.out)
+        if main_binary and dep.method != "shlibdeps":
+            self.state.setdefault("warnings", []).extend(dep.notes)
+            self._record_decision(
+                "dependency_solver_fallback",
+                dep.method,
+                "dpkg-shlibdeps 没能给出依赖，改用 ldd 备用方案",
+                "备用方案必须覆盖所有直接依赖，并把过程写入日志",
+                result="fail" if dep.problems else "ok",
+                phase="package",
+                evidence=dep.log,
+            )
+        if dep.problems:
+            self.state.setdefault("warnings", []).extend(dep.problems)
+            self.state["deb"] = {
+                "depends_method": dep.method,
+                "depends_problems": dep.problems,
+                "depends_log": dep.log,
+            }
+            self.mark(
+                "package",
+                "fail",
+                duration_s=round(time.monotonic() - t0, 3),
+                errors=dep.problems,
+            )
+            self.save_state()
+            raise RuntimeError(
+                "依赖求解不完整：%s；见 %s" % ("；".join(dep.problems[:4]), dep.log)
+            )
         meta = DebMeta(
             package=package,
             version="%s-1kylin1" % version,
             architecture=detect_architecture(),
             summary="%s %s (built by adapt-agent)" % (package, version),
             description="Built from source on Kylin V10 SP1 by adapt-agent.",
-            depends=depends or ["libc6"],
+            depends=dep.depends,
             replaces=file_conflicts(stage, package),
         )
         deb = self.out / "dist" / ("%s_%s_%s.deb" % (package, meta.version, meta.architecture))
@@ -809,6 +832,9 @@ class AdaptPipeline:
             "size": deb.stat().st_size,
             "fields": fields,
             "main_binary": main_binary,
+            "depends_method": dep.method,
+            "depends_log": dep.log,
+            "depends_problems": dep.problems,
         }
         self.save_state()
         self.mark(

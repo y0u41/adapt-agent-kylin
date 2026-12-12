@@ -18,6 +18,27 @@ def test_report_uses_project_identity(tmp_path):
     assert "KeePassXC" not in text
 
 
+def test_report_shows_dependency_solver_method(tmp_path):
+    import json
+
+    (tmp_path / "software-profile.json").write_text(
+        json.dumps({"identity": {"name": "demo", "version": "1.0"}}), encoding="utf-8"
+    )
+    (tmp_path / "state.json").write_text(
+        json.dumps(
+            {"src": "/src/demo", "phases": {}, "deb": {"depends_method": "ldd"}}
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "plan.json").write_text('{"build_system": "cmake"}', encoding="utf-8")
+
+    text = render_adapt_report(tmp_path)
+
+    assert "依赖求解" in text
+    assert "备用方案" in text
+    assert "logs/package-deps.log" in text
+
+
 def _write_profile(tmp_path, completeness):
     import json
 

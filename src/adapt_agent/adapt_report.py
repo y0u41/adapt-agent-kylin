@@ -280,6 +280,10 @@ def render_adapt_report(out: str | Path) -> str:
     fields: dict[str, object] = {}
     if deb:
         fields = verify.get("deb_fields", {}) or {}
+    deb_meta = state.get("deb", {}) or {}
+    solver_note = deb_meta.get("depends_method", "")
+    if solver_note == "ldd":
+        solver_note += "（备用方案，已写 logs/package-deps.log）"
     lines.append(
         _table(
             ["字段", "值"],
@@ -290,6 +294,7 @@ def render_adapt_report(out: str | Path) -> str:
                 ["Version", fields.get("Version", "")],
                 ["Architecture", fields.get("Architecture", "")],
                 ["Depends", fields.get("Depends", "")],
+                ["依赖求解", solver_note],
                 ["Installed-Size", fields.get("Installed-Size", "")],
                 ["文件数", artifacts.get("summary", {}).get("total", "")],
             ],
