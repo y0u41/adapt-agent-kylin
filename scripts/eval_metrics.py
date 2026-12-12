@@ -6,7 +6,8 @@
 - 决策总数：`decision-log.jsonl` 的有效行数；
 - 决策回填率：`result` 不为空且不为 `pending` 的比例；
 - 证据完整率：五元组 `action/evidence/rationale/expected/result` 均非空的比例；
-- 修复动作数：`action` 属于 Install/SetOption/Disable/Rebuild/LowerJobs 的条数；
+- 修复动作数：`action` 属于 Install/SetOption/Disable/Rebuild/LowerJobs 的条数
+  （bootstrap 阶段的环境预置不算修复动作）；
 - 升级数：`action=escalate` 或 `result=escalated` 的条数；
 - 一次通过率：构建阶段 `attempts <= 1` 且状态为 ok 的轮次比例；
 - 模型调用：`audit/llm-calls.jsonl` 的行数、回退次数、非 ok 次数；
@@ -72,7 +73,11 @@ def analyze(run_dir: Path) -> dict:
     total = len(decisions)
     backfilled = sum(1 for row in decisions if str(row.get("result", "")).strip() not in {"", "pending"})
     complete = sum(1 for row in decisions if all(str(row.get(key, "")).strip() for key in FIVE))
-    repairs = sum(1 for row in decisions if row.get("action") in REPAIR_ACTIONS)
+    repairs = sum(
+        1
+        for row in decisions
+        if row.get("action") in REPAIR_ACTIONS and (row.get("phase") or "") != "bootstrap"
+    )
     escalations = sum(
         1 for row in decisions if row.get("action") == "escalate" or row.get("result") == "escalated"
     )

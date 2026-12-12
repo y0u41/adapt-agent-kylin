@@ -31,6 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     profile = _load(Path(out_dir) / "software-profile.json")
 
     deb = state.get("deb", {})
+    verify = _load(Path(out_dir) / "verify.json")
     completeness = profile.get("completeness_v2", {})
     core = completeness.get("core", {})
     gui = completeness.get("gui", {})
@@ -39,12 +40,17 @@ def main(argv: list[str] | None = None) -> int:
         profile_text = "核心 %s/%s" % (core.get("passed", 0), core.get("total", 0))
         if gui.get("applicable"):
             profile_text += " + GUI %s/%s" % (gui.get("passed", 0), gui.get("total", 0))
+    depends = str(deb.get("fields", {}).get("Depends", ""))
+    dep_count = len(depends.split(",")) if depends else 0
+    install = "ok" if verify.get("install_ok") else ("skip" if verify.get("install_skipped") else "fail")
 
-    row = "| %s | %s | %s | %s | %s |" % (
+    row = "| %s | %s | %s | %s | %s | %s | %s |" % (
         name,
         "ok" if boot.get("ready") else "fail(%s)" % boot_rc,
         state.get("status", "missing"),
         Path(deb.get("path", "")).name or "-",
+        install,
+        dep_count,
         profile_text,
     )
     with open(summary, "a", encoding="utf-8") as fh:

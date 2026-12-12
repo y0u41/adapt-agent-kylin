@@ -28,8 +28,9 @@ from . import __version__
 from .adapt_report import write_adapt_report
 from .audit import LLMCallAudit
 from .context import build_plan_context, request_fields
+from .decision_log import DecisionLog, load_rows, merge_rows
 from .detector import inspect_source, scan_source
-from .differ import DiffResult, build_decisions, diff, dump_decisions, dump_diff, load_kb
+from .differ import DiffResult, build_decisions, diff, dump_diff, load_kb
 from .diagnoser import Diagnoser, save_diagnosis
 from .engine import Engine
 from .fixer import apply_plan, plan_fix
@@ -161,11 +162,12 @@ class AdaptPipeline:
             default_timeout=600,
         )
         self.kb = load_kb(Path(options.kb)) if options.kb else load_kb()
+        self._adapter = None
         self.profile: RepoProfile | None = None
         self.env: dict | None = None
         self.diff_result: DiffResult | None = None
         self.plan: BuildPlan | None = None
-        self.decisions: list[dict] = []
+        self.log = DecisionLog(self.out)
         self.manifest_data: dict | None = None
         self.llm_client = options.llm_client
         self.llm_audit = None
@@ -387,8 +389,14 @@ class AdaptPipeline:
         self.env = env_dict
         self.diff_result = diff(self.profile, env_dict, self.kb)
         dump_diff(self.diff_result, self.out / "deps-diff.json")
-        self.decisions = build_decisions(self.diff_result)
-        dump_decisions(self.decisions, self.out / "decision-log.jsonl")
+        # bootstrap 的装包/建 swap 先发生，接在前面；分析产生的决策接在后面。
+        boot_dir = (
+            Path(self.opt.manifest).parent
+            if self.opt.manifest
+            else self.out.parent / "bootstrap"
+        )
+        boot_rows = load_rows(boot_dir / "decision-log.jsonl")
+        self.log.replace(merge_rows(boot_rows, build_decisions(self.diff_result)))
         write_report(
             render(self.profile, self.diff_result, env_dict, str(self.src)),
             self.out / "analysis-report.md",
@@ -707,62 +715,27 @@ class AdaptPipeline:
         return result
 
     def _backfill_decisions(self, installed: set[str], ok: bool) -> None:
-        for d in self.decisions:
-            if d.get("action") == "install_package" and d.get("target") in installed:
-                d["result"] = "ok" if ok else "fail"
-                d["executed_at"] = _now()
-        dump_decisions(self.decisions, self.out / "decision-log.jsonl")
+        self.log.backfill(installed, ok)
 
     def _backfill_installed_decisions(self) -> None:
         """把目标包已经在环境里的 install_package 决策回填为 ok。"""
-        installed = self._installed_apt()
-        changed = False
-        for decision in self.decisions:
-            if (
-                decision.get("action") == "install_package"
-                and decision.get("result") == "pending"
-                and decision.get("target") in installed
-            ):
-                decision["result"] = "ok"
-                decision["executed_at"] = _now()
-                changed = True
-        if changed:
-            dump_decisions(self.decisions, self.out / "decision-log.jsonl")
+        self.log.backfill_installed(self._installed_apt())
 
     def _finalize_decisions(self) -> None:
         """报告前收口：最终不允许 decision-log 残留 pending。"""
-        installed = self._installed_apt()
-        changed = False
-        for decision in self.decisions:
-            if decision.get("result") != "pending":
-                continue
-            action = decision.get("action")
-            target = decision.get("target", "")
-            if action == "install_package" and target in installed:
-                decision["result"] = "ok"
-            elif action == "escalate":
-                decision["result"] = "escalated"
-            else:
-                decision["result"] = "skipped"
-            decision["executed_at"] = _now()
-            changed = True
-        if changed:
-            dump_decisions(self.decisions, self.out / "decision-log.jsonl")
+        self.log.finalize(self._installed_apt())
 
     @staticmethod
     def _merge_decisions(old: list[dict], new: list[dict]) -> list[dict]:
-        out: list[dict] = []
-        seen: set[tuple] = set()
-        for d in old + new:
-            # 同一动作/目标只保留第一条（旧的已回填 result 优先）
-            key = (d.get("action"), d.get("target"))
-            if key in seen:
-                continue
-            seen.add(key)
-            out.append(d)
-        for idx, d in enumerate(out, 1):
-            d["seq"] = idx
-        return out
+        return merge_rows(old, new)
+
+    @property
+    def decisions(self) -> list[dict]:
+        return self.log.rows
+
+    @decisions.setter
+    def decisions(self, rows: list[dict]) -> None:
+        self.log.replace(rows)
 
     def package(self) -> None:
         """由暂存树生成 .deb，控制字段与依赖由 dpkg 工具链计算。"""
@@ -946,20 +919,15 @@ class AdaptPipeline:
         phase: str = "repair",
         evidence: str = "logs/configure.log 或 logs/build.log",
     ) -> None:
-        self.decisions.append(
-            {
-                "seq": len(self.decisions) + 1,
-                "ts": _now(),
-                "phase": phase,
-                "action": action,
-                "target": target,
-                "evidence": evidence,
-                "rationale": rationale,
-                "expected": expected,
-                "result": result,
-            }
+        self.log.add(
+            action,
+            target,
+            rationale,
+            expected,
+            result=result,
+            phase=phase,
+            evidence=evidence,
         )
-        dump_decisions(self.decisions, self.out / "decision-log.jsonl")
 
     # ---------- main ----------
     def run(self) -> int:

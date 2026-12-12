@@ -29,6 +29,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import env_manifest
+from .decision_log import DecisionLog
 from .env_manifest import build_manifest, dump_manifest, profile_packages, sha256_file
 from .runner import CommandRunner, which
 from .timeutil import now_iso as _now
@@ -150,6 +151,7 @@ class Bootstrap:
             "started_at": _now(),
             "phases": {},
         }
+        self.log = DecisionLog(self.out)
         self.manifest: dict = {}
         self.verification: dict = {}
         self.failures: list[str] = []
@@ -265,6 +267,15 @@ class Bootstrap:
             except OSError as exc:
                 self.warnings.append("swap 已启用，但写入 /etc/fstab 失败：%s" % exc)
         after = check_swap(self.opt.min_swap_gb)
+        self.log.add(
+            "create_swap",
+            str(path),
+            "swap 不足 %s GB，3.8 GB 内存下大项目有 OOM 风险" % self.opt.min_swap_gb,
+            "swap 达到下限后允许 adapt 进入编译",
+            result="ok" if after["ok"] else "fail",
+            phase="bootstrap",
+            evidence="bootstrap.json#system.swap",
+        )
         if not after["ok"]:
             self.failures.append("创建 swap 失败（%s）" % path)
         self._phase(
@@ -284,19 +295,40 @@ class Bootstrap:
     def install_packages(self) -> None:
         t0 = time.monotonic()
         packages = profile_packages(self.manifest, self.opt.profile)
+        skip_reason = ""
         if self.opt.check_only:
-            self._phase("install", "skipped", reason="--check-only")
-            return
-        if not self.opt.install:
-            self._phase("install", "skipped", reason="--no-install")
-            return
-        if self.failures:
-            self._phase("install", "skipped", reason="前置检查失败")
+            skip_reason = "--check-only"
+        elif not self.opt.install:
+            skip_reason = "--no-install"
+        elif self.failures:
+            skip_reason = "前置检查失败"
+        if skip_reason:
+            self._phase("install", "skipped", reason=skip_reason)
+            self.log.add(
+                "skip_install",
+                "apt",
+                "bootstrap 未执行安装：%s" % skip_reason,
+                "本轮不改变系统包",
+                result="skipped",
+                phase="bootstrap",
+                evidence="env-manifest.json#profiles.%s.apt" % self.opt.profile,
+            )
             return
         installed = installed_packages()
         missing = [p for p in packages if p not in installed]
         if not missing:
-            self._phase("install", "ok", duration_s=round(time.monotonic() - t0, 3), packages=[], reason="依赖均已安装")
+            self._phase(
+                "install", "ok", duration_s=round(time.monotonic() - t0, 3), packages=[], reason="依赖均已安装"
+            )
+            self.log.add(
+                "skip_install",
+                "apt",
+                "manifest 中的 %d 个包均已安装" % len(packages),
+                "无需改动系统，直接进入构建",
+                result="skipped",
+                phase="bootstrap",
+                evidence="env-manifest.json#profiles.%s.apt + dpkg-query" % self.opt.profile,
+            )
             return
         if which("sudo") is None:
             self.failures.append("缺少 sudo，无法安装依赖：%s" % " ".join(missing))
@@ -317,6 +349,16 @@ class Bootstrap:
             result = self.runner.run(
                 ["sudo", "-n", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "install", "-y", *missing],
                 "logs/apt-install.log",
+            )
+        for pkg in missing:
+            self.log.add(
+                "install_package",
+                pkg,
+                "env-manifest 声明 %s 为构建所需，当前环境缺失" % self.opt.profile,
+                "安装后头文件与命令检查通过",
+                result="ok" if result.ok else "fail",
+                phase="bootstrap",
+                evidence="env-manifest.json#profiles.%s.apt + logs/apt-install.log" % self.opt.profile,
             )
         if not result.ok:
             tail = [line for line in (result.tail or "").splitlines() if line.strip()][-8:]

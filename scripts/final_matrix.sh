@@ -63,8 +63,8 @@ SUMMARY="$WORK/release-summary.md"
 {
   echo "# 发布轮矩阵结果（$(date -Is)）"
   echo
-  echo "| 项目 | bootstrap | adapt | .deb | 画像 |"
-  echo "|---|---|---|---|---|"
+  echo "| 项目 | bootstrap | adapt | .deb | 安装 | Depends 项 | 画像 |"
+  echo "|---|---|---|---|---|---|---|"
 } > "$SUMMARY"
 
 FAILED=0
@@ -78,7 +78,7 @@ for entry in "${PROJECTS[@]}"; do
   echo "==================== $name ===================="
   if [ ! -d "$src" ]; then
     echo "跳过：源码目录不存在 $src"
-    echo "| $name | 缺失 | - | - | - |" >> "$SUMMARY"
+    echo "| $name | 缺失 | - | - | - | - | - |" >> "$SUMMARY"
     FAILED=1
     continue
   fi
