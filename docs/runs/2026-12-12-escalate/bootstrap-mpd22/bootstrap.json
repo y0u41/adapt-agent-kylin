@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.3.0",
+  "finished_at": "2026-12-12T12:18:05+08:00",
+  "ready": false,
+  "status": "fail",
+  "profile": "full",
+  "manifest": {
+    "path": "/data/work/adapt/bootstrap-mpd22/env-manifest.json",
+    "hash": "c408753d8b7092e68fc4b515b406f8538d2c2c2b118675b739639861bc476894",
+    "tool_version": "0.3.0"
+  },
+  "system": {
+    "platform": "linux",
+    "os_release": "Kylin V10 SP1",
+    "kernel": "5.4.18-171-generic",
+    "arch": "x86_64",
+    "cpu_count": 6,
+    "mem_total_gb": 3.8,
+    "disk_root_free_gb": 13.1,
+    "disk_out_free_gb": 13.4,
+    "swap": {
+      "ok": true,
+      "total_gb": 4.6,
+      "min_gb": 4,
+      "detail": ""
+    }
+  },
+  "failures": [
+    "工具版本不满足: meson: 0.53.2（要求 >= 0.56.0）；可 pip3 install --upgrade 'meson>=0.56.0' 或改用兼容版本源码"
+  ],
+  "warnings": [],
+  "install_performed": true,
+  "check_only": false
+}

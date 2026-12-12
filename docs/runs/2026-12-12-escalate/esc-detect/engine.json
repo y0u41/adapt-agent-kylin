@@ -1,0 +1,12 @@
+{
+  "engine": "next",
+  "steps": [
+    {
+      "name": "preflight",
+      "status": "fail",
+      "exit_code": 1,
+      "duration_s": 0.001,
+      "error": "源码目录缺少受支持的构建系统（当前支持 CMake/Autotools/Meson/Make）: /data/work/baseline/unsupported-demo"
+    }
+  ]
+}

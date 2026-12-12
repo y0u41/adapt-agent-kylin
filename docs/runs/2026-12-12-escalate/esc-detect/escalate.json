@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-12T12:23:01+08:00",
+  "kind": "escalate",
+  "phase": "preflight",
+  "reason_class": "unsupported_build_system",
+  "summary": "RuntimeError: 源码目录缺少受支持的构建系统（当前支持 CMake/Autotools/Meson/Make）: /data/work/baseline/unsupported-demo",
+  "error": "RuntimeError: 源码目录缺少受支持的构建系统（当前支持 CMake/Autotools/Meson/Make）: /data/work/baseline/unsupported-demo",
+  "context": {
+    "src": "/data/work/baseline/unsupported-demo",
+    "software": "",
+    "version": "",
+    "build_system": "",
+    "feature_mode": "auto",
+    "jobs": 2
+  },
+  "evidence": {
+    "state": "state.json",
+    "logs": [],
+    "first_error_lines": [],
+    "failed_phase": "preflight",
+    "attempts": []
+  },
+  "next_steps": [
+    "确认构建系统在支持矩阵内（CMake/Autotools/Meson/Make），否则属于范围外",
+    "确认源码目录完整、构建文件存在（CMakeLists.txt / configure / meson.build / Makefile）",
+    "先跑 bootstrap，确认 ready=true 再进入 adapt"
+  ],
+  "reproduce": "bash run.sh --src /data/work/baseline/unsupported-demo --out /data/work/adapt/esc-detect --adapt --yes --manifest ",
+  "human_actions": [
+    "按 next_steps 处理后，从同一 bootstrap 产物重跑 adapt",
+    "若判断为工具缺陷，保留 escalate.json 与 logs/ 作为复现材料"
+  ]
+}

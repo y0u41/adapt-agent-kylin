@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "src": "/data/work/baseline/unsupported-demo",
+  "out": "/data/work/adapt/esc-detect",
+  "started_at": "2026-12-12T12:23:01+08:00",
+  "phases": {
+    "report": {
+      "status": "ok",
+      "updated_at": "2026-12-12T12:23:01+08:00",
+      "duration_s": 0.0
+    }
+  },
+  "options": {
+    "feature_mode": "auto",
+    "jobs": 2,
+    "install_deps": false,
+    "dry_run": false,
+    "fresh": false,
+    "install_deb": false,
+    "manifest": "",
+    "engine": "next"
+  },
+  "updated_at": "2026-12-12T12:23:01+08:00",
+  "source_sha256": "a0ccf202a0e62f94d3d0331d0ca5305495512e3c10690b996ec08a65b2a65bd6",
+  "input_hash": {
+    "source_sha256": "a0ccf202a0e62f94d3d0331d0ca5305495512e3c10690b996ec08a65b2a65bd6",
+    "tool_version": "0.3.0",
+    "manifest_hash": "",
+    "feature_mode": "auto",
+    "extra_cmake_args": [],
+    "extra_packages": [],
+    "skip_install_packages": [],
+    "install_deb": false,
+    "llm_enabled": false
+  },
+  "environment": {
+    "os_release": "Kylin V10 SP1",
+    "kernel": "5.4.18-171-generic",
+    "arch": "x86_64",
+    "mem_total": "3.8 GB",
+    "disk": "14.4 GB free / 15.8 GB",
+    "tools": {
+      "cmake": "/usr/bin/cmake",
+      "ninja": "/usr/bin/ninja",
+      "gcc": "/usr/bin/gcc",
+      "g++": "/usr/bin/g++",
+      "pkg-config": "/usr/bin/pkg-config",
+      "dpkg-deb": "/usr/bin/dpkg-deb",
+      "dpkg-shlibdeps": "/usr/bin/dpkg-shlibdeps"
+    }
+  },
+  "preflight": {
+    "problems": [
+      "源码目录缺少受支持的构建系统（当前支持 CMake/Autotools/Meson/Make）: /data/work/baseline/unsupported-demo"
+    ],
+    "warnings": []
+  },
+  "errors": [
+    {
+      "phase": "preflight",
+      "error": "源码目录缺少受支持的构建系统（当前支持 CMake/Autotools/Meson/Make）: /data/work/baseline/unsupported-demo",
+      "ts": "2026-12-12T12:23:01+08:00"
+    }
+  ],
+  "status": "fail",
+  "failed_phase": "preflight",
+  "finished_at": "2026-12-12T12:23:01+08:00",
+  "escalate": "escalate.json"
+}

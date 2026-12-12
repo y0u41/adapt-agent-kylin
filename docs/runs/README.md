@@ -43,6 +43,7 @@ docs/runs/
 | `2026-12-11-libmpdclient/` | Meson 首个项目 libmpdclient 2.20：`.deb` 118 KB，画像核心 8/9 |
 | `2026-12-11-lz4/` | Make 首个项目 lz4 1.9.4：`.deb` 163 KB，画像核心 8/9 |
 | `2026-12-11-zlib/` | CMake 库项目 zlib 1.3.1：第 5 个项目，`Replaces` 解决文件冲突 |
+| `2026-12-12-escalate/` | 两次真实失败：不支持构建系统、Meson 版本不足；均产出 `escalate.json` |
 
 > 还原快照前必须先把证据搬出 VM（`/data/work` 在 VM 磁盘上，会被一并回滚）。
 

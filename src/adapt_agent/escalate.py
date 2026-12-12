@@ -115,6 +115,7 @@ def build_escalate(
     profile = _load_json(out / "software-profile.json")
     identity = profile.get("identity", {}) if isinstance(profile, dict) else {}
 
+    error_lines = _error_lines("\n".join(tails)) or _error_lines(error)
     reason = classify_reason(phase, error, tails)
     steps = list(next_steps or PHASE_NEXT_STEPS.get(phase, []))
     if reason == "unsupported_build_system":
@@ -152,7 +153,7 @@ def build_escalate(
         "evidence": {
             "state": "state.json",
             "logs": [item for item in logs if item["exists"]],
-            "first_error_lines": _error_lines("\n".join(tails)),
+            "first_error_lines": error_lines,
             "failed_phase": state.get("failed_phase", phase),
             "attempts": state.get("errors", [])[-5:],
         },

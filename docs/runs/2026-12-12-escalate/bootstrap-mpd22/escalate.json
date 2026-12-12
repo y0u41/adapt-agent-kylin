@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-12T12:18:05+08:00",
+  "kind": "escalate",
+  "phase": "bootstrap",
+  "reason_class": "tool_version",
+  "summary": "环境未就绪：工具版本不满足: meson: 0.53.2（要求 >= 0.56.0）；可 pip3 install --upgrade 'meson>=0.56.0' 或改用兼容版本源码",
+  "error": "环境未就绪：工具版本不满足: meson: 0.53.2（要求 >= 0.56.0）；可 pip3 install --upgrade 'meson>=0.56.0' 或改用兼容版本源码",
+  "context": {
+    "src": "/data/work/baseline/libmpdclient-2.22",
+    "software": "",
+    "version": "",
+    "build_system": "",
+    "feature_mode": "",
+    "jobs": ""
+  },
+  "evidence": {
+    "state": "state.json",
+    "logs": [],
+    "first_error_lines": [],
+    "failed_phase": "bootstrap",
+    "attempts": []
+  },
+  "next_steps": [
+    "按日志中的版本下限升级工具，或换用兼容版本源码",
+    "按 bootstrap.json 的 failures 逐条处理（缺包/头文件/命令/swap）",
+    "Autotools 项目若报 KYSEC 权限，执行 sudo setstatus softmode",
+    "确认 sudo -n true 可用（安装依赖需要免密）"
+  ],
+  "reproduce": "bash run.sh --src /data/work/baseline/libmpdclient-2.22 --out /data/work/adapt/bootstrap-mpd22 --adapt --yes --manifest <manifest>",
+  "human_actions": [
+    "按 next_steps 处理后，从同一 bootstrap 产物重跑 adapt",
+    "若判断为工具缺陷，保留 escalate.json 与 logs/ 作为复现材料"
+  ]
+}

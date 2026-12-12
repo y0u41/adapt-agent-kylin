@@ -50,6 +50,7 @@
 | 提交清单 | `复赛/提交清单.md` | ✅ |
 | 运行证据 | `runs/2026-12-09-clean-ab/`、`runs/2026-12-10-rebuild/` | ✅ |
 | 通用化证据 | `runs/2026-12-11-jq/`、`-libmpdclient/`、`-lz4/`、`-zlib/` | ✅ |
+| 失败交接证据 | `runs/2026-12-12-escalate/` | ✅ |
 | 智能体证据 | `runs/2026-12-08-m2/` | ✅ |
 
 ## 5. 剩余工作（线下赛）
@@ -70,7 +71,7 @@
 | M1 | ✅ 完成：分层 + 双引擎 + resolver/validator/reporting，VM 全链路 parity 通过 |
 | M2 | ✅ jq 1.7.1 端到端通过；证据已归档 `runs/2026-12-11-jq/` |
 | M3 | ✅ Meson（libmpdclient 2.20）与 Make（lz4 1.9.4）端到端通过；画像补 upstream 元数据/库依赖 |
-| M4 | 🚧 `escalate.json` 已接入 adapt/bootstrap 与报告；待 VM 负向验证 |
+| M4 | ✅ `escalate.json` 已接入 adapt/bootstrap 与报告；两次负向验证通过（`runs/2026-12-12-escalate/`） |
 
 ### 6.1 五项目矩阵（2026-12-11）
 
