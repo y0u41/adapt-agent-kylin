@@ -94,9 +94,12 @@ while [ $# -gt 0 ]; do
     --adapt)     ADAPT=1; shift ;;
     --all)       ALL=1; shift ;;
     --profile)   PROFILE="${2:?--profile 需要参数}"; shift 2 ;;
+    --profile=*) PROFILE="${1#*=}"; shift ;;
     --yes)       shift ;;
     --feature-mode) FEATURE_MODE="${2:?--feature-mode 需要参数}"; shift 2 ;;
+    --feature-mode=*) FEATURE_MODE="${1#*=}"; shift ;;
     --jobs)      JOBS="${2:?--jobs 需要参数}"; shift 2 ;;
+    --jobs=*)    JOBS="${1#*=}"; shift ;;
     --no-install-deps) INSTALL_DEPS=0; shift ;;
     --dry-run)   DRY_RUN=1; shift ;;
     --fresh)     FRESH=1; shift ;;
@@ -114,6 +117,7 @@ while [ $# -gt 0 ]; do
     --build-timeout) BUILD_TIMEOUT="${2:?需要参数}"; shift 2 ;;
     --max-repairs) MAX_REPAIRS="${2:?需要参数}"; shift 2 ;;
     --engine)    ENGINE="${2:?--engine 需要参数}"; shift 2 ;;
+    --engine=*)  ENGINE="${1#*=}"; shift ;;
     -h|--help)   usage; exit 0 ;;
     *) echo "未知参数: $1" >&2; usage >&2; exit 2 ;;
   esac
