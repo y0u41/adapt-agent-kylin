@@ -22,7 +22,11 @@ except ImportError:  # pragma: no cover - 缺少文档依赖时给出可执行�
     raise SystemExit("需要 python-pptx：pip install -e '.[docs]'")
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMPLATE = ROOT / "参赛答辩PPT模板（供参考）.pptx"
+TEMPLATE_CANDIDATES = (
+    ROOT / "参赛答辩PPT模板（供参考）.pptx",
+    ROOT / "docs" / "复赛" / "参考" / "参赛答辩PPT模板（供参考）.pptx",
+)
+TEMPLATE = next((path for path in TEMPLATE_CANDIDATES if path.exists()), TEMPLATE_CANDIDATES[0])
 
 FONT = "微软雅黑"
 ACCENT = RGBColor(0x48, 0x74, 0xCB)
@@ -240,18 +244,20 @@ def build(prs) -> None:
         [("两次独立 clean 运行：11 项检查，0 阻断，0 警告", {"size": 22, "bold": True, "color": ORANGE})],
     )
     _text(
-        slide, 0.75, 5.05, 11.9, 1.4,
+        slide, 0.75, 5.0, 11.9, 1.6,
         [
             "全程 --yes 无人值守：依赖安装、编译、打包、画像、安装验证、报告生成。",
-            "证据：docs/runs/2026-12-09-clean-ab/",
+            "通用化：同一套工具已跑通 5 个项目（CMake / Autotools / Meson / Make），含 GUI、CLI 与库。",
+            "证据：docs/runs/2026-12-09-clean-ab/、docs/runs/2026-12-12-keepassxc-v04/",
         ],
-        size=15, color=GREY,
+        size=13, color=GREY,
     )
     _footer(slide, 2)
     _notes(
         slide,
         "先看结论。一条命令，373 个构建目标，125 秒编完，产出 4.78 MB 的 deb，画像 15 项全过。"
         "更重要的是右边这个 0 / 0：两次独立 clean 运行，11 项检查没有阻断、没有警告。"
+        "同一套工具还跑通了 jq、libmpdclient、lz4、zlib，覆盖 Autotools、Meson、Make 与库项目。"
         "后面每一页的数字，都能在证据目录里找到文件。",
     )
 
@@ -447,9 +453,10 @@ def build(prs) -> None:
         ["启动", "KeePassXC 2.7.4-snapshot"],
         ["依赖闭包", "ldd_missing = []"],
         ["软件画像", "15 / 15（59 个界面文件、12 窗口、81 动作、53 个运行时库）"],
+        ["通用化", "5 / 5 项目：KeePassXC / jq / libmpdclient / lz4 / zlib"],
         ["适配报告", "8 章，数字可追溯"],
     ]
-    _table(slide, rows, 0.67, 1.5, 7.55, 4.6, [1.8, 5.6], font=12.5)
+    _table(slide, rows, 0.67, 1.5, 7.55, 4.9, [1.8, 5.6], font=12)
     _text(slide, 8.55, 1.55, 4.1, 0.4, [("三重验证", {"size": 17, "bold": True, "color": ACCENT_DARK})])
     checks = [
         ("deb 可解析", "dpkg-deb -I 通过"),
@@ -484,7 +491,8 @@ def build(prs) -> None:
         slide,
         "结果不是“编出一个文件”。deb 用 dpkg-shlibdeps 从二进制反推依赖；装进去，能启动，版本号打出来；"
         "依赖闭包零缺失；画像 15 项全过。右边四个勾是验收口径：能解析、能安装、能启动、依赖完整。"
-        "任何一项不满足，报告里就不会写 PASS。",
+        "任何一项不满足，报告里就不会写 PASS。同一套流程在五个项目上复现，"
+        "zlib 还自动用 Replaces 处理了与系统包的文件冲突。",
     )
 
     # 7. 可复现
@@ -558,23 +566,25 @@ def build(prs) -> None:
     _text(slide, 6.85, 1.45, 5.7, 0.4, [("证据：按轮次归档", {"size": 16, "bold": True, "color": ACCENT_DARK})])
     evidence = [
         ("state.json", "阶段状态、输入指纹、耗时、deb"),
-        ("plan.json", "CMake 参数与特性开关"),
+        ("plan.json", "构建参数与特性开关"),
         ("verify.json", "安装、版本、desktop、依赖闭包"),
-        ("software-profile.json", "15 项画像"),
+        ("software-profile.json", "core + GUI 画像"),
         ("decision-log.jsonl", "决策五元组，结果已回填"),
         ("audit/llm-calls.jsonl", "调用审计，无源码无密钥"),
         ("selftest/selftest.md", "11 项对比结果"),
+        ("runs/2026-12-12-…", "五项目矩阵 / 引擎对照 / escalate"),
     ]
     for index, (name, desc) in enumerate(evidence):
-        y = 1.9 + index * 0.66
+        y = 1.9 + index * 0.6
         _text(slide, 6.85, y, 2.45, 0.4, [(name, {"size": 11.5, "bold": True, "color": DARK})])
         _text(slide, 9.35, y, 3.3, 0.55, [(desc, {"size": 10.5, "color": GREY})], spacing=1.0)
     _footer(slide, 9)
     _notes(
         slide,
         "左边是报告结构，八章；下面三条命令就是全部操作。右边是证据目录：报告里的每个数字，"
-        "都能顺着这里找到 JSON 或日志。比如画像 15 项在 software-profile.json，"
-        "决策五元组在 decision-log.jsonl，两次对比在 selftest.md。",
+        "都能顺着这里找到 JSON 或日志。比如画像在 software-profile.json，"
+        "决策五元组在 decision-log.jsonl，两次对比在 selftest.md。"
+        "通用化的证据也按项目归档：五个项目、双引擎对照、两次失败交接，都有独立目录。",
     )
 
     # 9. 边界与后续
@@ -594,9 +604,9 @@ def build(prs) -> None:
     _panel(
         slide, 7.07, 1.5, 5.6, 3.0, "下一步",
         [
-            "• 字节级可复现的可行性验证",
+            "• 依赖知识库继续扩充，减少 unknown",
             "• 重试 / OOM 做成可回放的受控场景",
-            "• 支持 rpm 与更多发行版",
+            "• 覆盖更多构建系统与源码布局",
             "• 把画像扩展到运行时控件树",
             "• 决赛：用例生成 + GUI 无人值守",
         ],
@@ -620,7 +630,8 @@ def build(prs) -> None:
     _notes(
         slide,
         "最后说边界：不承诺字节级复现、不做 GUI 运行时抓取、OOM 降并发只有单测、基线不是裸系统。"
-        "这些都在报告里写清楚了。下一步补字节级复现、把重试做成可回放场景、支持 rpm。"
+        "这些都在报告里写清楚了。下一步继续扩充依赖知识库与构建系统覆盖，把失败样本做成可回放场景。"
+        "不支持的输入不会假装成功：失败阶段会产出 escalate.json，写清卡点、证据与下一步。"
         "一句话收尾：我们不是成功编译了一次，而是每次都能复现地编译成功。谢谢。",
     )
 
