@@ -46,6 +46,8 @@ WHITELIST_FILES = [
     "docs/plans/复赛M3.md",
     "docs/plans/复赛M4.md",
     "docs/plans/项目自检与优化.md",
+    "docs/plans/通用化路线.md",
+    "docs/runs/README.md",
     "docs/runs/eval-metrics.md",
 ]
 
@@ -57,6 +59,14 @@ WHITELIST_DIRS = [
     "docs/复赛",
     "docs/runs/2026-12-09-clean-ab",
     "docs/runs/2026-12-08-m2",
+    "docs/runs/2026-12-10-rebuild",
+    "docs/runs/2026-12-11-jq",
+    "docs/runs/2026-12-11-libmpdclient",
+    "docs/runs/2026-12-11-lz4",
+    "docs/runs/2026-12-11-zlib",
+    "docs/runs/2026-12-12-keepassxc-v04",
+    "docs/runs/2026-12-12-engine-parity",
+    "docs/runs/2026-12-12-escalate",
 ]
 
 # 目录内仍需排除的文件
