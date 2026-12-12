@@ -1,4 +1,4 @@
-# 项目进度（2026-12-11）
+# 项目进度（2026-12-12）
 
 > 一页看清：做到哪、证据在哪、还差什么。
 > 详细计划见 `plans/`；环境重建见 `重建/执行手册.md`；证据索引见 `runs/README.md`。
@@ -16,13 +16,13 @@
 | 项 | 值 |
 |---|---|
 | 工具版本 | `0.3.0`（源码在 `src/adapt_agent/`，一键入口 `run.sh`） |
-| 目标软件 | KeePassXC 2.7.4（源码哈希 `5d3ba02e…`） |
+| 目标软件 | KeePassXC 2.7.4（源码哈希 `6a578e20…`） |
 | 平台 | 银河麒麟 V10 SP1（X86），3.8 GB 内存 + 4 GB swap |
-| bootstrap | `ready=True`，`failures=[]`，补装 5 个包 |
-| env-manifest | `53c1cd8624b4f3dac7bdb484ba734ea1e7bcfe47598721741800fb779b41d49c` |
-| full 构建 | `status=ok`，画像 **15/15**，`ldd_missing=[]`，报告 8 章 |
-| `.deb` | 约 4.78 MB；`install_ok=true`，版本 `KeePassXC 2.7.4-snapshot` |
-| 一致性 | 严格 A/B 对比 11 项，0 FAIL；重建后 manifest 哈希一致 |
+| bootstrap | `ready=True`，`failures=[]`，补装 5 个包（`10-clean` 每次还原后需重配免密 sudo） |
+| env-manifest | `3b9889de2d4b00f1f9d56069c3e6e5d5229ddafc17d6933a6824f9f7313df0bf`（v0.4：命令/工具要求按适配器生成） |
+| full 构建 | `status=ok`，画像 **核心 10/10 + GUI 5/5**，`ldd_missing=[]`，报告 8 章 |
+| `.deb` | 4,783,560 B；`install_ok=true`，版本 `KeePassXC 2.7.4-snapshot` |
+| 一致性 | 与 `2026-12-10-rebuild` 对比：58 文件、Installed-Size、19 项 Depends、CMake 参数一致；manifest 哈希按 ADR-0015 预期变更 |
 | 单元测试 | 235 项，`pytest` 全绿；mypy 门禁通过 |
 
 ## 3. 环境状态
@@ -55,10 +55,11 @@
 
 ## 5. 剩余工作（线下赛）
 
-1. 按 `复赛/提交清单.md` 做一次线下提交物核对（U 盘/现场机）；
-2. 现场演示脚本彩排：`10-clean` → bootstrap → full → 验收（约 50–70 分钟，不剪辑）；
-3. 答辩稿与 PPT 过一遍，确认无“视频/线上提交”表述；
-4. （可选）从 `10-clean` 再跑一轮 A/B 自测，更新 `runs/`；已有归档可先沿用。
+1. ✅ KeePassXC 在 `10-clean` 上按 v0.4 复跑通过（12-31 检查点提前达成，见 `runs/2026-12-12-keepassxc-v04/`）；
+2. 按 `复赛/提交清单.md` 做一次线下提交物核对（U 盘/现场机）；
+3. 现场演示脚本彩排：`10-clean` → 配免密 sudo → bootstrap → full → 验收（实测 162 s 构建，整轮约 6–8 分钟）；
+4. 答辩稿与 PPT 过一遍，确认无“视频/线上提交”表述；
+5. （可选）`--engine=legacy` 对照一轮，确认双引擎输出一致。
 
 ## 6. 通用化 v0.4（进行中）
 
@@ -77,7 +78,7 @@
 
 | # | 项目 | 构建系统 | 类型 | 结果 | `.deb` | 画像核心 | 证据 |
 |---|---|---|---|---|---|---|---|
-| 1 | KeePassXC 2.7.4 | CMake | GUI | ✅（12-10 基线） | 4.78 MB | 15/15（旧口径） | `runs/2026-12-10-rebuild/` |
+| 1 | KeePassXC 2.7.4 | CMake | GUI | ✅（v0.4 复跑） | 4.78 MB | 核心 10/10 + GUI 5/5 | `runs/2026-12-12-keepassxc-v04/` |
 | 2 | jq 1.7.1 | Autotools | CLI | ✅ | 1.9 MB | 6/15（旧口径） | `runs/2026-12-11-jq/` |
 | 3 | libmpdclient 2.20 | Meson | 库 | ✅ | 120 KB | 8/9 | `runs/2026-12-11-libmpdclient/` |
 | 4 | lz4 1.9.4 | Make | CLI + 库 | ✅ | 167 KB | 8/9 | `runs/2026-12-11-lz4/` |
@@ -86,7 +87,7 @@
 - 5/5 成功（验收要求 ≥4），全部无人工干预；
 - 未取到的画像字段统一是 `vendor`（非 GUI 项目没有 AppStream `developer_name`，不猜）；
 - zlib 额外验证了文件归属冲突处理：control 声明 `Replaces: zlib1g-dev`，`install_ok=true`；
-- **待办**：KeePassXC 需在 v0.4 代码上复跑一次（12-31 新旧对齐检查点），并把画像切到 core/GUI 口径。
+- ✅ 12-31 检查点已提前达成：KeePassXC 在 `10-clean` 上按 v0.4 复跑通过，行为与 12-10 基线一致。
 
 > 详细决策与支持矩阵见 `plans/通用化路线.md`；矩阵缩水必须在本文件记录原因。
 

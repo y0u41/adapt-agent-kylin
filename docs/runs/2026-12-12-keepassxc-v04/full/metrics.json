@@ -1,0 +1,18 @@
+{
+  "total_duration_s": 162.29,
+  "phases": {
+    "preflight": 0.08,
+    "analyze": 0.091,
+    "plan": 0.0,
+    "install": 0,
+    "configure": 1.586,
+    "build": 121.241,
+    "install-stage": 0.037,
+    "package": 11.566,
+    "artifacts": 0.023,
+    "software-profile": 10.944,
+    "verify": 16.722
+  },
+  "jobs": 2,
+  "feature_mode": "full"
+}
