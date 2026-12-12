@@ -105,12 +105,12 @@ def test_can_resume_requires_input_hash_and_artifacts(tmp_path):
         "input_hash": {"source_sha256": "abc"},
         "phases": {"configure": {"status": "ok"}},
     }
-    assert pipe._can_resume("configure") is True
+    assert pipe.can_resume("configure") is True
     pipe.opt.fresh = True
-    assert pipe._can_resume("configure") is False
+    assert pipe.can_resume("configure") is False
     pipe.opt.fresh = False
     pipe.state.pop("input_hash")
-    assert pipe._can_resume("configure") is False
+    assert pipe.can_resume("configure") is False
 
 
 def test_manifest_gate_reads_bootstrap_and_blocks_not_ready(tmp_path, monkeypatch):

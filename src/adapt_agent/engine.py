@@ -1,16 +1,30 @@
-"""编排引擎：只按步骤顺序执行，不关心具体构建系统。
+"""编排引擎：按顺序执行阶段，不关心各阶段具体做什么。
 
-后端（legacy / next）提供步骤与钩子；引擎负责计时、状态记录与失败中止。
+阶段顺序、续跑规则、失败后怎么交接，都由 `pipeline.AdaptPipeline` 决定（见 `EngineBackend`）。
+引擎只做三件事：计时、记录每一步的结果、失败即停。整个工具里只有这一份编排循环。
+
+新增一个阶段时改 `pipeline.PHASES` 和 `AdaptPipeline.steps()`，不需要改这里。
 """
 
 from __future__ import annotations
 
 import json
 import time
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Callable, Protocol
 
-from .types import StepResult
+
+@dataclass
+class StepResult:
+    name: str
+    status: str  # ok / fail / skipped
+    exit_code: int = 0
+    duration_s: float = 0.0
+    error: str = ""
+
+    def to_dict(self) -> dict:
+        return asdict(self)
 
 
 class EngineBackend(Protocol):
@@ -43,14 +57,15 @@ class Engine:
             try:
                 func()
             except Exception as exc:  # noqa: BLE001 - 编排层需要记录任意阶段失败
-                result = StepResult(
-                    name=name,
-                    status="fail",
-                    exit_code=1,
-                    duration_s=round(time.monotonic() - started, 3),
-                    error=str(exc),
+                self.results.append(
+                    StepResult(
+                        name=name,
+                        status="fail",
+                        exit_code=1,
+                        duration_s=round(time.monotonic() - started, 3),
+                        error=str(exc),
+                    )
                 )
-                self.results.append(result)
                 self.backend.on_failure(name, exc)
                 self._dump()
                 return 1
@@ -68,10 +83,7 @@ class Engine:
 
     def _dump(self) -> None:
         self.out_dir.mkdir(parents=True, exist_ok=True)
-        payload = {
-            "engine": "next",
-            "steps": [item.to_dict() for item in self.results],
-        }
+        payload = {"schema_version": 1, "steps": [item.to_dict() for item in self.results]}
         (self.out_dir / "engine.json").write_text(
             json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
         )

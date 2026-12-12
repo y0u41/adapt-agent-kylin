@@ -1,7 +1,7 @@
 import json
 
 from adapt_agent.cli import build_parser
-from adapt_agent.core import Engine
+from adapt_agent.engine import Engine
 
 
 class FakeBackend:
@@ -69,12 +69,58 @@ def test_cli_accepts_engine_next():
     assert args.engine == "next"
 
 
-def test_next_engine_dry_run_writes_engine_json(tmp_path, monkeypatch):
+def test_pipeline_steps_follow_the_phase_order(tmp_path):
+    from adapt_agent.pipeline import DRY_RUN_PHASES, PHASES, AdaptOptions, AdaptPipeline
+    from test_profiler import make_repo
+
+    src = tmp_path / "src"
+    src.mkdir()
+    make_repo(src)
+
+    pipe = AdaptPipeline(AdaptOptions(src=str(src), out=str(tmp_path / "out")))
+    assert [name for name, _ in pipe.steps()] == list(PHASES)
+
+    pipe.opt.dry_run = True
+    assert [name for name, _ in pipe.steps()] == [name for name in PHASES if name in DRY_RUN_PHASES]
+
+
+def test_removed_legacy_engine_flag_still_runs(tmp_path, monkeypatch, capsys):
     from adapt_agent import pipeline
     from adapt_agent.cli import main
 
-    for name in ("preflight", "analyze", "plan_build", "report"):
+    for name in ("preflight", "analyze", "plan_build"):
         monkeypatch.setattr(pipeline.AdaptPipeline, name, lambda self: None)
+    monkeypatch.setattr(pipeline, "report_step", lambda pipe: None)
+
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "CMakeLists.txt").write_text("project(demo)\n", encoding="utf-8")
+
+    rc = main(
+        [
+            "adapt",
+            "--src",
+            str(src),
+            "--out",
+            str(tmp_path / "out"),
+            "--dry-run",
+            "--engine",
+            "legacy",
+            "--allow-unverified",
+        ]
+    )
+
+    assert rc == 0
+    assert "--engine=legacy 已移除" in capsys.readouterr().err
+
+
+def test_dry_run_writes_engine_json(tmp_path, monkeypatch):
+    from adapt_agent import pipeline
+    from adapt_agent.cli import main
+
+    for name in ("preflight", "analyze", "plan_build"):
+        monkeypatch.setattr(pipeline.AdaptPipeline, name, lambda self: None)
+    monkeypatch.setattr(pipeline, "report_step", lambda pipe: None)
 
     src = tmp_path / "src"
     src.mkdir()
@@ -100,4 +146,4 @@ def test_next_engine_dry_run_writes_engine_json(tmp_path, monkeypatch):
     assert [s["name"] for s in data["steps"]] == ["preflight", "analyze", "plan", "report"]
     state = json.loads((out / "state.json").read_text(encoding="utf-8"))
     assert state["status"] == "ok"
-    assert state["options"]["engine"] == "next"
+    assert "engine" not in state["options"]

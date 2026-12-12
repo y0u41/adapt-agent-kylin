@@ -1,10 +1,15 @@
-"""复赛 M1 编排：preflight → analyze → plan → install → configure → build → install → package → artifacts → profile → verify → report。
+"""全链路适配流水线：preflight → analyze → plan → install → configure → build → install-stage
+→ package → artifacts → software-profile → verify → report。
 
 设计原则：
+- 阶段顺序只在 `PHASES` 定义一次，由 `engine.Engine` 顺序执行；
 - 每个阶段写 state.json，失败可定位、可续跑；
 - 所有外部命令走 CommandRunner，日志完整；
 - 修复循环有上限（默认 3），不静默重试同一动作；
-- 先做确定性闭环，LLM 在 M2 接入。
+- 规则优先，LLM 只在规则修不了时参与判断（见 `agent.py`）。
+
+本类既是各阶段共享的上下文（路径、配置、状态、决策日志），也向引擎提供阶段表与钩子。
+各阶段的实现按职责放在 detector / resolver / orchestrator / validator / reporting 里。
 """
 
 from __future__ import annotations
@@ -12,24 +17,24 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import subprocess
 import sys
 import time
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from . import __version__
 from .adapt_report import write_adapt_report
-from .artifacts import collect_artifacts, ldd_missing
 from .audit import LLMCallAudit
 from .context import build_plan_context, request_fields
-from . import orchestrator, reporting, validator
-from .resolver import diagnose_build_packages, install_dependencies, repair_configure
 from .detector import inspect_source, scan_source
 from .differ import DiffResult, build_decisions, diff, dump_decisions, dump_diff, load_kb
 from .diagnoser import Diagnoser, save_diagnosis
+from .engine import Engine
 from .fixer import apply_plan, plan_fix
 from .llm import LLMClient, LLMConfig
+from .orchestrator import build as build_stage
 from .packager import (
     DebMeta,
     build_deb,
@@ -51,13 +56,22 @@ from .planner import (
     plan_options,
     should_llm_review,
 )
-from .schemas import normalize_plan_review, validate_plan_review
 from .prober import dump_env, probe
 from .profiler import RepoProfile, dump_profile as dump_repo_profile
 from .reporter import render, write_report
+from .reporting.report import report as report_step
+from .resolver.install import install_dependencies as install_step
 from .runner import CommandRunner, run_capture as _run_capture, which
+from .schemas import normalize_plan_review, validate_plan_review
 from .software_profile import build_software_profile, dump_profile
 from .timeutil import now_iso as _now
+from .validator import artifacts as artifacts_step
+from .validator.verify import verify as verify_step
+
+if TYPE_CHECKING:
+    from typing import Callable
+
+    from .engine import StepResult
 
 
 @dataclass
@@ -91,6 +105,25 @@ HASH_SKIP_DIRS = {
     ".git", ".svn", ".hg", "build", "_build", "node_modules",
     "__pycache__", ".pytest_cache", "dist", "stage",
 }
+
+# 阶段顺序：全仓库只在这里定义一次。编排、续跑、失败交接、测试都引用它。
+PHASES: tuple[str, ...] = (
+    "preflight",
+    "analyze",
+    "plan",
+    "install",
+    "configure",
+    "build",
+    "install-stage",
+    "package",
+    "artifacts",
+    "software-profile",
+    "verify",
+    "report",
+)
+
+# 干跑只做不产生副作用的阶段。
+DRY_RUN_PHASES: frozenset[str] = frozenset({"preflight", "analyze", "plan", "report"})
 
 
 def hash_tree(root: Path) -> str:
@@ -196,7 +229,7 @@ class AdaptPipeline:
             "llm_enabled": LLMConfig.from_env().enabled,
         }
 
-    def _can_resume(self, phase: str) -> bool:
+    def can_resume(self, phase: str) -> bool:
         if self.opt.fresh or not self.state.get("input_hash"):
             return False
         if phase in {"preflight", "analyze", "plan", "install", "report"}:
@@ -221,7 +254,7 @@ class AdaptPipeline:
             return (out / "verify.json").exists()
         return False
 
-    def _record_resume(self, phase: str) -> None:
+    def record_resume(self, phase: str) -> None:
         self._record_decision(
             "resume_skip",
             phase,
@@ -666,10 +699,6 @@ class AdaptPipeline:
             llm=llm_info,
         )
 
-    def install_deps(self) -> None:
-        """按计划补齐 apt 依赖；实现见 resolver.install。"""
-        install_dependencies(self)
-
     def _apt_install(self, packages: list[str], log_name: str):
         cmd = ["sudo", "-n", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "install", "-y", *packages]
         result = self.runner.run(cmd, log_name, timeout=1800)
@@ -736,21 +765,6 @@ class AdaptPipeline:
             d["seq"] = idx
         return out
 
-    def configure(self) -> None:
-        """执行配置；命令由构建系统适配器提供。"""
-        orchestrator.build.configure(self, self.adapter)
-
-    def _repair_configure(self, result, cmake_args: list[str]) -> bool:
-        return repair_configure(self, result, cmake_args)
-
-    def build(self) -> None:
-        """执行编译；OOM 时降并发重试，并把尝试次数写入状态。"""
-        orchestrator.build.build(self, self.adapter)
-
-    def install_stage(self) -> None:
-        """把构建产物安装到暂存树（DESTDIR），不改动宿主系统。"""
-        orchestrator.build.install_stage(self, self.adapter)
-
     def package(self) -> None:
         """由暂存树生成 .deb，控制字段与依赖由 dpkg 工具链计算。"""
         t0 = time.monotonic()
@@ -806,23 +820,76 @@ class AdaptPipeline:
             deb=str(deb),
         )
 
-    def artifacts(self) -> None:
-        """识别暂存树中的产物并分类落盘。"""
-        validator.collect_stage_artifacts(self)
+    # ---------- engine hooks ----------
+    @property
+    def out_dir(self) -> Path:
+        return self.out
 
-    def software_profile(self) -> None:
-        """生成软件画像：元数据、桌面入口、UI 静态结构、运行时依赖。"""
-        validator.software_profile(self)
+    def steps(self) -> list[tuple[str, "Callable[[], None]"]]:
+        """阶段名 → 阶段实现。这是阶段与实现之间唯一的对应表。"""
+        table: dict[str, "Callable[[], None]"] = {
+            "preflight": self.preflight,
+            "analyze": self.analyze,
+            "plan": self.plan_build,
+            "install": partial(install_step, self),
+            "configure": partial(build_stage.configure, self, self.adapter),
+            "build": partial(build_stage.build, self, self.adapter),
+            "install-stage": partial(build_stage.install_stage, self, self.adapter),
+            "package": self.package,
+            "artifacts": partial(artifacts_step.collect, self),
+            "software-profile": partial(artifacts_step.software_profile, self),
+            "verify": partial(verify_step, self),
+            "report": partial(report_step, self),
+        }
+        names = [name for name in PHASES if not self.opt.dry_run or name in DRY_RUN_PHASES]
+        return [(name, table[name]) for name in names]
 
-    def verify(self, preserve_install: bool = False) -> None:
-        """安装冒烟：dpkg -i、版本输出、desktop 校验与依赖闭包。"""
-        validator.verify(self, preserve_install=preserve_install)
+    def on_start(self) -> None:
+        self.state["options"] = {
+            "feature_mode": self.opt.feature_mode,
+            "jobs": self.opt.jobs,
+            "install_deps": self.opt.install_deps,
+            "dry_run": self.opt.dry_run,
+            "fresh": self.opt.fresh,
+            "install_deb": self.opt.install_deb,
+            "manifest": self.opt.manifest or "",
+        }
+        self.save_state()
 
-    def report(self) -> None:
-        """生成 8 章适配报告，并把指标写入 state。"""
-        reporting.report(self)
+    def should_skip(self, phase: str) -> bool:
+        if self.can_resume(phase):
+            print("==> resume skip: %s" % phase)
+            self.record_resume(phase)
+            return True
+        return False
 
-    def _write_escalate(self, phase: str, exc: BaseException) -> Path | None:
+    def on_step_ok(self, name: str, result: "StepResult") -> None:
+        return None
+
+    def on_failure(self, phase: str, exc: BaseException) -> None:
+        """失败即交接：记下失败原因、写出 escalate.json、尽量生成失败报告。"""
+        self.state.setdefault("errors", []).append({"phase": phase, "error": str(exc), "ts": _now()})
+        self.state["status"] = "fail"
+        self.state["failed_phase"] = phase
+        self.state["finished_at"] = _now()
+        escalate_path = self.write_escalate(phase, exc)
+        if escalate_path:
+            self.state["escalate"] = escalate_path.name
+        self.save_state()
+        try:
+            report_step(self)
+        except Exception as report_exc:  # noqa: BLE001 - 报告失败不掩盖原始错误
+            print("警告：失败报告生成失败：%s" % report_exc, file=sys.stderr)
+        if escalate_path:
+            print("已生成交接文件: %s" % escalate_path)
+        print("阶段失败 [%s]: %s" % (phase, exc))
+
+    def on_finish(self) -> None:
+        self.state["finished_at"] = _now()
+        self.state["status"] = "ok"
+        self.save_state()
+
+    def write_escalate(self, phase: str, exc: BaseException) -> Path | None:
         """失败即产出 escalate.json：卡点、证据、下一步建议都落盘。"""
         from .escalate import write_escalate
 
@@ -870,60 +937,8 @@ class AdaptPipeline:
 
     # ---------- main ----------
     def run(self) -> int:
-        """按阶段顺序执行；输入指纹一致且产物存在时跳过已完成阶段。"""
-        self.state["options"] = {
-            "feature_mode": self.opt.feature_mode,
-            "jobs": self.opt.jobs,
-            "install_deps": self.opt.install_deps,
-            "dry_run": self.opt.dry_run,
-            "fresh": self.opt.fresh,
-            "install_deb": self.opt.install_deb,
-            "manifest": self.opt.manifest or "",
-        }
-        self.save_state()
-        steps = [
-            ("preflight", self.preflight),
-            ("analyze", self.analyze),
-            ("plan", self.plan_build),
-            ("install", self.install_deps),
-            ("configure", self.configure),
-            ("build", self.build),
-            ("install-stage", self.install_stage),
-            ("package", self.package),
-            ("artifacts", self.artifacts),
-            ("software-profile", self.software_profile),
-            ("verify", self.verify),
-            ("report", self.report),
-        ]
-        if self.opt.dry_run:
-            steps = [s for s in steps if s[0] in {"preflight", "analyze", "plan", "report"}]
-        for name, func in steps:
-            if self._can_resume(name):
-                print("==> resume skip: %s" % name)
-                self._record_resume(name)
-                continue
-            try:
-                func()
-            except Exception as exc:  # noqa: BLE001 - 顶层需要落盘失败
-                self.state.setdefault("errors", []).append({"phase": name, "error": str(exc), "ts": _now()})
-                self.state["status"] = "fail"
-                self.state["failed_phase"] = name
-                self.state["finished_at"] = _now()
-                escalate_path = self._write_escalate(name, exc)
-                self.state["escalate"] = escalate_path.name if escalate_path else ""
-                self.save_state()
-                try:
-                    self.report()
-                except Exception as report_exc:  # noqa: BLE001 - 报告失败不掩盖原始错误
-                    print("警告：失败报告生成失败：%s" % report_exc, file=sys.stderr)
-                if escalate_path:
-                    print("已生成交接文件: %s" % escalate_path)
-                print("阶段失败 [%s]: %s" % (name, exc))
-                return 1
-        self.state["finished_at"] = _now()
-        self.state["status"] = "ok"
-        self.save_state()
-        return 0
+        """由引擎按 `PHASES` 顺序执行；输入指纹一致且产物存在时跳过已完成阶段。"""
+        return Engine(self).run()
 
 
 def _sha256(path: Path) -> str:
@@ -935,11 +950,9 @@ def _sha256(path: Path) -> str:
 
 
 def run_adapt(options: AdaptOptions) -> int:
-    """命令行入口：按 `--engine` 选择编排路径。"""
-    if getattr(options, "engine", "legacy") == "next":
-        from .backends.legacy import run_with_engine
-
-        return run_with_engine(options)
+    """命令行入口。`--engine` 只为兼容旧命令行而保留，现在只有一条编排路径。"""
+    if getattr(options, "engine", "next") == "legacy":
+        print("提示：--engine=legacy 已移除，按默认编排执行。", file=sys.stderr)
     return AdaptPipeline(options).run()
 
 
@@ -966,8 +979,8 @@ def run_verify_only(out: str | Path, install_deb: bool = False) -> int:
     pipeline = AdaptPipeline(options)
     pipeline.state = state
     try:
-        pipeline.verify(preserve_install=not install_deb)
-        pipeline.report()
+        verify_step(pipeline, preserve_install=not install_deb)
+        report_step(pipeline)
     except Exception as exc:  # noqa: BLE001 - 命令行需要输出失败原因
         print("重跑验证失败: %s" % exc, file=sys.stderr)
         return 1

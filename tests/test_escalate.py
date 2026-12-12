@@ -1,6 +1,5 @@
 import json
 
-from adapt_agent.backends.legacy import LegacyBackend
 from adapt_agent.escalate import build_escalate, classify_reason, write_escalate
 
 
@@ -50,6 +49,16 @@ def test_build_escalate_marks_missing_logs(tmp_path):
     assert escalate["next_steps"]
 
 
+def test_every_pipeline_phase_has_next_steps(tmp_path):
+    from adapt_agent.pipeline import PHASES
+
+    for phase in PHASES:
+        escalate = build_escalate(tmp_path, phase, "%s 阶段失败" % phase)
+
+        assert escalate["next_steps"], "%s 缺少下一步建议" % phase
+        assert escalate["reason_class"]
+
+
 def test_write_escalate_creates_file(tmp_path):
     path = write_escalate(tmp_path, "build", "编译失败")
 
@@ -59,7 +68,9 @@ def test_write_escalate_creates_file(tmp_path):
     assert payload["kind"] == "escalate"
 
 
-def test_legacy_backend_records_escalate_on_failure(tmp_path):
+def test_pipeline_failure_hook_records_escalate(tmp_path, monkeypatch):
+    from adapt_agent import pipeline
+
     events = {}
 
     class FakePipeline:
@@ -67,19 +78,20 @@ def test_legacy_backend_records_escalate_on_failure(tmp_path):
             self.state = {}
             self.out = tmp_path
 
-        def _write_escalate(self, name, exc):
+        def write_escalate(self, name, exc):
             events["phase"] = name
             return tmp_path / "escalate.json"
 
         def save_state(self):
             events["saved"] = True
 
-        def report(self):
-            events["reported"] = True
+    monkeypatch.setattr(
+        pipeline, "report_step", lambda pipe: events.__setitem__("reported", True)
+    )
+    fake = FakePipeline()
+    pipeline.AdaptPipeline.on_failure(fake, "configure", RuntimeError("boom"))
 
-    pipeline = FakePipeline()
-    LegacyBackend(pipeline).on_failure("configure", RuntimeError("boom"))
-
-    assert pipeline.state["escalate"] == "escalate.json"
-    assert pipeline.state["failed_phase"] == "configure"
+    assert fake.state["escalate"] == "escalate.json"
+    assert fake.state["failed_phase"] == "configure"
+    assert fake.state["status"] == "fail"
     assert events == {"phase": "configure", "saved": True, "reported": True}

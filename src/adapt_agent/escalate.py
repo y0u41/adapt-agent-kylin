@@ -19,10 +19,25 @@ from .timeutil import now_iso as _now
 SCHEMA_VERSION = 1
 
 # 阶段 → 默认下一步建议。顺序即优先级。
+# 流水线的每个阶段都必须在这里有条目；缺了交接文件就只剩"失败"而没有"下一步"。
 PHASE_NEXT_STEPS: dict[str, list[str]] = {
     "preflight": [
         "确认源码目录完整、构建文件存在（CMakeLists.txt / configure / meson.build / Makefile）",
         "先跑 bootstrap，确认 ready=true 再进入 adapt",
+    ],
+    "analyze": [
+        "确认源码目录可读、没有被构建产物污染",
+        "环境探测失败时，检查 dpkg-query 与 pkg-config 是否可用",
+        "可用 --env 回放一份已有的环境快照，先排除探测问题",
+    ],
+    "plan": [
+        "查看 state.json 的 errors，确认计划生成失败的原因",
+        "知识库缺少映射时补充 deps-kb.json 后重试，不要手写包名",
+    ],
+    "install": [
+        "查看 logs/install-deps.log 尾部，区分 sudo 未配置免密、apt 源不可用、包名不存在三种情况",
+        "sudo -n true 失败时先配置 NOPASSWD；依赖已预装时可加 --no-install-deps",
+        "apt 源不可用时配置可用源，再重新运行 bootstrap",
     ],
     "configure": [
         "查看 logs/configure.log 尾部，确认是缺依赖、工具版本还是参数问题",
@@ -38,8 +53,16 @@ PHASE_NEXT_STEPS: dict[str, list[str]] = {
         "查看 logs/install.log 尾部，确认安装前缀是否被写成绝对路径",
     ],
     "package": [
-        "查看 logs/package.log，确认 dpkg-deb / dpkg-shlibdeps 可用",
+        "查看 logs/package.log 与 logs/package-deps.log，确认 dpkg-deb / dpkg-shlibdeps 可用",
         "文件与系统包重叠时，检查 control 的 Replaces 字段是否生成",
+    ],
+    "artifacts": [
+        "确认 install-stage 已把文件安装到暂存目录（stage/）",
+        "查看 logs/install.log，确认安装路径是否在 /usr 之下",
+    ],
+    "software-profile": [
+        "确认 artifacts.json 已生成且非空",
+        "缺少上游元数据时补充 .desktop 或 AppStream 文件；不要为了完整度猜字段",
     ],
     "verify": [
         "查看 logs/install-deb.log，确认依赖闭包与文件冲突",

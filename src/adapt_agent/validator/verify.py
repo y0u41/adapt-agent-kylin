@@ -61,6 +61,15 @@ def verify(pipe: Any, preserve_install: bool = False) -> None:
         result["install_ok"] = install.ok
         result["install_skipped"] = False
         result["install_log"] = install.log
+        pipe._record_decision(
+            "install_deb",
+            Path(deb).name,
+            "安装冒烟：用 dpkg -i 安装刚生成的包",
+            "dpkg -i 返回 0",
+            result="ok" if install.ok else "fail",
+            phase="verify",
+            evidence="logs/install-deb.log",
+        )
 
     if main_path and main_path.exists():
         version, version_error = detect_binary_version(main_path)
@@ -74,10 +83,15 @@ def verify(pipe: Any, preserve_install: bool = False) -> None:
     (pipe.out / "verify.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+    duration = round(time.monotonic() - t0, 3)
+    if not result["install_ok"] and not result["install_skipped"]:
+        # 安装是流水线自己要求的动作，它失败了就不能再把整轮记为成功。
+        pipe.mark("verify", "fail", duration_s=duration, install_ok=False, desktop_ok=result["desktop_ok"])
+        raise RuntimeError("安装冒烟失败（dpkg -i 返回非 0），见 logs/install-deb.log")
     pipe.mark(
         "verify",
         "ok" if result["deb_readable"] and not result["ldd_missing"] else "warn",
-        duration_s=round(time.monotonic() - t0, 3),
+        duration_s=duration,
         install_ok=result["install_ok"],
         desktop_ok=result["desktop_ok"],
     )

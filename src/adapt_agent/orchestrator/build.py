@@ -1,17 +1,21 @@
-"""构建阶段编排：配置、编译、暂存安装。
+"""构建阶段：配置、编译、暂存安装。
 
-由适配器提供命令；本层只负责重试、修复与状态记录。
-不 import pipeline，便于后续原生引擎直接复用。
+由构建系统适配器提供命令；本层只负责重试、修复与状态记录。
+修复动作来自 resolver（按知识库装包）或 agent（LLM 诊断），这里不做任何依赖决策。
 """
 
 from __future__ import annotations
 
 import time
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from .. import builder
 from ..buildsystems.base import BuildPaths
 from ..resolver.packages import diagnose_build_packages
+from ..resolver.repair import repair_configure
+
+if TYPE_CHECKING:
+    from ..pipeline import AdaptPipeline
 
 
 def configure(pipe: Any, adapter) -> None:
@@ -36,7 +40,7 @@ def configure(pipe: Any, adapter) -> None:
                 attempts=attempts,
             )
             return
-        repaired = pipe._repair_configure(result, cmake_args)
+        repaired = repair_configure(pipe, result, cmake_args)
         if repaired and attempts < pipe.opt.max_repairs:
             continue
         if attempts < pipe.opt.max_repairs:
