@@ -24,7 +24,7 @@
 | `.deb` | 4,783,560 B；`install_ok=true`，版本 `KeePassXC 2.7.4-snapshot` |
 | 一致性 | 与 `2026-12-10-rebuild` 对比：58 文件、Installed-Size、19 项 Depends、CMake 参数一致；manifest 哈希按 ADR-0015 预期变更 |
 | 引擎对照 | legacy vs next：0 差异（state/plan/verify/profile/report/decision-log） |
-| 单元测试 | 242 项，`pytest` 全绿；mypy 门禁通过 |
+| 单元测试 | 248 项，`pytest` 全绿；mypy 门禁通过 |
 
 ## 3. 环境状态
 
@@ -73,7 +73,7 @@
 | M1 | ✅ 完成：分层 + 双引擎 + resolver/validator/reporting，VM 全链路 parity 通过 |
 | M2 | ✅ jq 1.7.1 端到端通过；证据已归档 `runs/2026-12-11-jq/` |
 | M3 | ✅ Meson（libmpdclient 2.20）与 Make（lz4 1.9.4）端到端通过；画像补 upstream 元数据/库依赖 |
-| M4 | ✅ `escalate.json` 已接入 adapt/bootstrap 与报告；两次负向验证通过（`runs/2026-12-12-escalate/`） |
+| M4 | ✅ `escalate.json` 双向接入；负向验证通过；依赖知识库扩充到 133 条（apt-cache 验证） |
 | M5 | ✅ 双引擎对照 0 差异（`runs/2026-12-12-engine-parity/`）；`ldd` 偶发失败已加重试 |
 
 ### 6.1 五项目矩阵（2026-12-11）

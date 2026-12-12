@@ -1,65 +1,1349 @@
 {
   "schema_version": 1,
-  "description": "find_package / Build-Depends 名称到 Debian 系发行版软件包的映射。仅收录初赛 MVP 所需的最小集合，未知项应显式标记为 unknown 而不是猜测。",
+  "description": "find_package / pkg-config 名称到 Debian 系发行版软件包的映射。条目来自源码审计结果与常见 C/C++ 库，包名在 Kylin V10 SP1 上用 apt-cache show --no-all-versions 验证存在；未知项仍标记 unknown，不猜。",
   "mappings": [
-    {"find_package": "Qt5", "apt": ["qtbase5-dev", "qtbase5-dev-tools", "qttools5-dev", "qttools5-dev-tools"], "pkg_config": ["Qt5Core"], "note": "Qt5 核心；SVG 组件需 libqt5svg5-dev"},
-    {"find_package": "Qt6", "apt": ["qt6-base-dev", "qt6-tools-dev"], "pkg_config": ["Qt6Core"], "note": "Qt6 工程"},
-    {"find_package": "ZLIB", "apt": ["zlib1g-dev"], "pkg_config": ["zlib"], "note": ""},
-    {"find_package": "OpenSSL", "apt": ["libssl-dev"], "pkg_config": ["openssl"], "note": ""},
-    {"find_package": "Gcrypt", "apt": ["libgcrypt20-dev"], "pkg_config": ["gcrypt"], "note": "KeePassXC 主要加密后端"},
-    {"find_package": "Argon2", "apt": ["libargon2-dev"], "pkg_config": ["libargon2"], "note": ""},
-    {"find_package": "Libmicrohttpd", "apt": ["libmicrohttpd-dev"], "pkg_config": ["libmicrohttpd"], "note": "浏览器集成用本地 HTTP 服务"},
-    {"find_package": "QRencode", "apt": ["libqrencode-dev"], "pkg_config": ["libqrencode"], "note": "TOTP 二维码（可选功能）"},
-    {"find_package": "QuaZip", "apt": ["libquazip5-dev"], "pkg_config": ["quazip"], "note": "KeePassXC 2.6 及更早使用；2.7.4 的 KeeShare 已改用 minizip（见 Minizip 条目），本条目仅为旧版本保留"},
-    {"find_package": "YubiKey", "apt": ["libyubikey-dev"], "pkg_config": ["yubikey"], "note": "硬件密钥（可选功能）"},
-    {"find_package": "Ykpers", "apt": ["libykpers-1-dev"], "pkg_config": ["ykpers-1"], "note": "硬件密钥（可选功能）"},
-    {"find_package": "X11", "apt": ["libx11-dev"], "pkg_config": ["x11"], "note": "Auto-Type 需要 Xi 与 XTest 组件"},
-    {"find_package": "Xi", "apt": ["libxi-dev"], "pkg_config": ["xi"], "note": "Auto-Type 依赖 XInput"},
-    {"find_package": "Xtst", "apt": ["libxtst-dev"], "pkg_config": ["xtst"], "note": "Auto-Type 依赖 XTest"},
-    {"find_package": "Threads", "apt": [], "pkg_config": [], "note": "由工具链提供，无需安装"},
-    {"find_package": "PkgConfig", "apt": ["pkg-config"], "pkg_config": [], "note": ""},
-    {"find_package": "Boost", "apt": ["libboost-dev"], "pkg_config": [], "note": ""},
-    {"find_package": "ICU", "apt": ["libicu-dev"], "pkg_config": ["icu-i18n"], "note": ""},
-    {"find_package": "PCRE2", "apt": ["libpcre2-dev"], "pkg_config": ["libpcre2-8"], "note": ""},
-    {"find_package": "Readline", "apt": ["libreadline-dev"], "pkg_config": ["readline"], "note": ""},
-    {"find_package": "Botan2", "apt": ["libbotan-2-dev"], "pkg_config": ["botan-2"], "note": "KeePassXC 2.7 加密后端；要求 ≥ 2.11"},
-    {"find_package": "Botan", "apt": ["libbotan-2-dev"], "pkg_config": ["botan-2"], "note": "KeePassXC 2.6 之前使用"},
-    {"find_package": "Minizip", "apt": ["libminizip-dev"], "pkg_config": ["minizip"], "note": "KeeShare 压缩"},
-    {"find_package": "OpenMP", "apt": [], "pkg_config": [], "note": "由 GCC 提供，无需安装"},
-    {"find_package": "PCSC", "apt": ["libpcsclite-dev"], "pkg_config": ["libpcsclite"], "note": "YubiKey 智能卡"},
-    {"find_package": "Qt5X11Extras", "apt": ["libqt5x11extras5-dev"], "pkg_config": ["Qt5X11Extras"], "note": "Auto-Type 窗口识别"},
-    {"find_package": "argon2", "apt": ["libargon2-dev"], "pkg_config": ["libargon2"], "note": "find_library 声明；KeePassXC 要求 ≥ 20171227"},
-    {"find_package": "libargon2", "apt": ["libargon2-dev"], "pkg_config": ["libargon2"], "note": "pkg-config 模块名"},
-    {"find_package": "libgcrypt", "apt": ["libgcrypt20-dev"], "pkg_config": ["gcrypt"], "note": "pkg-config 模块名（2.6 之前）"},
-    {"find_package": "libpcsclite", "apt": ["libpcsclite-dev"], "pkg_config": ["libpcsclite"], "note": "pkg-config 模块名"},
-    {"find_package": "libqrencode", "apt": ["libqrencode-dev"], "pkg_config": ["libqrencode"], "note": "pkg-config 模块名"},
-    {"find_package": "libmicrohttpd", "apt": ["libmicrohttpd-dev"], "pkg_config": ["libmicrohttpd"], "note": "pkg-config 模块名"},
-    {"find_package": "minizip", "apt": ["libminizip-dev"], "pkg_config": ["minizip"], "note": "pkg-config 模块名"},
-    {"find_package": "quazip", "apt": ["libquazip5-dev"], "pkg_config": ["quazip"], "note": "pkg-config 模块名"},
-    {"find_package": "zlib", "apt": ["zlib1g-dev"], "pkg_config": ["zlib"], "note": "pkg-config 模块名"},
-    {"find_package": "Gettext", "apt": ["gettext"], "pkg_config": [], "note": "构建期工具"},
-    {"find_package": "Sodium", "apt": ["libsodium-dev"], "pkg_config": ["libsodium"], "note": ""},
-    {"find_package": "LibArchive", "apt": ["libarchive-dev"], "pkg_config": ["libarchive"], "note": ""},
-    {"find_package": "Git", "apt": ["libgit2-dev"], "pkg_config": ["libgit2"], "note": ""},
-    {"find_package": "Python3", "apt": ["python3-dev"], "pkg_config": ["python3"], "note": ""},
-    {"find_package": "Zstd", "apt": ["libzstd-dev"], "pkg_config": ["libzstd"], "note": ""},
-    {"find_package": "LZ4", "apt": ["liblz4-dev"], "pkg_config": ["liblz4"], "note": ""},
-    {"find_package": "BZip2", "apt": ["libbz2-dev"], "pkg_config": ["bzip2"], "note": ""},
-    {"find_package": "Gettext", "apt": ["gettext"], "pkg_config": [], "note": "构建期工具"},
-    {"find_package": "Asciidoctor", "apt": ["asciidoctor"], "pkg_config": [], "note": "生成手册页"},
-    {"find_package": "gcovr", "apt": ["gcovr"], "pkg_config": [], "note": "Coverage 场景的覆盖率工具"}
+    {
+      "find_package": "AIO",
+      "apt": [
+        "libaio-dev"
+      ],
+      "pkg_config": [
+        "aio"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "ALSA",
+      "apt": [
+        "libasound2-dev"
+      ],
+      "pkg_config": [
+        "alsa"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Argon2",
+      "apt": [
+        "libargon2-dev"
+      ],
+      "pkg_config": [
+        "libargon2"
+      ],
+      "note": "find_library 声明；KeePassXC 要求 ≥ 20171227"
+    },
+    {
+      "find_package": "Asciidoctor",
+      "apt": [
+        "asciidoctor"
+      ],
+      "pkg_config": [],
+      "note": "生成手册页"
+    },
+    {
+      "find_package": "Benchmark",
+      "apt": [
+        "libbenchmark-dev"
+      ],
+      "pkg_config": [
+        "benchmark"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "BLAS",
+      "apt": [
+        "libblas-dev"
+      ],
+      "pkg_config": [
+        "blas"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Bluetooth",
+      "apt": [
+        "libbluetooth-dev"
+      ],
+      "pkg_config": [
+        "bluez"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Boost",
+      "apt": [
+        "libboost-dev"
+      ],
+      "pkg_config": [],
+      "note": ""
+    },
+    {
+      "find_package": "Botan",
+      "apt": [
+        "libbotan-2-dev"
+      ],
+      "pkg_config": [
+        "botan-2"
+      ],
+      "note": "KeePassXC 2.6 之前使用"
+    },
+    {
+      "find_package": "Botan2",
+      "apt": [
+        "libbotan-2-dev"
+      ],
+      "pkg_config": [
+        "botan-2"
+      ],
+      "note": "KeePassXC 2.7 加密后端；要求 ≥ 2.11"
+    },
+    {
+      "find_package": "Brotli",
+      "apt": [
+        "libbrotli-dev"
+      ],
+      "pkg_config": [
+        "libbrotlidec"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "BZip2",
+      "apt": [
+        "libbz2-dev"
+      ],
+      "pkg_config": [
+        "bzip2"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Cairo",
+      "apt": [
+        "libcairo2-dev"
+      ],
+      "pkg_config": [
+        "cairo"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Cares",
+      "apt": [
+        "libc-ares-dev"
+      ],
+      "pkg_config": [
+        "libcares"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "CURL",
+      "apt": [
+        "libcurl4-openssl-dev"
+      ],
+      "pkg_config": [
+        "libcurl"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Curses",
+      "apt": [
+        "libncurses-dev"
+      ],
+      "pkg_config": [
+        "ncurses"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "DBus",
+      "apt": [
+        "libdbus-1-dev"
+      ],
+      "pkg_config": [
+        "dbus-1"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "EGL",
+      "apt": [
+        "libegl1-mesa-dev"
+      ],
+      "pkg_config": [
+        "egl"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Eigen3",
+      "apt": [
+        "libeigen3-dev"
+      ],
+      "pkg_config": [
+        "eigen3"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "EXPAT",
+      "apt": [
+        "libexpat1-dev"
+      ],
+      "pkg_config": [
+        "expat"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "FFTW3",
+      "apt": [
+        "libfftw3-dev"
+      ],
+      "pkg_config": [
+        "fftw3"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "FLAC",
+      "apt": [
+        "libflac-dev"
+      ],
+      "pkg_config": [
+        "flac"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Fmt",
+      "apt": [
+        "libfmt-dev"
+      ],
+      "pkg_config": [
+        "fmt"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Fontconfig",
+      "apt": [
+        "libfontconfig1-dev"
+      ],
+      "pkg_config": [
+        "fontconfig"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Freetype",
+      "apt": [
+        "libfreetype6-dev"
+      ],
+      "pkg_config": [
+        "freetype2"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "gcovr",
+      "apt": [
+        "gcovr"
+      ],
+      "pkg_config": [],
+      "note": "Coverage 场景的覆盖率工具"
+    },
+    {
+      "find_package": "Gcrypt",
+      "apt": [
+        "libgcrypt20-dev"
+      ],
+      "pkg_config": [
+        "gcrypt"
+      ],
+      "note": "KeePassXC 主要加密后端"
+    },
+    {
+      "find_package": "Gettext",
+      "apt": [
+        "gettext"
+      ],
+      "pkg_config": [],
+      "note": "构建期工具"
+    },
+    {
+      "find_package": "GIF",
+      "apt": [
+        "libgif-dev"
+      ],
+      "pkg_config": [
+        "gif"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "GIO",
+      "apt": [
+        "libglib2.0-dev"
+      ],
+      "pkg_config": [
+        "gio-2.0"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Git",
+      "apt": [
+        "libgit2-dev"
+      ],
+      "pkg_config": [
+        "libgit2"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "GLEW",
+      "apt": [
+        "libglew-dev"
+      ],
+      "pkg_config": [
+        "glew"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "GLFW",
+      "apt": [
+        "libglfw3-dev"
+      ],
+      "pkg_config": [
+        "glfw3"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "GLib",
+      "apt": [
+        "libglib2.0-dev"
+      ],
+      "pkg_config": [
+        "glib-2.0"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "GnuTLS",
+      "apt": [
+        "libgnutls28-dev"
+      ],
+      "pkg_config": [
+        "gnutls"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "GObject",
+      "apt": [
+        "libglib2.0-dev"
+      ],
+      "pkg_config": [
+        "gobject-2.0"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "gRPC",
+      "apt": [
+        "libgrpc++-dev",
+        "protobuf-compiler-grpc"
+      ],
+      "pkg_config": [
+        "grpc++"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "GSL",
+      "apt": [
+        "libgsl-dev"
+      ],
+      "pkg_config": [
+        "gsl"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "GTest",
+      "apt": [
+        "libgtest-dev"
+      ],
+      "pkg_config": [
+        "gtest"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "GTK3",
+      "apt": [
+        "libgtk-3-dev"
+      ],
+      "pkg_config": [
+        "gtk+-3.0"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "HarfBuzz",
+      "apt": [
+        "libharfbuzz-dev"
+      ],
+      "pkg_config": [
+        "harfbuzz"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "HDF5",
+      "apt": [
+        "libhdf5-dev"
+      ],
+      "pkg_config": [
+        "hdf5"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "hidapi",
+      "apt": [
+        "libhidapi-dev"
+      ],
+      "pkg_config": [
+        "hidapi-hidraw"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "ICU",
+      "apt": [
+        "libicu-dev"
+      ],
+      "pkg_config": [
+        "icu-i18n"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "JPEG",
+      "apt": [
+        "libjpeg-dev"
+      ],
+      "pkg_config": [
+        "libjpeg"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "JsonC",
+      "apt": [
+        "libjson-c-dev"
+      ],
+      "pkg_config": [
+        "json-c"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "JsonCpp",
+      "apt": [
+        "libjsoncpp-dev"
+      ],
+      "pkg_config": [
+        "jsoncpp"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Kerberos",
+      "apt": [
+        "libkrb5-dev"
+      ],
+      "pkg_config": [
+        "krb5"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "LAPACK",
+      "apt": [
+        "liblapack-dev"
+      ],
+      "pkg_config": [
+        "lapack"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "LDAP",
+      "apt": [
+        "libldap2-dev"
+      ],
+      "pkg_config": [
+        "ldap"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "LibArchive",
+      "apt": [
+        "libarchive-dev"
+      ],
+      "pkg_config": [
+        "libarchive"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "libargon2",
+      "apt": [
+        "libargon2-dev"
+      ],
+      "pkg_config": [
+        "libargon2"
+      ],
+      "note": "pkg-config 模块名"
+    },
+    {
+      "find_package": "LibBSd",
+      "apt": [
+        "libbsd-dev"
+      ],
+      "pkg_config": [
+        "libbsd"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Libcap",
+      "apt": [
+        "libcap-dev"
+      ],
+      "pkg_config": [
+        "libcap"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "LibDrm",
+      "apt": [
+        "libdrm-dev"
+      ],
+      "pkg_config": [
+        "libdrm"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "LibElf",
+      "apt": [
+        "libelf-dev"
+      ],
+      "pkg_config": [
+        "libelf"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Libev",
+      "apt": [
+        "libev-dev"
+      ],
+      "pkg_config": [
+        "libev"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Libevent",
+      "apt": [
+        "libevent-dev"
+      ],
+      "pkg_config": [
+        "libevent"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "LibFFI",
+      "apt": [
+        "libffi-dev"
+      ],
+      "pkg_config": [
+        "libffi"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "libgcrypt",
+      "apt": [
+        "libgcrypt20-dev"
+      ],
+      "pkg_config": [
+        "gcrypt"
+      ],
+      "note": "pkg-config 模块名（2.6 之前）"
+    },
+    {
+      "find_package": "LibMagic",
+      "apt": [
+        "libmagic-dev"
+      ],
+      "pkg_config": [
+        "libmagic"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Libmicrohttpd",
+      "apt": [
+        "libmicrohttpd-dev"
+      ],
+      "pkg_config": [
+        "libmicrohttpd"
+      ],
+      "note": "浏览器集成用本地 HTTP 服务"
+    },
+    {
+      "find_package": "libpcsclite",
+      "apt": [
+        "libpcsclite-dev"
+      ],
+      "pkg_config": [
+        "libpcsclite"
+      ],
+      "note": "pkg-config 模块名"
+    },
+    {
+      "find_package": "libqrencode",
+      "apt": [
+        "libqrencode-dev"
+      ],
+      "pkg_config": [
+        "libqrencode"
+      ],
+      "note": "pkg-config 模块名"
+    },
+    {
+      "find_package": "Libssh",
+      "apt": [
+        "libssh-dev"
+      ],
+      "pkg_config": [
+        "libssh"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Libssh2",
+      "apt": [
+        "libssh2-1-dev"
+      ],
+      "pkg_config": [
+        "libssh2"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "LibUnwind",
+      "apt": [
+        "libunwind-dev"
+      ],
+      "pkg_config": [
+        "libunwind"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "LibUSB",
+      "apt": [
+        "libusb-1.0-0-dev"
+      ],
+      "pkg_config": [
+        "libusb-1.0"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "LibUV",
+      "apt": [
+        "libuv1-dev"
+      ],
+      "pkg_config": [
+        "libuv"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "LibXml2",
+      "apt": [
+        "libxml2-dev"
+      ],
+      "pkg_config": [
+        "libxml-2.0"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "LibXslt",
+      "apt": [
+        "libxslt1-dev"
+      ],
+      "pkg_config": [
+        "libxslt"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "libzip",
+      "apt": [
+        "libzip-dev"
+      ],
+      "pkg_config": [
+        "libzip"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "LZ4",
+      "apt": [
+        "liblz4-dev"
+      ],
+      "pkg_config": [
+        "liblz4"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "MariaDB",
+      "apt": [
+        "libmariadb-dev"
+      ],
+      "pkg_config": [
+        "libmariadb"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Minizip",
+      "apt": [
+        "libminizip-dev"
+      ],
+      "pkg_config": [
+        "minizip"
+      ],
+      "note": "pkg-config 模块名"
+    },
+    {
+      "find_package": "MPI",
+      "apt": [
+        "libopenmpi-dev"
+      ],
+      "pkg_config": [
+        "ompi"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "NetCDF",
+      "apt": [
+        "libnetcdf-dev"
+      ],
+      "pkg_config": [
+        "netcdf"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Nettle",
+      "apt": [
+        "nettle-dev"
+      ],
+      "pkg_config": [
+        "nettle"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "nlohmann_json",
+      "apt": [
+        "nlohmann-json3-dev"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "NUMA",
+      "apt": [
+        "libnuma-dev"
+      ],
+      "pkg_config": [
+        "numa"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Ogg",
+      "apt": [
+        "libogg-dev"
+      ],
+      "pkg_config": [
+        "ogg"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "OpenCV",
+      "apt": [
+        "libopencv-dev"
+      ],
+      "pkg_config": [
+        "opencv4"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "OpenGL",
+      "apt": [
+        "libgl1-mesa-dev"
+      ],
+      "pkg_config": [
+        "gl"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "OpenMP",
+      "apt": [],
+      "pkg_config": [],
+      "note": "由 GCC 提供，无需安装"
+    },
+    {
+      "find_package": "OpenSSL",
+      "apt": [
+        "libssl-dev"
+      ],
+      "pkg_config": [
+        "openssl"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Opus",
+      "apt": [
+        "libopus-dev"
+      ],
+      "pkg_config": [
+        "opus"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "PAM",
+      "apt": [
+        "libpam0g-dev"
+      ],
+      "pkg_config": [
+        "pam"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Pango",
+      "apt": [
+        "libpango1.0-dev"
+      ],
+      "pkg_config": [
+        "pango"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "PCAP",
+      "apt": [
+        "libpcap-dev"
+      ],
+      "pkg_config": [
+        "libpcap"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "PCRE2",
+      "apt": [
+        "libpcre2-dev"
+      ],
+      "pkg_config": [
+        "libpcre2-8"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "PCSC",
+      "apt": [
+        "libpcsclite-dev"
+      ],
+      "pkg_config": [
+        "libpcsclite"
+      ],
+      "note": "YubiKey 智能卡"
+    },
+    {
+      "find_package": "PkgConfig",
+      "apt": [
+        "pkg-config"
+      ],
+      "pkg_config": [],
+      "note": ""
+    },
+    {
+      "find_package": "PNG",
+      "apt": [
+        "libpng-dev"
+      ],
+      "pkg_config": [
+        "libpng"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "PostgreSQL",
+      "apt": [
+        "libpq-dev"
+      ],
+      "pkg_config": [
+        "libpq"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Protobuf",
+      "apt": [
+        "libprotobuf-dev",
+        "protobuf-compiler"
+      ],
+      "pkg_config": [
+        "protobuf"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "PulseAudio",
+      "apt": [
+        "libpulse-dev"
+      ],
+      "pkg_config": [
+        "libpulse"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Python3",
+      "apt": [
+        "python3-dev"
+      ],
+      "pkg_config": [
+        "python3"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "QRencode",
+      "apt": [
+        "libqrencode-dev"
+      ],
+      "pkg_config": [
+        "libqrencode"
+      ],
+      "note": "TOTP 二维码（可选功能）"
+    },
+    {
+      "find_package": "Qt5",
+      "apt": [
+        "qtbase5-dev",
+        "qtbase5-dev-tools",
+        "qttools5-dev",
+        "qttools5-dev-tools"
+      ],
+      "pkg_config": [
+        "Qt5Core"
+      ],
+      "note": "Qt5 核心；SVG 组件需 libqt5svg5-dev"
+    },
+    {
+      "find_package": "Qt5X11Extras",
+      "apt": [
+        "libqt5x11extras5-dev"
+      ],
+      "pkg_config": [
+        "Qt5X11Extras"
+      ],
+      "note": "Auto-Type 窗口识别"
+    },
+    {
+      "find_package": "Qt6",
+      "apt": [
+        "qt6-base-dev",
+        "qt6-tools-dev"
+      ],
+      "pkg_config": [
+        "Qt6Core"
+      ],
+      "note": "Qt6 工程"
+    },
+    {
+      "find_package": "QuaZip",
+      "apt": [
+        "libquazip5-dev"
+      ],
+      "pkg_config": [
+        "quazip"
+      ],
+      "note": "KeePassXC 2.6 及更早使用；2.7.4 的 KeeShare 已改用 minizip（见 Minizip 条目），本条目仅为旧版本保留"
+    },
+    {
+      "find_package": "RapidJSON",
+      "apt": [
+        "rapidjson-dev"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Readline",
+      "apt": [
+        "libreadline-dev"
+      ],
+      "pkg_config": [
+        "readline"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "SDL2",
+      "apt": [
+        "libsdl2-dev"
+      ],
+      "pkg_config": [
+        "sdl2"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Seccomp",
+      "apt": [
+        "libseccomp-dev"
+      ],
+      "pkg_config": [
+        "libseccomp"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "SELinux",
+      "apt": [
+        "libselinux1-dev"
+      ],
+      "pkg_config": [
+        "libselinux"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Snappy",
+      "apt": [
+        "libsnappy-dev"
+      ],
+      "pkg_config": [
+        "snappy"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "SndFile",
+      "apt": [
+        "libsndfile1-dev"
+      ],
+      "pkg_config": [
+        "sndfile"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Sodium",
+      "apt": [
+        "libsodium-dev"
+      ],
+      "pkg_config": [
+        "libsodium"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "spdlog",
+      "apt": [
+        "libspdlog-dev"
+      ],
+      "pkg_config": [
+        "spdlog"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "SQLite3",
+      "apt": [
+        "libsqlite3-dev"
+      ],
+      "pkg_config": [
+        "sqlite3"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Systemd",
+      "apt": [
+        "libsystemd-dev"
+      ],
+      "pkg_config": [
+        "libsystemd"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "TBB",
+      "apt": [
+        "libtbb-dev"
+      ],
+      "pkg_config": [
+        "tbb"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Threads",
+      "apt": [],
+      "pkg_config": [],
+      "note": "由工具链提供，无需安装"
+    },
+    {
+      "find_package": "TIFF",
+      "apt": [
+        "libtiff-dev"
+      ],
+      "pkg_config": [
+        "libtiff-4"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "TinyXML2",
+      "apt": [
+        "libtinyxml2-dev"
+      ],
+      "pkg_config": [
+        "tinyxml2"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Vorbis",
+      "apt": [
+        "libvorbis-dev"
+      ],
+      "pkg_config": [
+        "vorbis"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Vulkan",
+      "apt": [
+        "libvulkan-dev"
+      ],
+      "pkg_config": [
+        "vulkan"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Wayland",
+      "apt": [
+        "libwayland-dev"
+      ],
+      "pkg_config": [
+        "wayland-client"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "WebP",
+      "apt": [
+        "libwebp-dev"
+      ],
+      "pkg_config": [
+        "libwebp"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "X11",
+      "apt": [
+        "libx11-dev"
+      ],
+      "pkg_config": [
+        "x11"
+      ],
+      "note": "Auto-Type 需要 Xi 与 XTest 组件"
+    },
+    {
+      "find_package": "XercesC",
+      "apt": [
+        "libxerces-c-dev"
+      ],
+      "pkg_config": [
+        "xerces-c"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Xi",
+      "apt": [
+        "libxi-dev"
+      ],
+      "pkg_config": [
+        "xi"
+      ],
+      "note": "Auto-Type 依赖 XInput"
+    },
+    {
+      "find_package": "XKB",
+      "apt": [
+        "libxkbcommon-dev"
+      ],
+      "pkg_config": [
+        "xkbcommon"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Xtst",
+      "apt": [
+        "libxtst-dev"
+      ],
+      "pkg_config": [
+        "xtst"
+      ],
+      "note": "Auto-Type 依赖 XTest"
+    },
+    {
+      "find_package": "YAML",
+      "apt": [
+        "libyaml-dev"
+      ],
+      "pkg_config": [
+        "yaml"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "yaml-cpp",
+      "apt": [
+        "libyaml-cpp-dev"
+      ],
+      "pkg_config": [
+        "yaml-cpp"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "Ykpers",
+      "apt": [
+        "libykpers-1-dev"
+      ],
+      "pkg_config": [
+        "ykpers-1"
+      ],
+      "note": "硬件密钥（可选功能）"
+    },
+    {
+      "find_package": "YubiKey",
+      "apt": [
+        "libyubikey-dev"
+      ],
+      "pkg_config": [
+        "yubikey"
+      ],
+      "note": "硬件密钥（可选功能）"
+    },
+    {
+      "find_package": "ZeroMQ",
+      "apt": [
+        "libzmq3-dev"
+      ],
+      "pkg_config": [
+        "libzmq"
+      ],
+      "note": ""
+    },
+    {
+      "find_package": "ZLIB",
+      "apt": [
+        "zlib1g-dev"
+      ],
+      "pkg_config": [
+        "zlib"
+      ],
+      "note": "pkg-config 模块名"
+    },
+    {
+      "find_package": "Zstd",
+      "apt": [
+        "libzstd-dev"
+      ],
+      "pkg_config": [
+        "libzstd"
+      ],
+      "note": ""
+    }
   ],
   "component_hints": {
     "Qt5": {
-      "Svg": ["libqt5svg5-dev"],
+      "Svg": [
+        "libqt5svg5-dev"
+      ],
       "Widgets": [],
       "Network": [],
       "Concurrent": [],
-      "LinguistTools": ["qttools5-dev", "qttools5-dev-tools"]
+      "LinguistTools": [
+        "qttools5-dev",
+        "qttools5-dev-tools"
+      ]
     },
     "X11": {
-      "Xi": ["libxi-dev"],
-      "XTest": ["libxtst-dev"]
+      "Xi": [
+        "libxi-dev"
+      ],
+      "XTest": [
+        "libxtst-dev"
+      ]
     }
+  },
+  "verified": {
+    "at": "2026-12-12",
+    "on": "Kylin V10 SP1 (x86_64)",
+    "method": "apt-cache show --no-all-versions",
+    "rejected": [
+      "catch2"
+    ],
+    "rejected_reason": "麒麟源缺少该包，未写入知识库"
   }
 }
