@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.4.0",
+  "generated_at": "2026-12-12T13:52:12+08:00",
+  "source": {
+    "root": "/data/work/baseline/zlib-1.3.1",
+    "build_system": "cmake",
+    "archive": {
+      "path": "/data/work/baseline/zlib-1.3.1.tar.gz",
+      "sha256": "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
+    }
+  },
+  "audit": {
+    "declares": [],
+    "find_packages": [],
+    "includes": [
+      {
+        "header": "zlib.h",
+        "package": "zlib1g-dev",
+        "header_check": "/usr/include/zlib.h",
+        "file": "uncompr.c",
+        "line": 9
+      }
+    ],
+    "thirdparty": [],
+    "features": [],
+    "hidden_packages": [
+      {
+        "package": "zlib1g-dev",
+        "evidence": "zlib.h",
+        "source": "include/thirdparty"
+      }
+    ]
+  },
+  "profiles": {
+    "minimal": {
+      "apt": [
+        "cmake",
+        "desktop-file-utils",
+        "dpkg-dev",
+        "g++",
+        "gcc",
+        "ninja-build",
+        "pkg-config"
+      ],
+      "headers": []
+    },
+    "full": {
+      "apt": [
+        "cmake",
+        "desktop-file-utils",
+        "dpkg-dev",
+        "g++",
+        "gcc",
+        "libargon2-dev",
+        "libbotan-2-dev",
+        "libminizip-dev",
+        "libpcsclite-dev",
+        "libqrencode-dev",
+        "libqt5svg5-dev",
+        "libqt5x11extras5-dev",
+        "libreadline-dev",
+        "libusb-1.0-0-dev",
+        "libx11-dev",
+        "libxi-dev",
+        "libxtst-dev",
+        "ninja-build",
+        "pkg-config",
+        "qtbase5-dev",
+        "qtbase5-dev-tools",
+        "qtbase5-private-dev",
+        "qttools5-dev",
+        "qttools5-dev-tools",
+        "zlib1g-dev"
+      ],
+      "headers": [
+        {
+          "package": "libargon2-dev",
+          "pattern": "/usr/include/argon2.h"
+        },
+        {
+          "package": "libbotan-2-dev",
+          "pattern": "/usr/include/botan-2/botan/botan.h"
+        },
+        {
+          "package": "libminizip-dev",
+          "pattern": "/usr/include/minizip/unzip.h"
+        },
+        {
+          "package": "libpcsclite-dev",
+          "pattern": "/usr/include/PCSC/winscard.h"
+        },
+        {
+          "package": "libpcsclite-dev",
+          "pattern": "/usr/include/PCSC/pcsclite.h"
+        },
+        {
+          "package": "libqrencode-dev",
+          "pattern": "/usr/include/qrencode.h"
+        },
+        {
+          "package": "libqt5svg5-dev",
+          "pattern": "/usr/include/*/qt5/QtSvg/*.h"
+        },
+        {
+          "package": "libqt5x11extras5-dev",
+          "pattern": "/usr/include/*/qt5/QtX11Extras/*.h"
+        },
+        {
+          "package": "libreadline-dev",
+          "pattern": "/usr/include/readline/readline.h"
+        },
+        {
+          "package": "libusb-1.0-0-dev",
+          "pattern": "/usr/include/libusb-1.0/libusb.h"
+        },
+        {
+          "package": "libx11-dev",
+          "pattern": "/usr/include/X11/Xlib.h"
+        },
+        {
+          "package": "libxi-dev",
+          "pattern": "/usr/include/X11/extensions/XInput2.h"
+        },
+        {
+          "package": "libxtst-dev",
+          "pattern": "/usr/include/X11/extensions/XTest.h"
+        },
+        {
+          "package": "qtbase5-dev",
+          "pattern": "/usr/include/*/qt5/QtCore/qglobal.h"
+        },
+        {
+          "package": "qtbase5-private-dev",
+          "pattern": "/usr/include/*/qt5/QtGui/*/QtGui/qpa/qplatformnativeinterface.h"
+        },
+        {
+          "package": "qttools5-dev",
+          "pattern": "/usr/include/*/qt5/QtHelp/*.h"
+        },
+        {
+          "package": "zlib1g-dev",
+          "pattern": "/usr/include/zlib.h"
+        }
+      ]
+    }
+  },
+  "checks": {
+    "commands": [
+      "gcc",
+      "g++",
+      "pkg-config",
+      "dpkg-deb",
+      "dpkg-shlibdeps",
+      "desktop-file-validate",
+      "sha256sum",
+      "cmake",
+      "ninja"
+    ],
+    "tools": {
+      "gcc": "any",
+      "g++": "any",
+      "ninja": "any",
+      "cmake": ">=3.16"
+    }
+  },
+  "manifest_hash": "c1711f67ccf91a2d51d083efb472de75a34ff7a24ec8a69fdf25a53203cc3bdd"
+}

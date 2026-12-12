@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "src": "/data/work/baseline/libmpdclient-2.20",
+  "out": "/data/work/adapt/release/mpd",
+  "started_at": "2026-12-12T13:51:52+08:00",
+  "phases": {
+    "preflight": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:51:52+08:00",
+      "duration_s": 0.116
+    },
+    "analyze": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:51:52+08:00",
+      "duration_s": 0.052
+    },
+    "plan": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:51:52+08:00",
+      "duration_s": 0.0,
+      "install_packages": [
+        "cmake",
+        "desktop-file-utils",
+        "dpkg-dev",
+        "g++",
+        "gcc",
+        "libusb-1.0-0-dev",
+        "ninja-build",
+        "pkg-config",
+        "qtbase5-private-dev"
+      ],
+      "feature_mode": "full",
+      "llm": {
+        "enabled": false,
+        "available": false,
+        "calls": 0,
+        "adopted": 0,
+        "fallback": 0,
+        "reason": "disabled_or_no_key",
+        "model": "deepseek-flash",
+        "provider": "deepseek"
+      }
+    },
+    "install": {
+      "status": "skipped",
+      "updated_at": "2026-12-12T13:51:52+08:00",
+      "reason": "依赖均已安装"
+    },
+    "configure": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:51:52+08:00",
+      "duration_s": 0.372,
+      "exit_code": 0,
+      "log": "/data/work/adapt/release/mpd/logs/configure.log",
+      "attempts": 1
+    },
+    "build": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:51:53+08:00",
+      "duration_s": 0.421,
+      "exit_code": 0,
+      "log": "/data/work/adapt/release/mpd/logs/build.log",
+      "jobs": 2,
+      "attempts": 1
+    },
+    "install-stage": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:51:53+08:00",
+      "duration_s": 0.12,
+      "exit_code": 0,
+      "log": "/data/work/adapt/release/mpd/logs/install.log"
+    },
+    "package": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:51:57+08:00",
+      "duration_s": 4.369,
+      "exit_code": 0,
+      "log": "/data/work/adapt/release/mpd/logs/package.log",
+      "deb": "/data/work/adapt/release/mpd/dist/libmpdclient_2.20-1kylin1_amd64.deb"
+    },
+    "artifacts": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:51:57+08:00",
+      "duration_s": 0.001,
+      "total": 8
+    },
+    "software-profile": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:51:58+08:00",
+      "duration_s": 0.202,
+      "completeness": 0.467
+    },
+    "verify": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:52:06+08:00",
+      "duration_s": 8.208,
+      "install_ok": true,
+      "desktop_ok": false
+    },
+    "report": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:52:06+08:00",
+      "duration_s": 0.001
+    }
+  },
+  "options": {
+    "feature_mode": "full",
+    "jobs": 2,
+    "install_deps": true,
+    "dry_run": false,
+    "fresh": true,
+    "install_deb": true,
+    "manifest": "/data/work/adapt/release/bootstrap-mpd/env-manifest.json",
+    "engine": "next"
+  },
+  "updated_at": "2026-12-12T13:52:06+08:00",
+  "manifest": {
+    "path": "/data/work/adapt/release/bootstrap-mpd/env-manifest.json",
+    "hash": "ac2f4ba5524f4ba3ae75338e82a14b6471349b7a3feb115ae105cc8be5615c07",
+    "tool_version": "0.4.0",
+    "profile": "full",
+    "verify_ok": true
+  },
+  "source_sha256": "20313cb9a29fe9462015e00b67dc4caff0dd9efe580cfb7a61481062610f3e04",
+  "input_hash": {
+    "source_sha256": "20313cb9a29fe9462015e00b67dc4caff0dd9efe580cfb7a61481062610f3e04",
+    "tool_version": "0.4.0",
+    "manifest_hash": "ac2f4ba5524f4ba3ae75338e82a14b6471349b7a3feb115ae105cc8be5615c07",
+    "feature_mode": "full",
+    "extra_cmake_args": [],
+    "extra_packages": [],
+    "skip_install_packages": [],
+    "install_deb": true,
+    "llm_enabled": false
+  },
+  "environment": {
+    "os_release": "Kylin V10 SP1",
+    "kernel": "5.4.18-171-generic",
+    "arch": "x86_64",
+    "mem_total": "3.8 GB",
+    "disk": "14.5 GB free / 15.8 GB",
+    "tools": {
+      "cmake": "/usr/bin/cmake",
+      "ninja": "/usr/bin/ninja",
+      "gcc": "/usr/bin/gcc",
+      "g++": "/usr/bin/g++",
+      "pkg-config": "/usr/bin/pkg-config",
+      "dpkg-deb": "/usr/bin/dpkg-deb",
+      "dpkg-shlibdeps": "/usr/bin/dpkg-shlibdeps"
+    }
+  },
+  "preflight": {
+    "problems": [],
+    "warnings": []
+  },
+  "llm": {
+    "enabled": false,
+    "available": false,
+    "calls": 0,
+    "adopted": 0,
+    "fallback": 0,
+    "reason": "disabled_or_no_key",
+    "model": "deepseek-flash",
+    "provider": "deepseek"
+  },
+  "deb": {
+    "path": "/data/work/adapt/release/mpd/dist/libmpdclient_2.20-1kylin1_amd64.deb",
+    "sha256": "d20136ac287172d7ec422fa687ae2de9ce7823a6a48692afac01819fdefe1fdd",
+    "size": 120360,
+    "fields": {
+      "Package": "libmpdclient",
+      "Version": "2.20-1kylin1",
+      "Section": "utils",
+      "Priority": "optional",
+      "Architecture": "amd64",
+      "Maintainer": "Adapt Agent <adapt-agent@example.invalid>",
+      "Installed-Size": "637",
+      "Depends": "libc6",
+      "Description": "libmpdclient 2.20 (built by adapt-agent) Built from source on Kylin V10 SP1 by adapt-agent."
+    },
+    "main_binary": null
+  },
+  "finished_at": "2026-12-12T13:52:06+08:00",
+  "status": "ok"
+}

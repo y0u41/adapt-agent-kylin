@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "src": "/data/work/baseline/lz4-1.9.4",
+  "out": "/data/work/adapt/release/lz4",
+  "started_at": "2026-12-12T13:52:06+08:00",
+  "phases": {
+    "preflight": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:52:06+08:00",
+      "duration_s": 0.031
+    },
+    "analyze": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:52:06+08:00",
+      "duration_s": 0.053
+    },
+    "plan": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:52:06+08:00",
+      "duration_s": 0.0,
+      "install_packages": [
+        "cmake",
+        "desktop-file-utils",
+        "dpkg-dev",
+        "g++",
+        "gcc",
+        "libusb-1.0-0-dev",
+        "ninja-build",
+        "pkg-config",
+        "qtbase5-private-dev"
+      ],
+      "feature_mode": "full",
+      "llm": {
+        "enabled": false,
+        "available": false,
+        "calls": 0,
+        "adopted": 0,
+        "fallback": 0,
+        "reason": "disabled_or_no_key",
+        "model": "deepseek-flash",
+        "provider": "deepseek"
+      }
+    },
+    "install": {
+      "status": "skipped",
+      "updated_at": "2026-12-12T13:52:06+08:00",
+      "reason": "依赖均已安装"
+    },
+    "configure": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:52:06+08:00",
+      "duration_s": 0.004,
+      "exit_code": 0,
+      "log": "/data/work/adapt/release/lz4/logs/configure.log",
+      "attempts": 1
+    },
+    "build": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:52:06+08:00",
+      "duration_s": 0.068,
+      "exit_code": 0,
+      "log": "/data/work/adapt/release/lz4/logs/build.log",
+      "jobs": 2,
+      "attempts": 1
+    },
+    "install-stage": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:52:06+08:00",
+      "duration_s": 0.119,
+      "exit_code": 0,
+      "log": "/data/work/adapt/release/lz4/logs/install.log"
+    },
+    "package": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:52:08+08:00",
+      "duration_s": 1.809,
+      "exit_code": 0,
+      "log": "/data/work/adapt/release/lz4/logs/package.log",
+      "deb": "/data/work/adapt/release/lz4/dist/lz4_1.9.4-1kylin1_amd64.deb"
+    },
+    "artifacts": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:52:08+08:00",
+      "duration_s": 0.002,
+      "total": 9
+    },
+    "software-profile": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:52:08+08:00",
+      "duration_s": 0.21,
+      "completeness": 0.6
+    },
+    "verify": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:52:12+08:00",
+      "duration_s": 3.467,
+      "install_ok": true,
+      "desktop_ok": false
+    },
+    "report": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:52:12+08:00",
+      "duration_s": 0.001
+    }
+  },
+  "options": {
+    "feature_mode": "full",
+    "jobs": 2,
+    "install_deps": true,
+    "dry_run": false,
+    "fresh": true,
+    "install_deb": true,
+    "manifest": "/data/work/adapt/release/bootstrap-lz4/env-manifest.json",
+    "engine": "next"
+  },
+  "updated_at": "2026-12-12T13:52:12+08:00",
+  "manifest": {
+    "path": "/data/work/adapt/release/bootstrap-lz4/env-manifest.json",
+    "hash": "7094dcd121fbd04a125a0c10d9cfe779b3c06b3e938ed8a49e20826adfac23fb",
+    "tool_version": "0.4.0",
+    "profile": "full",
+    "verify_ok": true
+  },
+  "source_sha256": "50d290352d86ec352691d912769dce96ecfe61f69cd30f4e0c2eca5fa006e3de",
+  "input_hash": {
+    "source_sha256": "50d290352d86ec352691d912769dce96ecfe61f69cd30f4e0c2eca5fa006e3de",
+    "tool_version": "0.4.0",
+    "manifest_hash": "7094dcd121fbd04a125a0c10d9cfe779b3c06b3e938ed8a49e20826adfac23fb",
+    "feature_mode": "full",
+    "extra_cmake_args": [],
+    "extra_packages": [],
+    "skip_install_packages": [],
+    "install_deb": true,
+    "llm_enabled": false
+  },
+  "environment": {
+    "os_release": "Kylin V10 SP1",
+    "kernel": "5.4.18-171-generic",
+    "arch": "x86_64",
+    "mem_total": "3.8 GB",
+    "disk": "14.5 GB free / 15.8 GB",
+    "tools": {
+      "cmake": "/usr/bin/cmake",
+      "ninja": "/usr/bin/ninja",
+      "gcc": "/usr/bin/gcc",
+      "g++": "/usr/bin/g++",
+      "pkg-config": "/usr/bin/pkg-config",
+      "dpkg-deb": "/usr/bin/dpkg-deb",
+      "dpkg-shlibdeps": "/usr/bin/dpkg-shlibdeps"
+    }
+  },
+  "preflight": {
+    "problems": [],
+    "warnings": []
+  },
+  "llm": {
+    "enabled": false,
+    "available": false,
+    "calls": 0,
+    "adopted": 0,
+    "fallback": 0,
+    "reason": "disabled_or_no_key",
+    "model": "deepseek-flash",
+    "provider": "deepseek"
+  },
+  "deb": {
+    "path": "/data/work/adapt/release/lz4/dist/lz4_1.9.4-1kylin1_amd64.deb",
+    "sha256": "a21aec3a883740f93293e6993873e5173bbd9d15181688f2e55449ea157a024a",
+    "size": 166816,
+    "fields": {
+      "Package": "lz4",
+      "Version": "1.9.4-1kylin1",
+      "Section": "utils",
+      "Priority": "optional",
+      "Architecture": "amd64",
+      "Maintainer": "Adapt Agent <adapt-agent@example.invalid>",
+      "Installed-Size": "869",
+      "Depends": "libc6 (>= 2.17)",
+      "Description": "lz4 1.9.4 (built by adapt-agent) Built from source on Kylin V10 SP1 by adapt-agent."
+    },
+    "main_binary": "usr/bin/lz4"
+  },
+  "binary_version": "*** LZ4 command line interface 64-bits v1.9.4, by Yann Collet ***",
+  "finished_at": "2026-12-12T13:52:12+08:00",
+  "status": "ok"
+}

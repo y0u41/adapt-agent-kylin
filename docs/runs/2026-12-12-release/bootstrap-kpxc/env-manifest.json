@@ -1,0 +1,504 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.4.0",
+  "generated_at": "2026-12-12T13:48:45+08:00",
+  "source": {
+    "root": "/data/work/baseline/keepassxc-2.7.4",
+    "build_system": "cmake",
+    "archive": {
+      "path": "/data/work/baseline/keepassxc-2.7.4.tar.gz",
+      "sha256": "5d3ba02e4fc678c5107e9259da32566f109258954cc4dca5ab62f47a3b054a10"
+    }
+  },
+  "audit": {
+    "declares": [
+      "Botan2",
+      "Minizip",
+      "OpenMP",
+      "PCSC",
+      "PkgConfig",
+      "QREncode",
+      "Qt5",
+      "Qt5X11Extras",
+      "Readline",
+      "X11",
+      "ZLIB",
+      "argon2"
+    ],
+    "find_packages": [
+      {
+        "name": "argon2",
+        "kind": "library",
+        "required": true,
+        "version": null,
+        "components": [],
+        "guarded_by": null,
+        "file": "CMakeLists.txt"
+      },
+      {
+        "name": "Botan2",
+        "kind": "cmake",
+        "required": true,
+        "version": null,
+        "components": [],
+        "guarded_by": null,
+        "file": "CMakeLists.txt"
+      },
+      {
+        "name": "Minizip",
+        "kind": "cmake",
+        "required": true,
+        "version": null,
+        "components": [],
+        "guarded_by": "if(WITH_XC_KEESHARE)",
+        "file": "src/keeshare/CMakeLists.txt"
+      },
+      {
+        "name": "PCSC",
+        "kind": "cmake",
+        "required": true,
+        "version": null,
+        "components": [],
+        "guarded_by": "if(WITH_XC_YUBIKEY)",
+        "file": "CMakeLists.txt"
+      },
+      {
+        "name": "QREncode",
+        "kind": "cmake",
+        "required": true,
+        "version": null,
+        "components": [],
+        "guarded_by": null,
+        "file": "src/qrcode/CMakeLists.txt"
+      },
+      {
+        "name": "Qt5",
+        "kind": "cmake",
+        "required": true,
+        "version": null,
+        "components": [
+          "DBus"
+        ],
+        "guarded_by": "if(UNIX AND NOT APPLE)",
+        "file": "CMakeLists.txt"
+      },
+      {
+        "name": "Qt5X11Extras",
+        "kind": "cmake",
+        "required": true,
+        "version": "5.2",
+        "components": [],
+        "guarded_by": "if(UNIX AND NOT APPLE AND NOT HAIKU)",
+        "file": "src/autotype/CMakeLists.txt"
+      },
+      {
+        "name": "X11",
+        "kind": "cmake",
+        "required": true,
+        "version": null,
+        "components": [
+          "Xi",
+          "XTest"
+        ],
+        "guarded_by": "if(UNIX AND NOT APPLE AND NOT HAIKU)",
+        "file": "src/autotype/CMakeLists.txt"
+      },
+      {
+        "name": "ZLIB",
+        "kind": "cmake",
+        "required": true,
+        "version": null,
+        "components": [],
+        "guarded_by": null,
+        "file": "CMakeLists.txt"
+      },
+      {
+        "name": "OpenMP",
+        "kind": "cmake",
+        "required": false,
+        "version": null,
+        "components": [],
+        "guarded_by": null,
+        "file": "CMakeLists.txt"
+      },
+      {
+        "name": "PkgConfig",
+        "kind": "cmake",
+        "required": false,
+        "version": null,
+        "components": [],
+        "guarded_by": "if(NOT WIN32)",
+        "file": "cmake/FindPCSC.cmake"
+      },
+      {
+        "name": "Qt5",
+        "kind": "cmake",
+        "required": false,
+        "version": null,
+        "components": [
+          "MacExtras"
+        ],
+        "guarded_by": "if(UNIX AND NOT APPLE)",
+        "file": "CMakeLists.txt"
+      },
+      {
+        "name": "Readline",
+        "kind": "cmake",
+        "required": false,
+        "version": null,
+        "components": [],
+        "guarded_by": null,
+        "file": "cmake/FindReadline.cmake"
+      }
+    ],
+    "includes": [
+      {
+        "header": "argon2.h",
+        "package": "libargon2-dev",
+        "header_check": "/usr/include/argon2.h",
+        "file": "src/crypto/kdf/Argon2Kdf.cpp",
+        "line": 23
+      },
+      {
+        "header": "minizip/zip.h",
+        "package": "libminizip-dev",
+        "header_check": "/usr/include/minizip/unzip.h",
+        "file": "src/keeshare/ShareExport.cpp",
+        "line": 30
+      },
+      {
+        "header": "winscard.h",
+        "package": "libpcsclite-dev",
+        "header_check": "/usr/include/PCSC/winscard.h",
+        "file": "src/keys/drivers/YubiKeyInterfacePCSC.h",
+        "line": 23
+      },
+      {
+        "header": "qrencode.h",
+        "package": "libqrencode-dev",
+        "header_check": "/usr/include/qrencode.h",
+        "file": "src/qrcode/QrCode_p.h",
+        "line": 23
+      },
+      {
+        "header": "readline/history.h",
+        "package": "libreadline-dev",
+        "header_check": "/usr/include/readline/readline.h",
+        "file": "src/cli/keepassxc-cli.cpp",
+        "line": 36
+      },
+      {
+        "header": "libusb.h",
+        "package": "libusb-1.0-0-dev",
+        "header_check": "/usr/include/libusb-1.0/libusb.h",
+        "file": "src/thirdparty/ykcore/ykcore_libusb-1.0.c",
+        "line": 32
+      },
+      {
+        "header": "X11/Xutil.h",
+        "package": "libx11-dev",
+        "header_check": "/usr/include/X11/Xlib.h",
+        "file": "src/gui/osutils/nixutils/X11Funcs.cpp",
+        "line": 23
+      },
+      {
+        "header": "X11/extensions/XTest.h",
+        "package": "libxtst-dev",
+        "header_check": "/usr/include/X11/extensions/XTest.h",
+        "file": "src/autotype/xcb/AutoTypeXCB.cpp",
+        "line": 27
+      },
+      {
+        "header": "qpa/qplatformnativeinterface.h",
+        "package": "qtbase5-private-dev",
+        "header_check": "/usr/include/*/qt5/QtGui/*/QtGui/qpa/qplatformnativeinterface.h",
+        "file": "src/gui/osutils/nixutils/NixUtils.cpp",
+        "line": 32
+      },
+      {
+        "header": "zlib.h",
+        "package": "zlib1g-dev",
+        "header_check": "/usr/include/zlib.h",
+        "file": "src/streams/qtiocompressor.cpp",
+        "line": 48
+      }
+    ],
+    "thirdparty": [
+      {
+        "path": "src/thirdparty",
+        "file_count_sample": 16,
+        "note": "内嵌第三方代码，依赖需人工复核"
+      }
+    ],
+    "features": [
+      {
+        "name": "WITH_XC_AUTOTYPE",
+        "default": "ON",
+        "file": "CMakeLists.txt"
+      },
+      {
+        "name": "WITH_XC_NETWORKING",
+        "default": "OFF",
+        "file": "CMakeLists.txt"
+      },
+      {
+        "name": "WITH_XC_BROWSER",
+        "default": "OFF",
+        "file": "CMakeLists.txt"
+      },
+      {
+        "name": "WITH_XC_YUBIKEY",
+        "default": "OFF",
+        "file": "CMakeLists.txt"
+      },
+      {
+        "name": "WITH_XC_SSHAGENT",
+        "default": "OFF",
+        "file": "CMakeLists.txt"
+      },
+      {
+        "name": "WITH_XC_KEESHARE",
+        "default": "OFF",
+        "file": "CMakeLists.txt"
+      },
+      {
+        "name": "WITH_XC_UPDATECHECK",
+        "default": "ON",
+        "file": "CMakeLists.txt"
+      },
+      {
+        "name": "WITH_XC_FDOSECRETS",
+        "default": "OFF",
+        "file": "CMakeLists.txt"
+      },
+      {
+        "name": "WITH_XC_DOCS",
+        "default": "ON",
+        "file": "CMakeLists.txt"
+      }
+    ],
+    "hidden_packages": [
+      {
+        "package": "libargon2-dev",
+        "evidence": "argon2.h",
+        "source": "include/thirdparty"
+      },
+      {
+        "package": "libminizip-dev",
+        "evidence": "minizip/zip.h",
+        "source": "include/thirdparty"
+      },
+      {
+        "package": "libpcsclite-dev",
+        "evidence": "winscard.h",
+        "source": "include/thirdparty"
+      },
+      {
+        "package": "libqrencode-dev",
+        "evidence": "qrencode.h",
+        "source": "include/thirdparty"
+      },
+      {
+        "package": "libreadline-dev",
+        "evidence": "readline/history.h",
+        "source": "include/thirdparty"
+      },
+      {
+        "package": "libusb-1.0-0-dev",
+        "evidence": "libusb.h",
+        "source": "include/thirdparty"
+      },
+      {
+        "package": "libx11-dev",
+        "evidence": "X11/Xutil.h",
+        "source": "include/thirdparty"
+      },
+      {
+        "package": "libxtst-dev",
+        "evidence": "X11/extensions/XTest.h",
+        "source": "include/thirdparty"
+      },
+      {
+        "package": "qtbase5-private-dev",
+        "evidence": "qpa/qplatformnativeinterface.h",
+        "source": "include/thirdparty"
+      },
+      {
+        "package": "zlib1g-dev",
+        "evidence": "zlib.h",
+        "source": "include/thirdparty"
+      }
+    ]
+  },
+  "profiles": {
+    "minimal": {
+      "apt": [
+        "cmake",
+        "desktop-file-utils",
+        "dpkg-dev",
+        "g++",
+        "gcc",
+        "libargon2-dev",
+        "libbotan-2-dev",
+        "libqrencode-dev",
+        "libqt5svg5-dev",
+        "ninja-build",
+        "pkg-config",
+        "qtbase5-dev",
+        "qtbase5-dev-tools",
+        "qttools5-dev",
+        "qttools5-dev-tools",
+        "zlib1g-dev"
+      ],
+      "headers": [
+        {
+          "package": "libargon2-dev",
+          "pattern": "/usr/include/argon2.h"
+        },
+        {
+          "package": "libbotan-2-dev",
+          "pattern": "/usr/include/botan-2/botan/botan.h"
+        },
+        {
+          "package": "libqrencode-dev",
+          "pattern": "/usr/include/qrencode.h"
+        },
+        {
+          "package": "libqt5svg5-dev",
+          "pattern": "/usr/include/*/qt5/QtSvg/*.h"
+        },
+        {
+          "package": "qtbase5-dev",
+          "pattern": "/usr/include/*/qt5/QtCore/qglobal.h"
+        },
+        {
+          "package": "qttools5-dev",
+          "pattern": "/usr/include/*/qt5/QtHelp/*.h"
+        },
+        {
+          "package": "zlib1g-dev",
+          "pattern": "/usr/include/zlib.h"
+        }
+      ]
+    },
+    "full": {
+      "apt": [
+        "cmake",
+        "desktop-file-utils",
+        "dpkg-dev",
+        "g++",
+        "gcc",
+        "libargon2-dev",
+        "libbotan-2-dev",
+        "libminizip-dev",
+        "libpcsclite-dev",
+        "libqrencode-dev",
+        "libqt5svg5-dev",
+        "libqt5x11extras5-dev",
+        "libreadline-dev",
+        "libusb-1.0-0-dev",
+        "libx11-dev",
+        "libxi-dev",
+        "libxtst-dev",
+        "ninja-build",
+        "pkg-config",
+        "qtbase5-dev",
+        "qtbase5-dev-tools",
+        "qtbase5-private-dev",
+        "qttools5-dev",
+        "qttools5-dev-tools",
+        "zlib1g-dev"
+      ],
+      "headers": [
+        {
+          "package": "libargon2-dev",
+          "pattern": "/usr/include/argon2.h"
+        },
+        {
+          "package": "libbotan-2-dev",
+          "pattern": "/usr/include/botan-2/botan/botan.h"
+        },
+        {
+          "package": "libminizip-dev",
+          "pattern": "/usr/include/minizip/unzip.h"
+        },
+        {
+          "package": "libpcsclite-dev",
+          "pattern": "/usr/include/PCSC/winscard.h"
+        },
+        {
+          "package": "libpcsclite-dev",
+          "pattern": "/usr/include/PCSC/pcsclite.h"
+        },
+        {
+          "package": "libqrencode-dev",
+          "pattern": "/usr/include/qrencode.h"
+        },
+        {
+          "package": "libqt5svg5-dev",
+          "pattern": "/usr/include/*/qt5/QtSvg/*.h"
+        },
+        {
+          "package": "libqt5x11extras5-dev",
+          "pattern": "/usr/include/*/qt5/QtX11Extras/*.h"
+        },
+        {
+          "package": "libreadline-dev",
+          "pattern": "/usr/include/readline/readline.h"
+        },
+        {
+          "package": "libusb-1.0-0-dev",
+          "pattern": "/usr/include/libusb-1.0/libusb.h"
+        },
+        {
+          "package": "libx11-dev",
+          "pattern": "/usr/include/X11/Xlib.h"
+        },
+        {
+          "package": "libxi-dev",
+          "pattern": "/usr/include/X11/extensions/XInput2.h"
+        },
+        {
+          "package": "libxtst-dev",
+          "pattern": "/usr/include/X11/extensions/XTest.h"
+        },
+        {
+          "package": "qtbase5-dev",
+          "pattern": "/usr/include/*/qt5/QtCore/qglobal.h"
+        },
+        {
+          "package": "qtbase5-private-dev",
+          "pattern": "/usr/include/*/qt5/QtGui/*/QtGui/qpa/qplatformnativeinterface.h"
+        },
+        {
+          "package": "qttools5-dev",
+          "pattern": "/usr/include/*/qt5/QtHelp/*.h"
+        },
+        {
+          "package": "zlib1g-dev",
+          "pattern": "/usr/include/zlib.h"
+        }
+      ]
+    }
+  },
+  "checks": {
+    "commands": [
+      "gcc",
+      "g++",
+      "pkg-config",
+      "dpkg-deb",
+      "dpkg-shlibdeps",
+      "desktop-file-validate",
+      "sha256sum",
+      "cmake",
+      "ninja"
+    ],
+    "tools": {
+      "gcc": "any",
+      "g++": "any",
+      "ninja": "any",
+      "cmake": ">=3.16"
+    }
+  },
+  "manifest_hash": "38f355ea9fb8b409f527c80ae61b64a113bf610c63079b2f8d44cba40162aa73"
+}

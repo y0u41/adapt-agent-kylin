@@ -1,0 +1,321 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "package": "lz4",
+    "id": "lz4",
+    "name": "lz4",
+    "generic_name": "",
+    "version": "1.9.4",
+    "vendor": "",
+    "summary": "extremely fast lossless compression algorithm library",
+    "description": "",
+    "license": "BSD-2-Clause AND GPL-2.0",
+    "homepage": "http://www.lz4.org/",
+    "categories": "",
+    "mimetypes": ""
+  },
+  "desktop": {},
+  "appdata": {},
+  "binaries": [
+    {
+      "path": "usr/bin/lz4",
+      "size": 302080,
+      "sha256": "9e639d0421413b6b2308c8d55e9b245197edd5b8a2886c1c0d26f02e334cf961",
+      "version_output": ""
+    }
+  ],
+  "libraries": [
+    {
+      "path": "usr/lib/liblz4.so",
+      "kind": "libraries",
+      "size": 0,
+      "sha256": "",
+      "executable": true,
+      "target": "liblz4.so.1.9.4"
+    },
+    {
+      "path": "usr/lib/liblz4.so.1",
+      "kind": "libraries",
+      "size": 0,
+      "sha256": "",
+      "executable": true,
+      "target": "liblz4.so.1.9.4"
+    },
+    {
+      "path": "usr/lib/liblz4.so.1.9.4",
+      "kind": "libraries",
+      "size": 229440,
+      "sha256": "6bb75238754d8594b142730813e4f196e855b90ff806ea52babf259826a6acdb",
+      "executable": true,
+      "target": ""
+    }
+  ],
+  "runtime": {
+    "binary": "/data/work/adapt/release/lz4/stage/usr/bin/lz4",
+    "libraries": [
+      {
+        "library": "libc.so.6",
+        "path": "/lib/x86_64-linux-gnu/libc.so.6",
+        "package": "libc6",
+        "version": "2.31-0kylin9.1k22.5"
+      },
+      {
+        "library": "ld-linux-x86-64.so.2",
+        "path": "/lib64/ld-linux-x86-64.so.2",
+        "package": "libc6",
+        "version": "2.31-0kylin9.1k22.5"
+      }
+    ],
+    "needed": [
+      "libc.so.6",
+      "ld-linux-x86-64.so.2"
+    ],
+    "missing": [],
+    "packages": [
+      "libc6"
+    ],
+    "ldd_exit": 0,
+    "ldd_error": ""
+  },
+  "install": {
+    "size_kb": 2230,
+    "files": 18,
+    "root": "/data/work/adapt/release/lz4/stage"
+  },
+  "upstream": {
+    "sources": [
+      "LICENSE",
+      "lib/liblz4.pc",
+      "lib/liblz4.pc.in"
+    ],
+    "vendor": ""
+  },
+  "ui": {
+    "source": "static",
+    "files_scanned": 0,
+    "windows": [],
+    "menus": [],
+    "actions": [],
+    "widget_classes": {},
+    "main_window_actions": {
+      "file": "/data/work/baseline/lz4-1.9.4/src/gui/MainWindow.cpp",
+      "menus": [],
+      "actions": [],
+      "window_titles": []
+    },
+    "note": "静态解析 .ui 与源码，未启动 GUI；运行时控件树留作增强项"
+  },
+  "features": {
+    "feature_mode": "full",
+    "enabled": [
+      "WITH_XC_AUTOTYPE",
+      "WITH_XC_BROWSER",
+      "WITH_XC_FDOSECRETS",
+      "WITH_XC_KEESHARE",
+      "WITH_XC_NETWORKING",
+      "WITH_XC_SSHAGENT",
+      "WITH_XC_UPDATECHECK",
+      "WITH_XC_X11",
+      "WITH_XC_YUBIKEY"
+    ],
+    "disabled": [],
+    "cmake_args": [
+      "-G",
+      "Ninja",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DWITH_TESTS=OFF",
+      "-DWITH_XC_DOCS=OFF",
+      "-DWITH_XC_ALL=ON"
+    ]
+  },
+  "environment": {
+    "os_release": "NAME=\"Kylin\"\nVERSION=\"银河麒麟桌面操作系统V10 SP1\"\nVERSION_US=\"Kylin Linux Desktop V10 SP1\"\nID=kylin\nID_LIKE=debian\nPRETTY_NAME=\"Kylin V10 SP1\"\nVERSION_ID=\"v10\"\nHOME_URL=\"http://www.kylinos.cn/\"\nSUPPORT_URL=\"http://www.kylinos.cn/support/technology.html\"\nBUG_REPORT_URL=\"http://www.kylinos.cn/\"\nPRIVACY_POLICY_URL=\"http://www.kylinos.cn\"\nVERSION_CODENAME=kylin\nUBUNTU_CODENAME=kylin\nPROJECT_CODENAME=V10SP1\nKYLIN_RELEASE_ID=\"2503\"",
+    "kernel": "5.4.18-171-generic",
+    "qt": "5.12.12"
+  },
+  "files": [
+    "bin",
+    "include",
+    "lib",
+    "share"
+  ],
+  "evidence": {
+    "repo_profile": "repo-profile.json",
+    "artifacts": "artifacts.json",
+    "ui_files": []
+  },
+  "completeness": {
+    "score": 0.6,
+    "passed": 9,
+    "total": 15,
+    "items": [
+      {
+        "name": "identity.name",
+        "ok": true
+      },
+      {
+        "name": "identity.version",
+        "ok": true
+      },
+      {
+        "name": "identity.summary",
+        "ok": true
+      },
+      {
+        "name": "identity.license",
+        "ok": true
+      },
+      {
+        "name": "identity.homepage",
+        "ok": true
+      },
+      {
+        "name": "desktop.file",
+        "ok": false
+      },
+      {
+        "name": "desktop.exec",
+        "ok": false
+      },
+      {
+        "name": "desktop.icon",
+        "ok": false
+      },
+      {
+        "name": "desktop.categories",
+        "ok": false
+      },
+      {
+        "name": "binary.main",
+        "ok": true
+      },
+      {
+        "name": "binary.sha256",
+        "ok": true
+      },
+      {
+        "name": "runtime.deps",
+        "ok": true
+      },
+      {
+        "name": "ui.windows",
+        "ok": false
+      },
+      {
+        "name": "ui.actions",
+        "ok": false
+      },
+      {
+        "name": "features",
+        "ok": true
+      }
+    ]
+  },
+  "completeness_v2": {
+    "kind": "cli",
+    "score": 0.889,
+    "passed": 8,
+    "total": 9,
+    "core": {
+      "passed": 8,
+      "total": 9
+    },
+    "gui": {
+      "applicable": false,
+      "passed": 0,
+      "total": 0
+    },
+    "items": [
+      {
+        "name": "core.name",
+        "group": "core",
+        "ok": true,
+        "applicable": true
+      },
+      {
+        "name": "core.id",
+        "group": "core",
+        "ok": true,
+        "applicable": true
+      },
+      {
+        "name": "core.version",
+        "group": "core",
+        "ok": true,
+        "applicable": true
+      },
+      {
+        "name": "core.vendor",
+        "group": "core",
+        "ok": false,
+        "applicable": true
+      },
+      {
+        "name": "core.license",
+        "group": "core",
+        "ok": true,
+        "applicable": true
+      },
+      {
+        "name": "core.homepage",
+        "group": "core",
+        "ok": true,
+        "applicable": true
+      },
+      {
+        "name": "core.binary",
+        "group": "core",
+        "ok": true,
+        "applicable": true
+      },
+      {
+        "name": "core.runtime_deps",
+        "group": "core",
+        "ok": true,
+        "applicable": true
+      },
+      {
+        "name": "core.installed_size",
+        "group": "core",
+        "ok": true,
+        "applicable": true
+      },
+      {
+        "name": "core.desktop",
+        "group": "core",
+        "ok": false,
+        "applicable": false
+      },
+      {
+        "name": "gui.icon",
+        "group": "gui",
+        "ok": false,
+        "applicable": false
+      },
+      {
+        "name": "gui.categories",
+        "group": "gui",
+        "ok": false,
+        "applicable": false
+      },
+      {
+        "name": "gui.appdata",
+        "group": "gui",
+        "ok": false,
+        "applicable": false
+      },
+      {
+        "name": "gui.interface",
+        "group": "gui",
+        "ok": false,
+        "applicable": false
+      },
+      {
+        "name": "gui.startup",
+        "group": "gui",
+        "ok": false,
+        "applicable": false
+      }
+    ]
+  }
+}

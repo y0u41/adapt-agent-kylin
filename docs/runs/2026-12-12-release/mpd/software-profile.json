@@ -1,0 +1,314 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "package": "libmpdclient",
+    "id": "libmpdclient",
+    "name": "libmpdclient",
+    "generic_name": "",
+    "version": "2.20",
+    "vendor": "",
+    "summary": "libmpdclient is a C library which implements the Music Player Daemon  protocol.",
+    "description": "",
+    "license": "BSD-3-Clause",
+    "homepage": "https://www.musicpd.org/libs/libmpdclient/",
+    "categories": "",
+    "mimetypes": ""
+  },
+  "desktop": {},
+  "appdata": {},
+  "binaries": [],
+  "libraries": [
+    {
+      "path": "usr/lib/x86_64-linux-gnu/libmpdclient.so",
+      "kind": "libraries",
+      "size": 0,
+      "sha256": "",
+      "executable": true,
+      "target": "libmpdclient.so.2"
+    },
+    {
+      "path": "usr/lib/x86_64-linux-gnu/libmpdclient.so.2",
+      "kind": "libraries",
+      "size": 0,
+      "sha256": "",
+      "executable": true,
+      "target": "libmpdclient.so.2.20"
+    },
+    {
+      "path": "usr/lib/x86_64-linux-gnu/libmpdclient.so.2.20",
+      "kind": "libraries",
+      "size": 385048,
+      "sha256": "4099eb4918d0d63814b307abc81c190d6e43962a2eaab35822488767f39aeef5",
+      "executable": true,
+      "target": ""
+    }
+  ],
+  "runtime": {
+    "binary": "/data/work/adapt/release/mpd/stage/usr/lib/x86_64-linux-gnu/libmpdclient.so.2.20",
+    "libraries": [
+      {
+        "library": "libc.so.6",
+        "path": "/lib/x86_64-linux-gnu/libc.so.6",
+        "package": "libc6",
+        "version": "2.31-0kylin9.1k22.5"
+      },
+      {
+        "library": "ld-linux-x86-64.so.2",
+        "path": "/lib64/ld-linux-x86-64.so.2",
+        "package": "libc6",
+        "version": "2.31-0kylin9.1k22.5"
+      }
+    ],
+    "needed": [
+      "libc.so.6",
+      "ld-linux-x86-64.so.2"
+    ],
+    "missing": [],
+    "packages": [
+      "libc6"
+    ],
+    "ldd_exit": 0,
+    "ldd_error": "",
+    "kind": "library"
+  },
+  "install": {
+    "size_kb": 1390,
+    "files": 53,
+    "root": "/data/work/adapt/release/mpd/stage"
+  },
+  "upstream": {
+    "sources": [
+      "COPYING",
+      "README.rst",
+      "meson.build"
+    ],
+    "vendor": ""
+  },
+  "ui": {
+    "source": "static",
+    "files_scanned": 0,
+    "windows": [],
+    "menus": [],
+    "actions": [],
+    "widget_classes": {},
+    "main_window_actions": {
+      "file": "/data/work/baseline/libmpdclient-2.20/src/gui/MainWindow.cpp",
+      "menus": [],
+      "actions": [],
+      "window_titles": []
+    },
+    "note": "静态解析 .ui 与源码，未启动 GUI；运行时控件树留作增强项"
+  },
+  "features": {
+    "feature_mode": "full",
+    "enabled": [
+      "WITH_XC_AUTOTYPE",
+      "WITH_XC_BROWSER",
+      "WITH_XC_FDOSECRETS",
+      "WITH_XC_KEESHARE",
+      "WITH_XC_NETWORKING",
+      "WITH_XC_SSHAGENT",
+      "WITH_XC_UPDATECHECK",
+      "WITH_XC_X11",
+      "WITH_XC_YUBIKEY"
+    ],
+    "disabled": [],
+    "cmake_args": [
+      "-G",
+      "Ninja",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DWITH_TESTS=OFF",
+      "-DWITH_XC_DOCS=OFF",
+      "-DWITH_XC_ALL=ON"
+    ]
+  },
+  "environment": {
+    "os_release": "NAME=\"Kylin\"\nVERSION=\"银河麒麟桌面操作系统V10 SP1\"\nVERSION_US=\"Kylin Linux Desktop V10 SP1\"\nID=kylin\nID_LIKE=debian\nPRETTY_NAME=\"Kylin V10 SP1\"\nVERSION_ID=\"v10\"\nHOME_URL=\"http://www.kylinos.cn/\"\nSUPPORT_URL=\"http://www.kylinos.cn/support/technology.html\"\nBUG_REPORT_URL=\"http://www.kylinos.cn/\"\nPRIVACY_POLICY_URL=\"http://www.kylinos.cn\"\nVERSION_CODENAME=kylin\nUBUNTU_CODENAME=kylin\nPROJECT_CODENAME=V10SP1\nKYLIN_RELEASE_ID=\"2503\"",
+    "kernel": "5.4.18-171-generic",
+    "qt": "5.12.12"
+  },
+  "files": [
+    "include",
+    "lib",
+    "share"
+  ],
+  "evidence": {
+    "repo_profile": "repo-profile.json",
+    "artifacts": "artifacts.json",
+    "ui_files": []
+  },
+  "completeness": {
+    "score": 0.467,
+    "passed": 7,
+    "total": 15,
+    "items": [
+      {
+        "name": "identity.name",
+        "ok": true
+      },
+      {
+        "name": "identity.version",
+        "ok": true
+      },
+      {
+        "name": "identity.summary",
+        "ok": true
+      },
+      {
+        "name": "identity.license",
+        "ok": true
+      },
+      {
+        "name": "identity.homepage",
+        "ok": true
+      },
+      {
+        "name": "desktop.file",
+        "ok": false
+      },
+      {
+        "name": "desktop.exec",
+        "ok": false
+      },
+      {
+        "name": "desktop.icon",
+        "ok": false
+      },
+      {
+        "name": "desktop.categories",
+        "ok": false
+      },
+      {
+        "name": "binary.main",
+        "ok": false
+      },
+      {
+        "name": "binary.sha256",
+        "ok": false
+      },
+      {
+        "name": "runtime.deps",
+        "ok": true
+      },
+      {
+        "name": "ui.windows",
+        "ok": false
+      },
+      {
+        "name": "ui.actions",
+        "ok": false
+      },
+      {
+        "name": "features",
+        "ok": true
+      }
+    ]
+  },
+  "completeness_v2": {
+    "kind": "cli",
+    "score": 0.889,
+    "passed": 8,
+    "total": 9,
+    "core": {
+      "passed": 8,
+      "total": 9
+    },
+    "gui": {
+      "applicable": false,
+      "passed": 0,
+      "total": 0
+    },
+    "items": [
+      {
+        "name": "core.name",
+        "group": "core",
+        "ok": true,
+        "applicable": true
+      },
+      {
+        "name": "core.id",
+        "group": "core",
+        "ok": true,
+        "applicable": true
+      },
+      {
+        "name": "core.version",
+        "group": "core",
+        "ok": true,
+        "applicable": true
+      },
+      {
+        "name": "core.vendor",
+        "group": "core",
+        "ok": false,
+        "applicable": true
+      },
+      {
+        "name": "core.license",
+        "group": "core",
+        "ok": true,
+        "applicable": true
+      },
+      {
+        "name": "core.homepage",
+        "group": "core",
+        "ok": true,
+        "applicable": true
+      },
+      {
+        "name": "core.binary",
+        "group": "core",
+        "ok": true,
+        "applicable": true
+      },
+      {
+        "name": "core.runtime_deps",
+        "group": "core",
+        "ok": true,
+        "applicable": true
+      },
+      {
+        "name": "core.installed_size",
+        "group": "core",
+        "ok": true,
+        "applicable": true
+      },
+      {
+        "name": "core.desktop",
+        "group": "core",
+        "ok": false,
+        "applicable": false
+      },
+      {
+        "name": "gui.icon",
+        "group": "gui",
+        "ok": false,
+        "applicable": false
+      },
+      {
+        "name": "gui.categories",
+        "group": "gui",
+        "ok": false,
+        "applicable": false
+      },
+      {
+        "name": "gui.appdata",
+        "group": "gui",
+        "ok": false,
+        "applicable": false
+      },
+      {
+        "name": "gui.interface",
+        "group": "gui",
+        "ok": false,
+        "applicable": false
+      },
+      {
+        "name": "gui.startup",
+        "group": "gui",
+        "ok": false,
+        "applicable": false
+      }
+    ]
+  }
+}

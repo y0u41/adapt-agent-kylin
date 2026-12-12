@@ -45,6 +45,7 @@ docs/runs/
 | `2026-12-11-zlib/` | CMake 库项目 zlib 1.3.1：第 5 个项目，`Replaces` 解决文件冲突 |
 | `2026-12-12-escalate/` | 两次真实失败：不支持构建系统、Meson 版本不足；均产出 `escalate.json` |
 | `2026-12-12-keepassxc-v04/` | v0.4 默认引擎在 `10-clean` 上复跑 KeePassXC：与 12-10 基线一致，检查点提前达成 |
+| `2026-12-12-release/` | **v0.4.0 发布轮**：五项目 5/5、全部安装成功；源码包哈希与 manifest 一并归档 |
 | `2026-12-12-engine-parity/` | legacy vs next 双引擎对照：0 差异（含 ldd 偶发与脚本过期断言的修复记录） |
 
 > 还原快照前必须先把证据搬出 VM（`/data/work` 在 VM 磁盘上，会被一并回滚）。

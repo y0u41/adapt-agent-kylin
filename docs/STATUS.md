@@ -19,11 +19,12 @@
 | 目标软件 | KeePassXC 2.7.4（源码哈希 `6a578e20…`） |
 | 平台 | 银河麒麟 V10 SP1（X86），3.8 GB 内存 + 4 GB swap |
 | bootstrap | `ready=True`，`failures=[]`，补装 5 个包（`10-clean` 每次还原后需重配免密 sudo） |
-| env-manifest | `3b9889de2d4b00f1f9d56069c3e6e5d5229ddafc17d6933a6824f9f7313df0bf`（v0.4：命令/工具要求按适配器生成） |
+| env-manifest | `38f355ea9fb8b409f527c80ae61b64a113bf610c63079b2f8d44cba40162aa73`（v0.4.0 发布轮，KeePassXC） |
 | full 构建 | `status=ok`，画像 **核心 10/10 + GUI 5/5**，`ldd_missing=[]`，报告 8 章 |
-| `.deb` | 4,783,560 B；`install_ok=true`，版本 `KeePassXC 2.7.4-snapshot` |
+| `.deb` | 4,782,460 B；`install_ok=true`，版本 `KeePassXC 2.7.4-snapshot` |
 | 一致性 | 与 `2026-12-10-rebuild` 对比：58 文件、Installed-Size、19 项 Depends、CMake 参数一致；manifest 哈希按 ADR-0015 预期变更 |
 | 引擎对照 | legacy vs next：0 差异（state/plan/verify/profile/report/decision-log） |
+| 发布轮 | v0.4.0 五项目 5/5、全部安装成功（`runs/2026-12-12-release/`） |
 | 单元测试 | 251 项，`pytest` 全绿；mypy 门禁通过 |
 
 ## 3. 环境状态
@@ -80,13 +81,13 @@
 
 | # | 项目 | 构建系统 | 类型 | 结果 | `.deb` | 画像核心 | 证据 |
 |---|---|---|---|---|---|---|---|
-| 1 | KeePassXC 2.7.4 | CMake | GUI | ✅（v0.4 复跑） | 4.78 MB | 核心 10/10 + GUI 5/5 | `runs/2026-12-12-keepassxc-v04/` |
-| 2 | jq 1.7.1 | Autotools | CLI | ✅ | 1.9 MB | 6/15（旧口径） | `runs/2026-12-11-jq/` |
-| 3 | libmpdclient 2.20 | Meson | 库 | ✅ | 120 KB | 8/9 | `runs/2026-12-11-libmpdclient/` |
-| 4 | lz4 1.9.4 | Make | CLI + 库 | ✅ | 167 KB | 8/9 | `runs/2026-12-11-lz4/` |
-| 5 | zlib 1.3.1 | CMake | 库 | ✅ | 98 KB | 8/9 | `runs/2026-12-11-zlib/` |
+| 1 | KeePassXC 2.7.4 | CMake | GUI | ✅ | 4.78 MB | 核心 10/10 + GUI 5/5 | `runs/2026-12-12-release/kpxc/` |
+| 2 | jq 1.7.1 | Autotools | CLI | ✅ | 1.9 MB | 核心 8/9 | `runs/2026-12-12-release/jq/` |
+| 3 | libmpdclient 2.20 | Meson | 库 | ✅ | 120 KB | 核心 8/9 | `runs/2026-12-12-release/mpd/` |
+| 4 | lz4 1.9.4 | Make | CLI + 库 | ✅ | 167 KB | 核心 8/9 | `runs/2026-12-12-release/lz4/` |
+| 5 | zlib 1.3.1 | CMake | 库 | ✅ | 98 KB | 核心 8/9 | `runs/2026-12-12-release/zlib/` |
 
-- 5/5 成功（验收要求 ≥4），全部无人工干预；
+- 5/5 成功（验收要求 ≥4），全部无人工干预；上表为 **0.4.0 发布轮**结果，源码包哈希与 manifest 在 `runs/2026-12-12-release/`；
 - 未取到的画像字段统一是 `vendor`（非 GUI 项目没有 AppStream `developer_name`，不猜）；
 - zlib 额外验证了文件归属冲突处理：control 声明 `Replaces: zlib1g-dev`，`install_ok=true`；
 - ✅ 12-31 检查点已提前达成：KeePassXC 在 `10-clean` 上按 v0.4 复跑通过，行为与 12-10 基线一致。

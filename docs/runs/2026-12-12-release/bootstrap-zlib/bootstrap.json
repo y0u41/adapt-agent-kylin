@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.4.0",
+  "finished_at": "2026-12-12T13:52:12+08:00",
+  "ready": true,
+  "status": "ok",
+  "profile": "full",
+  "manifest": {
+    "path": "/data/work/adapt/release/bootstrap-zlib/env-manifest.json",
+    "hash": "c1711f67ccf91a2d51d083efb472de75a34ff7a24ec8a69fdf25a53203cc3bdd",
+    "tool_version": "0.4.0"
+  },
+  "system": {
+    "platform": "linux",
+    "os_release": "Kylin V10 SP1",
+    "kernel": "5.4.18-171-generic",
+    "arch": "x86_64",
+    "cpu_count": 6,
+    "mem_total_gb": 3.8,
+    "disk_root_free_gb": 14.1,
+    "disk_out_free_gb": 13.5,
+    "swap": {
+      "ok": true,
+      "total_gb": 4.6,
+      "min_gb": 4,
+      "detail": ""
+    }
+  },
+  "failures": [],
+  "warnings": [],
+  "install_performed": true,
+  "check_only": false
+}

@@ -1,0 +1,22 @@
+{
+  "deb_readable": true,
+  "deb_fields": {
+    "Package": "libmpdclient",
+    "Version": "2.20-1kylin1",
+    "Section": "utils",
+    "Priority": "optional",
+    "Architecture": "amd64",
+    "Maintainer": "Adapt Agent <adapt-agent@example.invalid>",
+    "Installed-Size": "637",
+    "Depends": "libc6",
+    "Description": "libmpdclient 2.20 (built by adapt-agent) Built from source on Kylin V10 SP1 by adapt-agent."
+  },
+  "install_ok": true,
+  "install_skipped": false,
+  "install_log": "/data/work/adapt/release/mpd/logs/install-deb.log",
+  "version_output": "",
+  "desktop_ok": false,
+  "desktop_skipped": true,
+  "desktop_log": "",
+  "ldd_missing": []
+}

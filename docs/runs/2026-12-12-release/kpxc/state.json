@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "src": "/data/work/baseline/keepassxc-2.7.4",
+  "out": "/data/work/adapt/release/kpxc",
+  "started_at": "2026-12-12T13:48:45+08:00",
+  "phases": {
+    "preflight": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:48:45+08:00",
+      "duration_s": 0.08
+    },
+    "analyze": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:48:46+08:00",
+      "duration_s": 0.093
+    },
+    "plan": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:48:46+08:00",
+      "duration_s": 0.0,
+      "install_packages": [
+        "cmake",
+        "desktop-file-utils",
+        "dpkg-dev",
+        "g++",
+        "gcc",
+        "libqt5svg5-dev",
+        "libusb-1.0-0-dev",
+        "ninja-build",
+        "pkg-config",
+        "qtbase5-private-dev"
+      ],
+      "feature_mode": "full",
+      "llm": {
+        "enabled": false,
+        "available": false,
+        "calls": 0,
+        "adopted": 0,
+        "fallback": 0,
+        "reason": "disabled_or_no_key",
+        "model": "deepseek-flash",
+        "provider": "deepseek"
+      }
+    },
+    "install": {
+      "status": "skipped",
+      "updated_at": "2026-12-12T13:48:46+08:00",
+      "reason": "依赖均已安装"
+    },
+    "configure": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:48:47+08:00",
+      "duration_s": 1.483,
+      "exit_code": 0,
+      "log": "/data/work/adapt/release/kpxc/logs/configure.log",
+      "attempts": 1
+    },
+    "build": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:50:51+08:00",
+      "duration_s": 123.536,
+      "exit_code": 0,
+      "log": "/data/work/adapt/release/kpxc/logs/build.log",
+      "jobs": 2,
+      "attempts": 1
+    },
+    "install-stage": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:50:51+08:00",
+      "duration_s": 0.037,
+      "exit_code": 0,
+      "log": "/data/work/adapt/release/kpxc/logs/install.log"
+    },
+    "package": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:51:06+08:00",
+      "duration_s": 15.171,
+      "exit_code": 0,
+      "log": "/data/work/adapt/release/kpxc/logs/package.log",
+      "deb": "/data/work/adapt/release/kpxc/dist/keepassxc_2.7.4-1kylin1_amd64.deb"
+    },
+    "artifacts": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:51:06+08:00",
+      "duration_s": 0.024,
+      "total": 58
+    },
+    "software-profile": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:51:10+08:00",
+      "duration_s": 4.544,
+      "completeness": 1.0
+    },
+    "verify": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:51:20+08:00",
+      "duration_s": 9.743,
+      "install_ok": true,
+      "desktop_ok": true
+    },
+    "report": {
+      "status": "ok",
+      "updated_at": "2026-12-12T13:51:20+08:00",
+      "duration_s": 0.003
+    }
+  },
+  "options": {
+    "feature_mode": "full",
+    "jobs": 2,
+    "install_deps": true,
+    "dry_run": false,
+    "fresh": true,
+    "install_deb": true,
+    "manifest": "/data/work/adapt/release/bootstrap-kpxc/env-manifest.json",
+    "engine": "next"
+  },
+  "updated_at": "2026-12-12T13:51:20+08:00",
+  "manifest": {
+    "path": "/data/work/adapt/release/bootstrap-kpxc/env-manifest.json",
+    "hash": "38f355ea9fb8b409f527c80ae61b64a113bf610c63079b2f8d44cba40162aa73",
+    "tool_version": "0.4.0",
+    "profile": "full",
+    "verify_ok": true
+  },
+  "source_sha256": "6a578e207a33f11e58e0e7ad879be6b959a9ecab5a576b6179ab8257dd8bb9ab",
+  "input_hash": {
+    "source_sha256": "6a578e207a33f11e58e0e7ad879be6b959a9ecab5a576b6179ab8257dd8bb9ab",
+    "tool_version": "0.4.0",
+    "manifest_hash": "38f355ea9fb8b409f527c80ae61b64a113bf610c63079b2f8d44cba40162aa73",
+    "feature_mode": "full",
+    "extra_cmake_args": [],
+    "extra_packages": [],
+    "skip_install_packages": [],
+    "install_deb": true,
+    "llm_enabled": false
+  },
+  "environment": {
+    "os_release": "Kylin V10 SP1",
+    "kernel": "5.4.18-171-generic",
+    "arch": "x86_64",
+    "mem_total": "3.8 GB",
+    "disk": "14.7 GB free / 15.8 GB",
+    "tools": {
+      "cmake": "/usr/bin/cmake",
+      "ninja": "/usr/bin/ninja",
+      "gcc": "/usr/bin/gcc",
+      "g++": "/usr/bin/g++",
+      "pkg-config": "/usr/bin/pkg-config",
+      "dpkg-deb": "/usr/bin/dpkg-deb",
+      "dpkg-shlibdeps": "/usr/bin/dpkg-shlibdeps"
+    }
+  },
+  "preflight": {
+    "problems": [],
+    "warnings": []
+  },
+  "llm": {
+    "enabled": false,
+    "available": false,
+    "calls": 0,
+    "adopted": 0,
+    "fallback": 0,
+    "reason": "disabled_or_no_key",
+    "model": "deepseek-flash",
+    "provider": "deepseek"
+  },
+  "deb": {
+    "path": "/data/work/adapt/release/kpxc/dist/keepassxc_2.7.4-1kylin1_amd64.deb",
+    "sha256": "2374f2626e008f560dbedc28d183a9192ab32bd09953abb9e43afb8a3d5856f7",
+    "size": 4782460,
+    "fields": {
+      "Package": "keepassxc",
+      "Version": "2.7.4-1kylin1",
+      "Section": "utils",
+      "Priority": "optional",
+      "Architecture": "amd64",
+      "Maintainer": "Adapt Agent <adapt-agent@example.invalid>",
+      "Installed-Size": "26897",
+      "Depends": "libbz2-1.0, libc6, libdbus-1-3, libgcc-s1, libgpg-error0, liblzma5, libpcre3, libsystemd0, libudev1, libusb-1.0-0, zlib1g",
+      "Description": "keepassxc 2.7.4 (built by adapt-agent) Built from source on Kylin V10 SP1 by adapt-agent."
+    },
+    "main_binary": "usr/bin/keepassxc"
+  },
+  "binary_version": "KeePassXC 2.7.4-snapshot",
+  "finished_at": "2026-12-12T13:51:20+08:00",
+  "status": "ok"
+}

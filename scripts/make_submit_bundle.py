@@ -68,6 +68,7 @@ WHITELIST_DIRS = [
     "docs/runs/2026-12-12-keepassxc-v04",
     "docs/runs/2026-12-12-engine-parity",
     "docs/runs/2026-12-12-escalate",
+    "docs/runs/2026-12-12-release",
 ]
 
 # 目录内仍需排除的文件
