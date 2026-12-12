@@ -153,53 +153,53 @@ def render_adapt_report(out: str | Path) -> str:
         "“源码输入 → 编译修复 → 安装包与桌面快捷方式识别 → 软件画像输出”的自动化。\n"
         % (name, version)
     )
-    lines.append(
-        _table(
-            ["项", "值"],
-            [
-                ["OS", _pretty_os(env.get("os_release", ""))],
-                ["内核", env.get("kernel", "")],
-                ["架构", env.get("platform", "")],
-                ["CPU", "%s 核" % cpu if cpu else ""],
-                ["内存", "%s GB" % mem if mem else ""],
-                ["磁盘", disk],
-                ["Qt5Core", env.get("pkg_config", {}).get("Qt5Core", "")],
-                ["源码 SHA256", state.get("source_sha256", "")],
-            ],
-        )
-    )
+    env_rows = [
+        ["OS", _pretty_os(env.get("os_release", ""))],
+        ["内核", env.get("kernel", "")],
+        ["架构", env.get("platform", "")],
+        ["CPU", "%s 核" % cpu if cpu else ""],
+        ["内存", "%s GB" % mem if mem else ""],
+        ["磁盘", disk],
+    ]
+    qt_version = env.get("pkg_config", {}).get("Qt5Core", "")
+    if qt_version:  # 只有 GUI 项目才有意义，CLI/库项目不占一行空表
+        env_rows.append(["Qt5Core", qt_version])
+    env_rows.append(["源码 SHA256", state.get("source_sha256", "")])
+    lines.append(_table(["项", "值"], env_rows))
 
     # 3
     lines.append("## 3. 源码与构建配置\n")
-    lines.append(
-        _table(
-            ["项", "值"],
+    source_rows = [
+        ["构建系统", repo.get("build_system", "")],
+        ["关键文件", "、".join(repo.get("key_files", [])[:8])],
+    ]
+    if repo.get("build_system") == "cmake":
+        source_rows.extend(
             [
-                ["构建系统", repo.get("build_system", "")],
                 ["CMake 最低版本", repo.get("cmake_min_version", "")],
                 ["find_package 声明", len(repo.get("find_packages", []))],
                 ["CMake 选项", len(repo.get("cmake_options", []))],
-                ["关键文件", "、".join(repo.get("key_files", [])[:8])],
-            ],
+            ]
         )
-    )
+    lines.append(_table(["项", "值"], source_rows))
     lines.append("构建计划（`plan.json`）：\n")
-    lines.append(
-        _table(
-            ["项", "值"],
-            [
-                ["特性模式", plan.get("feature_mode", "")],
-                ["计划来源", plan.get("source", "rule")],
-                ["LLM 评审", ("采纳 %s 项" % llm.get("adopted", 0)) if llm.get("calls") else "未调用"],
-                ["生成器", plan.get("generator", "")],
-                ["构建类型", plan.get("build_type", "")],
-                ["CMake 参数", " ".join(plan.get("cmake_args", []))],
-                ["启用特性", "、".join(plan.get("enabled_features", [])) or "（默认）"],
-                ["关闭特性", "、".join(d.get("option", "") for d in plan.get("disabled_features", [])) or "（无）"],
-                ["置信度", plan.get("confidence", "")],
-            ],
-        )
-    )
+    plan_rows = [
+        ["特性模式", plan.get("feature_mode", "")],
+        ["计划来源", plan.get("source", "rule")],
+        ["LLM 评审", ("采纳 %s 项" % llm.get("adopted", 0)) if llm.get("calls") else "未调用"],
+        ["启用特性", "、".join(plan.get("enabled_features", [])) or "（默认）"],
+        ["关闭特性", "、".join(d.get("option", "") for d in plan.get("disabled_features", [])) or "（无）"],
+        ["置信度", plan.get("confidence", "")],
+    ]
+    if plan.get("generator"):
+        plan_rows.insert(3, ["生成器", plan.get("generator")])
+    if plan.get("build_type"):
+        plan_rows.insert(4, ["构建类型", plan.get("build_type")])
+    if plan.get("cmake_args"):
+        build_system_name = plan.get("build_system") or repo.get("build_system")
+        args_label = "CMake 参数" if build_system_name == "cmake" else "构建参数"
+        plan_rows.insert(5, [args_label, " ".join(plan.get("cmake_args", []))])
+    lines.append(_table(["项", "值"], plan_rows))
 
     # 4
     lines.append("## 4. 依赖差异与处理\n")

@@ -24,7 +24,7 @@
 | `.deb` | 4,783,560 B；`install_ok=true`，版本 `KeePassXC 2.7.4-snapshot` |
 | 一致性 | 与 `2026-12-10-rebuild` 对比：58 文件、Installed-Size、19 项 Depends、CMake 参数一致；manifest 哈希按 ADR-0015 预期变更 |
 | 引擎对照 | legacy vs next：0 差异（state/plan/verify/profile/report/decision-log） |
-| 单元测试 | 240 项，`pytest` 全绿；mypy 门禁通过 |
+| 单元测试 | 242 项，`pytest` 全绿；mypy 门禁通过 |
 
 ## 3. 环境状态
 
@@ -92,6 +92,14 @@
 - ✅ 12-31 检查点已提前达成：KeePassXC 在 `10-clean` 上按 v0.4 复跑通过，行为与 12-10 基线一致。
 
 > 详细决策与支持矩阵见 `plans/通用化路线.md`；矩阵缩水必须在本文件记录原因。
+### 6.2 版本与发布计划
+
+- 当前代码是 v0.4 通用化开发线，但 `__version__` 仍是 `0.3.0`（对应 12-11 公开冻结标签）；
+- **冻结前（2027-02-08）统一 bump 到 0.4.0**，并在 `10-clean` 上重跑五个项目，用最终代码重新归档 `docs/runs/`；
+- 现有证据代表“v0.4 功能已验证”，报告中的部分模板文字（如非 CMake 项目的章节）已在后续提交通用化，
+  发布轮会重新生成最终报告；
+- 版本号变更会让 `env-manifest` 的 `tool_version` 变化，旧 manifest 需重跑 bootstrap，属预期。
+
 
 ## 7. 目录结构
 

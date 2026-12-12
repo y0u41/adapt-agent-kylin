@@ -67,3 +67,54 @@ def test_report_summarises_gui_profile(tmp_path):
     text = render_adapt_report(tmp_path)
 
     assert "核心 10/10，GUI 5/5" in text
+
+
+def test_report_omits_cmake_rows_for_meson(tmp_path):
+    import json
+
+    (tmp_path / "software-profile.json").write_text(
+        json.dumps({"identity": {"name": "libmpdclient", "version": "2.20"}}), encoding="utf-8"
+    )
+    (tmp_path / "state.json").write_text(
+        json.dumps(
+            {
+                "src": "/src/libmpdclient",
+                "phases": {},
+                "environment": {"pkg_config": {}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "plan.json").write_text(
+        json.dumps({"build_system": "meson", "feature_mode": "full"}), encoding="utf-8"
+    )
+
+    text = render_adapt_report(tmp_path)
+
+    assert "CMake 最低版本" not in text
+    assert "CMake 参数" not in text
+    assert "构建系统" in text
+    assert "Qt5Core" not in text
+
+
+def test_report_keeps_qt_row_for_gui(tmp_path):
+    import json
+
+    (tmp_path / "software-profile.json").write_text(
+        json.dumps({"identity": {"name": "app", "version": "1.0"}}), encoding="utf-8"
+    )
+    (tmp_path / "state.json").write_text(
+        json.dumps({"src": "/src/app", "phases": {}}), encoding="utf-8"
+    )
+    (tmp_path / "env-snapshot.json").write_text(
+        json.dumps({"pkg_config": {"Qt5Core": "5.12.12"}}), encoding="utf-8"
+    )
+    (tmp_path / "plan.json").write_text(
+        json.dumps({"build_system": "cmake", "cmake_args": ["-G", "Ninja"]}), encoding="utf-8"
+    )
+
+    text = render_adapt_report(tmp_path)
+
+    assert "Qt5Core" in text
+    assert "CMake 参数" in text
+    assert "构建参数" not in text
