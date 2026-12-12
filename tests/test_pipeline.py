@@ -432,4 +432,4 @@ def test_missing_packages_uses_apt_then_name(tmp_path):
             SimpleNamespace(status="ok", apt=["skip"], name="Bar"),
         ]
     )
-    assert pipe._missing_packages() == ["Foo", "libminizip-dev"]
+    assert pipe.missing_packages() == ["Foo", "libminizip-dev"]

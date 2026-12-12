@@ -126,113 +126,99 @@ def _missing_optional_apt(diff_result: DiffResult, required: dict[str, bool]) ->
     return sorted(set(out))
 
 
-def build_plan(
+def _initial_install_plan(
     profile: RepoProfile,
     diff_result: DiffResult,
-    feature_mode: str = "auto",
-    extra_packages: list[str] | None = None,
-) -> BuildPlan:
-    """生成构建计划。
-
-    feature_mode:
-        minimal  只编译核心，关闭所有可选特性
-        default  上游默认（AutoType 开，其余可选关）
-        full     尝试打开全部特性（依赖缺失时安装）
-        auto     缺失的可选依赖能装就装，装不上就关特性
-    """
-    if feature_mode not in {"minimal", "default", "full", "auto"}:
-        raise ValueError("feature_mode 必须是 minimal/default/full/auto")
-
+    feature_mode: str,
+    extra_packages: list[str] | None,
+) -> set[str]:
+    """从差异结果和通用构建工具得到初始安装清单。"""
     required = _dep_required(profile)
-    installed = _installed_dep_names(diff_result)
-    declared = {i.name for i in diff_result.items}
-    summary = diff_result.summary
-
-    # 1) 必需依赖：全部安装
-    install = set(summary.get("install_plan", []))
-    # 2) 可选依赖：full/auto 时也装（auto 后续由构建失败回退）
-    optional_apt = _missing_optional_apt(diff_result, required)
+    install = set(diff_result.summary.get("install_plan", []))
     if feature_mode in {"full", "auto"}:
-        install.update(optional_apt)
-    # 3) 构建工具
+        install.update(_missing_optional_apt(diff_result, required))
     install.update(BUILD_TOOLS)
-    # Qt5 工程普遍需要 Svg 组件；find_package 的 COMPONENTS 可能是变量，静态解析取不到
-    if any(d.name == "Qt5" for d in profile.find_packages):
+    if any(dep.name == "Qt5" for dep in profile.find_packages):
         install.add("libqt5svg5-dev")
-    # full/auto 会打开 YubiKey；其内置 ykcore 用 libusb-1.0，不属于 find_package 声明
     if feature_mode in {"full", "auto"}:
         install.add("libusb-1.0-0-dev")
     if extra_packages:
         install.update(extra_packages)
+    return install
 
+
+def _feature_settings(
+    profile: RepoProfile,
+    diff_result: DiffResult,
+    feature_mode: str,
+) -> tuple[list[str], list[dict], list[str]]:
+    """根据特性模式给出 CMake 参数、关闭项与启用项。"""
+    installed = _installed_dep_names(diff_result)
+    declared = {item.name for item in diff_result.items}
     disabled: list[dict] = []
     enabled: list[str] = []
-    cmake_args = [
+    args = [
         "-G", "Ninja",
         "-DCMAKE_BUILD_TYPE=Release",
         "-DWITH_TESTS=OFF",
         "-DWITH_XC_DOCS=OFF",
     ]
-
     if feature_mode == "full":
-        cmake_args.append("-DWITH_XC_ALL=ON")
-        enabled = sorted(FEATURE_DEPS)
-    elif feature_mode == "minimal":
+        args.append("-DWITH_XC_ALL=ON")
+        return args, disabled, sorted(FEATURE_DEPS)
+
+    if feature_mode == "minimal":
         for feature in sorted(MINIMAL_OFF_FEATURES):
-            cmake_args.append("-D%s=OFF" % feature)
+            args.append("-D%s=OFF" % feature)
             disabled.append({"option": feature, "reason": "minimal 模式只保留核心构建"})
-    else:
-        # default / auto：先按上游默认，再按缺失的可选依赖关特性
-        for feature, deps in FEATURE_DEPS.items():
-            # 只把“工程里声明了、但环境不满足”的依赖算缺失；
-            # 未声明的依赖（如 Xi/Xtst 由 pkg-config 间接引入）不据此关特性。
-            missing = sorted(d for d in deps if d in declared and d not in installed)
-            if feature in DEFAULT_ON_FEATURES and not missing:
+        return args, disabled, enabled
+
+    for feature, deps in FEATURE_DEPS.items():
+        missing = sorted(d for d in deps if d in declared and d not in installed)
+        if feature in DEFAULT_ON_FEATURES:
+            if not missing:
                 enabled.append(feature)
-                continue
-            if feature in DEFAULT_ON_FEATURES and missing:
-                # AutoType 默认开；缺 X11 依赖时显式关掉，避免 configure 直接失败
-                cmake_args.append("-D%s=OFF" % feature)
+            else:
+                args.append("-D%s=OFF" % feature)
                 disabled.append(
                     {
                         "option": feature,
                         "reason": "依赖未满足：%s" % "、".join(missing),
                     }
                 )
-                continue
-            if feature not in DEFAULT_ON_FEATURES:
-                # 上游默认关；auto 模式下如果依赖齐全，可显式打开
-                if feature_mode == "auto" and deps and not missing:
-                    cmake_args.append(f"-D{feature}=ON")
-                    enabled.append(feature)
-                elif feature_mode == "auto" and deps:
-                    disabled.append(
-                        {
-                            "option": feature,
-                            "reason": "可选特性，依赖未满足：%s" % "、".join(missing),
-                        }
-                    )
+            continue
+        if feature_mode == "auto" and deps and not missing:
+            args.append("-D%s=ON" % feature)
+            enabled.append(feature)
+        elif feature_mode == "auto" and deps:
+            disabled.append(
+                {
+                    "option": feature,
+                    "reason": "可选特性，依赖未满足：%s" % "、".join(missing),
+                }
+            )
+    return args, disabled, enabled
 
-    # AutoType/X11 打开时，NixUtils.cpp 会 include Qt 私有头 qpa/qplatformnativeinterface.h
-    if {"WITH_XC_X11", "WITH_XC_AUTOTYPE"} & set(enabled):
-        install.add("qtbase5-private-dev")
 
-    # 关闭的特性不需要为它装依赖：例如 minimal 关掉 YubiKey 就不装 PCSC，
-    # 关掉 KeeShare 就不装 Minizip，关掉 AutoType/X11 就不装 X11 相关包。
-    disabled_options = {d["option"] for d in disabled}
-    enabled_options = set(enabled)
+def _discard_guarded_packages(
+    profile: RepoProfile,
+    diff_result: DiffResult,
+    install: set[str],
+    disabled: list[dict],
+    enabled: list[str],
+) -> None:
+    """关闭某项特性后，不再为它安装依赖。"""
+    disabled_options = {item["option"] for item in disabled}
     guards = _guard_by_name(profile)
     for item in diff_result.items:
-        if _guard_disabled(guards.get(item.name, ""), disabled_options, enabled_options, item.name):
+        if _guard_disabled(
+            guards.get(item.name, ""), disabled_options, set(enabled), item.name
+        ):
             for pkg in item.apt:
                 install.discard(pkg)
 
-    unknown = [
-        {"name": i.name, "evidence": i.evidence, "note": i.note}
-        for i in diff_result.items
-        if i.status == "unknown"
-    ]
 
+def _plan_risks(unknown: list[dict], diff_result: DiffResult) -> list[dict]:
     risks: list[dict] = []
     if unknown:
         risks.append(
@@ -241,23 +227,47 @@ def build_plan(
                 "reason": "%d 个依赖无知识库映射，可能阻塞配置" % len(unknown),
             }
         )
-    if any(i.status == "version_low" for i in diff_result.items):
+    if any(item.status == "version_low" for item in diff_result.items):
         risks.append({"item": "version_low", "reason": "存在版本偏低依赖，安装后需复核"})
+    return risks
 
+
+def _plan_confidence(unknown: list[dict], summary: dict) -> float:
     confidence = 0.9
     if unknown:
         confidence -= 0.15 * min(len(unknown), 3)
     if summary.get("blocking", 0) > 3:
         confidence -= 0.1
-    confidence = round(max(0.3, min(confidence, 0.95)), 2)
+    return round(max(0.3, min(confidence, 0.95)), 2)
 
+
+def build_plan(
+    profile: RepoProfile,
+    diff_result: DiffResult,
+    feature_mode: str = "auto",
+    extra_packages: list[str] | None = None,
+) -> BuildPlan:
+    """生成构建计划：规则优先，LLM 只在后面做可选评审。"""
+    if feature_mode not in {"minimal", "default", "full", "auto"}:
+        raise ValueError("feature_mode 必须是 minimal/default/full/auto")
+
+    install = _initial_install_plan(profile, diff_result, feature_mode, extra_packages)
+    cmake_args, disabled, enabled = _feature_settings(profile, diff_result, feature_mode)
+    if {"WITH_XC_X11", "WITH_XC_AUTOTYPE"} & set(enabled):
+        install.add("qtbase5-private-dev")
+    _discard_guarded_packages(profile, diff_result, install, disabled, enabled)
+
+    unknown = [
+        {"name": item.name, "evidence": item.evidence, "note": item.note}
+        for item in diff_result.items
+        if item.status == "unknown"
+    ]
     preconditions = [
         "源码目录可读且包含 CMakeLists.txt",
         "cmake >= 3.16，ninja 可用",
         "gcc/g++ 可用",
         "可执行 sudo apt-get install（或依赖已预装）",
     ]
-
     return BuildPlan(
         schema_version=SCHEMA_VERSION,
         source="rule",
@@ -271,8 +281,8 @@ def build_plan(
         enabled_features=sorted(set(enabled)),
         unknown_deps=unknown,
         preconditions=preconditions,
-        risks=risks,
-        confidence=confidence,
+        risks=_plan_risks(unknown, diff_result),
+        confidence=_plan_confidence(unknown, diff_result.summary),
     )
 
 

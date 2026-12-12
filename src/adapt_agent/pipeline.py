@@ -22,18 +22,15 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from . import __version__
+from . import __version__, agent
 from .adapt_report import write_adapt_report
 from .apt import install as apt_install
 from .audit import LLMCallAudit
-from .context import build_plan_context, request_fields
 from .decision_log import DecisionLog, load_rows, merge_rows
 from .detector import inspect_source, scan_source
 from .differ import DiffResult, build_decisions, diff, dump_diff, load_kb
-from .diagnoser import Diagnoser, save_diagnosis
 from .engine import Engine
 from .files import hash_tree, sha256_file as _sha256
-from .fixer import apply_plan, plan_fix
 from .llm import LLMClient, LLMConfig
 from .orchestrator import build as build_stage
 from .packager import (
@@ -48,13 +45,9 @@ from .packager import (
     resolve_depends,
 )
 from .planner import (
-    PLANNER_SYSTEM_PROMPT,
     BuildPlan,
-    apply_llm_review,
     build_plan,
     dump_plan,
-    plan_options,
-    should_llm_review,
 )
 from .prober import dump_env, probe
 from .profiler import RepoProfile, dump_profile as dump_repo_profile
@@ -62,7 +55,6 @@ from .analysis_report import render, write_report
 from .reporting.report import report as report_step
 from .resolver.install import install_dependencies as install_step
 from .runner import CommandRunner, run_capture as _run_capture, which
-from .schemas import normalize_plan_review, validate_plan_review
 from .software_profile import build_software_profile, dump_software_profile
 from .timeutil import now_iso as _now
 from .validator import artifacts as artifacts_step
@@ -377,7 +369,7 @@ class AdaptPipeline:
         )
         self.mark("analyze", "ok", duration_s=round(time.monotonic() - t0, 3))
 
-    def _llm_allowed_packages(self, plan: BuildPlan) -> set[str]:
+    def allowed_packages(self, plan: BuildPlan) -> set[str]:
         packages = set(plan.install_packages)
         for entry in self.kb.get("mappings", []):
             packages.update(entry.get("apt", []))
@@ -386,7 +378,7 @@ class AdaptPipeline:
                 packages.update(profile.get("apt", []))
         return packages
 
-    def _get_llm(self):
+    def get_llm(self):
         """共享一个客户端/审计，保证 plan 与 diagnose 的 call_id 连续。"""
         if self.opt.llm_client is not None:
             return self.opt.llm_client, self.llm_audit, self.llm_config
@@ -402,104 +394,7 @@ class AdaptPipeline:
             self.llm_client = LLMClient(self.llm_config, self.llm_audit)
         return self.llm_client, self.llm_audit, self.llm_config
 
-    def _review_plan_with_llm(self, plan: BuildPlan) -> dict:
-        """规则计划为基线；满足条件时让 LLM 评审，失败/非法一律回退。"""
-        client, audit, config = self._get_llm()
-        config = config or LLMConfig.from_env()
-        if client is None:
-            info = {
-                "enabled": config.enabled,
-                "available": False,
-                "calls": 0,
-                "adopted": 0,
-                "fallback": 0,
-                "reason": "disabled_or_no_key",
-                "model": config.model,
-                "provider": config.provider,
-            }
-            self.state["llm"] = info
-            return info
-        assert self.profile is not None and self.diff_result is not None
-        if not should_llm_review(plan, self.diff_result):
-            info = {
-                "enabled": True,
-                "available": True,
-                "calls": 0,
-                "adopted": 0,
-                "fallback": 0,
-                "reason": "not_needed",
-                "model": getattr(getattr(client, "config", None), "model", config.model),
-                "provider": getattr(getattr(client, "config", None), "provider", config.provider),
-            }
-            self.state["llm"] = info
-            return info
-
-        context = build_plan_context(self.profile, self.diff_result, plan)
-        user_text = json.dumps(context, ensure_ascii=False)
-        result = client.complete_json(
-            PLANNER_SYSTEM_PROMPT,
-            user_text,
-            "plan",
-            request_fields(context),
-            user_text,
-        )
-        client_config = getattr(client, "config", config)
-        info = {
-            "enabled": True,
-            "available": True,
-            "calls": 1,
-            "call_id": result.call_id,
-            "status": result.status,
-            "fallback": bool(result.fallback),
-            "adopted": 0,
-            "model": getattr(client_config, "model", config.model),
-            "provider": getattr(client_config, "provider", config.provider),
-            "audit": str(self.out / "audit" / "llm-calls.jsonl") if audit else "",
-        }
-        if not result.ok or result.data is None:
-            info["reason"] = "llm_failed"
-            info["error"] = result.error
-            self.state["llm"] = info
-            if audit:
-                audit.write_redaction_report()
-            return info
-
-        allowed_options = plan_options(self.profile)
-        allowed_packages = self._llm_allowed_packages(plan)
-        required_features = set(plan.enabled_features)
-        review = normalize_plan_review(result.data)
-        problems = validate_plan_review(
-            review, allowed_options, allowed_packages, required_features
-        )
-        if problems:
-            info["reason"] = "invalid_output"
-            info["validation_errors"] = problems
-            self.state["llm"] = info
-            if audit:
-                audit.write_redaction_report()
-            return info
-
-        new_plan, applied = apply_llm_review(plan, review)
-        self.plan = new_plan
-        for item in applied:
-            self.record_decision(
-                item["action"],
-                item["target"],
-                item["rationale"],
-                item["expected"],
-                result=item["result"],
-                phase="plan",
-                evidence="audit/llm-calls.jsonl#%s" % result.call_id,
-            )
-        info["adopted"] = len(applied)
-        info["changes"] = applied
-        info["reason"] = "adopted" if applied else "no_change"
-        self.state["llm"] = info
-        if audit:
-            audit.write_redaction_report()
-        return info
-
-    def _failure_text(self, result, max_bytes: int = 200_000) -> str:
+    def failure_text(self, result, max_bytes: int = 200_000) -> str:
         try:
             path = Path(result.log)
             size = path.stat().st_size
@@ -510,7 +405,7 @@ class AdaptPipeline:
         except OSError:
             return getattr(result, "tail", "") or ""
 
-    def _missing_packages(self) -> list[str]:
+    def missing_packages(self) -> list[str]:
         packages: set[str] = set()
         diff_result = self.diff_result
         items = list(diff_result.items) if diff_result is not None else []
@@ -528,134 +423,8 @@ class AdaptPipeline:
         return set(apt) if isinstance(apt, dict) else set()
 
     def diagnose_and_fix(self, phase: str, result, paths, jobs: int) -> tuple[str | None, int]:
-        """失败后调用 Diagnoser + Fixer；返回 (下一步, jobs)。
-
-        下一步：configure / build / escalate / None（表示没调用或无法处理）
-        """
-        client, audit, _ = self._get_llm()
-        if client is None or self.plan is None or self.profile is None:
-            return None, jobs
-        options = sorted(plan_options(self.profile))
-        diagnoser = Diagnoser(client)
-        diagnosis = diagnoser.diagnose(
-            phase=phase,
-            error_text=self._failure_text(result),
-            options=options,
-            allowed_packages=self._llm_allowed_packages(self.plan),
-            required_features=set(self.plan.enabled_features),
-            attempts=self.decisions[-5:],
-            missing_packages=self._missing_packages(),
-            target_count=0,
-        )
-        self.diagnosis_seq += 1
-        path = save_diagnosis(self.out / "diagnosis", self.diagnosis_seq, phase, diagnosis)
-        info = {
-            "seq": self.diagnosis_seq,
-            "phase": phase,
-            "path": str(path),
-            "ok": diagnosis.ok,
-            "status": diagnosis.status,
-            "call_id": diagnosis.call_id,
-            "problems": diagnosis.problems,
-        }
-        self.state.setdefault("diagnosis", []).append(info)
-        self.save_state()
-        if audit:
-            audit.write_redaction_report()
-
-        if not diagnosis.ok or diagnosis.data is None:
-            reason = diagnosis.error or "；".join(diagnosis.problems) or "诊断失败"
-            self.record_decision(
-                "escalate",
-                phase,
-                reason,
-                "人工查看诊断证据后处理",
-                result="escalated",
-                phase="diagnose",
-                evidence=str(path),
-            )
-            return "escalate", jobs
-
-        data = diagnosis.data
-        action = (data.get("actions") or [{}])[0]
-        try:
-            fix = plan_fix(action)
-        except ValueError as exc:
-            self.record_decision(
-                "escalate",
-                phase,
-                str(exc),
-                "人工查看诊断证据后处理",
-                result="escalated",
-                phase="diagnose",
-                evidence=str(path),
-            )
-            return "escalate", jobs
-
-        if fix.kind == "install":
-            if not self.opt.install_deps:
-                ok = False
-            else:
-                ok = self.apt_install(fix.packages, "logs/install-diagnose.log").ok
-            self.record_decision(
-                "install_package",
-                " ".join(fix.packages),
-                data.get("root_cause", ""),
-                "安装后重新 configure",
-                result="ok" if ok else "fail",
-                phase="diagnose",
-                evidence=str(path),
-            )
-            return ("configure" if ok else "escalate"), jobs
-        if fix.kind in {"cmake", "disable"}:
-            apply_plan(self.plan, fix, data.get("root_cause", ""))
-            dump_plan(self.plan, self.out / "plan.json")
-            target = fix.option if fix.kind == "cmake" else "%s=OFF" % fix.feature
-            self.record_decision(
-                "set_cmake_option",
-                target,
-                data.get("root_cause", ""),
-                "重新 configure",
-                result="ok",
-                phase="diagnose",
-                evidence=str(path),
-            )
-            return "configure", jobs
-        if fix.kind == "jobs":
-            self.record_decision(
-                "lower_parallelism",
-                "jobs=%d" % fix.jobs,
-                data.get("root_cause", ""),
-                "降低并发重试",
-                result="ok",
-                phase="diagnose",
-                evidence=str(path),
-            )
-            return "build", fix.jobs
-        if fix.kind == "clean":
-            paths.ensure(fresh=True)
-            self.record_decision(
-                "rebuild_clean",
-                "build/",
-                data.get("root_cause", ""),
-                "清理后重新 configure",
-                result="ok",
-                phase="diagnose",
-                evidence=str(path),
-            )
-            return "configure", jobs
-
-        reason = fix.reason or data.get("root_cause", "")
-        self.record_decision(
-            "escalate",
-            phase,
-            reason,
-            "人工处理；证据见 %s" % path,
-            result="escalated",
-            phase="diagnose",
-            evidence=str(path),
-        )
-        return "escalate", jobs
+        """失败后交给模型判断，再由确定性执行层处理；返回 (下一步, jobs)。"""
+        return agent.diagnose_and_fix(self, phase, result, paths, jobs)
 
     def plan_build(self) -> None:
         """基于差异结果生成构建计划，并在允许时做一次 LLM 评审。"""
@@ -669,7 +438,7 @@ class AdaptPipeline:
         )
         if self.opt.extra_cmake_args:
             self.plan.cmake_args.extend(self.opt.extra_cmake_args)
-        llm_info = self._review_plan_with_llm(self.plan)
+        llm_info = agent.review_plan(self, self.plan)
         dump_plan(self.plan, self.out / "plan.json")
         self.mark(
             "plan",
