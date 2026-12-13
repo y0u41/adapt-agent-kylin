@@ -9,7 +9,7 @@
 [![Python](https://img.shields.io/badge/python-3.8%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Kylin](https://img.shields.io/badge/Kylin-V10%20SP1%20%2F%20x86__64-1f6feb)](https://www.kylinos.cn/)
 [![Version](https://img.shields.io/badge/version-0.4.0-2ea44f)](https://github.com/y0u41/adapt-agent-kylin/releases/tag/v0.4.0)
-[![Tests](https://img.shields.io/badge/tests-252%20passed-brightgreen)](#-实测结果)
+[![Tests](https://img.shields.io/badge/tests-280%20passed-brightgreen)](#-实测结果)
 [![CI](https://github.com/y0u41/adapt-agent-kylin/actions/workflows/ci.yml/badge.svg)](https://github.com/y0u41/adapt-agent-kylin/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-yellow)](LICENSE)
 
@@ -21,9 +21,10 @@
 
 ## 📰 News
 
+- **2026-12-12** 发布 `v0.4.0`：四种构建系统、五项目矩阵 5/5；负责人复核后开始结构收敛与交付加固，详见 `docs/audits/2026-12-12-负责人复核报告.md`。
 - **2026-12-11** 仓库公开，固定复赛版本标签 `v0.3.0-semifinal`。
-- **2026-12-10** 从 `02-core-deps` 重拍 `10-clean` 后完整复跑：bootstrap `ready=True`、manifest 哈希与冻结证据一致、画像 15/15、8 章报告。
-- **2026-12-09** 严格 A/B：两次 clean 运行 11 项对比 0 FAIL。
+- **2026-12-10** 从 `02-core-deps` 重拍 `10-clean` 后完整复跑：bootstrap `ready=True`、画像核心 10/10 + GUI 5/5、8 章报告。
+- **2026-12-09** 严格 A/B：两次 clean 运行 11 项对比 0 FAIL（工具版本 0.3）。
 
 ## 💡 为什么需要它
 
@@ -57,7 +58,7 @@ Adapt Agent 把这件事变成一条命令，并且每一步都留下证据：
 ```bash
 bash run.sh --version
 # adapt-agent 0.4.0
-# 构建系统: CMake/Autotools/Meson
+# 构建系统: CMake/Autotools/Meson/Make
 # ---- BUILD-INFO ----  commit=... packed_at=...
 ```
 
@@ -124,14 +125,18 @@ bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
 | 指标 | 结果 |
 |---|---|
 | `bootstrap` | `ready=True`，`failures=[]`，补装 5 个包 |
-| `env-manifest` | `53c1cd8624b4f3dac7bdb484ba734ea1e7bcfe47598721741800fb779b41d49c` |
+| `env-manifest` | `38f355ea9fb8b409f527c80ae61b64a113bf610c63079b2f8d44cba40162aa73`（v0.4.0 发布轮） |
 | `full` 构建 | `status=ok`，373 个构建目标 |
-| 软件画像 | **15 / 15** |
+| 软件画像 | 核心 **10/10** + GUI **5/5** |
 | 安装验证 | `KeePassXC 2.7.4-snapshot`，`ldd_missing=[]` |
-| `.deb` | 4,783,648 B（4.78 MB） |
+| `.deb` | 4,782,460 B（4.78 MB） |
 | 适配报告 | 8 章 |
-| 一致性 | 两次 clean 运行 11 项对比 **0 FAIL** |
-| 单元测试 | 252 项通过，mypy 无问题 |
+| 发布轮 | 五项目 **5/5**，见 `docs/runs/2026-12-12-release/` |
+| 单元测试 | 280 项通过、1 项平台用例跳过；mypy 无问题 |
+| 结构门禁 | 重复符号 0、死代码 0；函数 ≤90 行 |
+
+> 上述数字取自 v0.4.0 发布轮；发布轮 KeePassXC 包的依赖字段存在已知缺陷，修复与重跑计划见 `docs/plans/交付加固与结构收敛.md`。
+> 旧版把画像写成单组满分口径，v0.4 起拆成 core + GUI 两组。
 
 ## 🗂 项目结构
 
@@ -147,7 +152,7 @@ bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
 │  └─ adapt_report.py     8 章报告
 ├─ skill/                 智能体 Skill 接口
 ├─ scripts/               出包、对比、指标脚本
-├─ tests/                 单元测试（164）
+├─ tests/                 单元测试（280 项）
 ├─ docs/
 │  ├─ 复赛/               适配报告、统一镜像自测、答辩、提交清单
 │  ├─ runs/               运行证据

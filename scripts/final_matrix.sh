@@ -50,11 +50,14 @@ sudo -n true 2>/dev/null || {
 }
 
 # Autotools（jq）需要 libtool，KYSEC 严格模式会拦截
+KYSEC_BEFORE="$(getstatus 2>/dev/null || true)"
+KYSEC_SWITCHED=0
 if command -v getstatus >/dev/null 2>&1; then
-  status_text="$(getstatus 2>/dev/null || true)"
+  status_text="$KYSEC_BEFORE"
   if echo "$status_text" | grep -q "KySec status: enabled" && ! echo "$status_text" | grep -qi softmode; then
     echo "==> KYSEC enabled，切换 softmode 以允许 libtool 子进程"
     sudo -n setstatus softmode || echo "警告：setstatus softmode 失败，Autotools 项目可能被拦截" >&2
+    KYSEC_SWITCHED=1
   fi
 fi
 
@@ -135,6 +138,11 @@ done
 if [ ${#FILES[@]} -gt 0 ]; then
   tar czf "$EVIDENCE" -C "$WORK" "${FILES[@]}"
   echo "证据包：$EVIDENCE（$(du -h "$EVIDENCE" | cut -f1)）"
+fi
+
+if [ "$KYSEC_SWITCHED" -eq 1 ]; then
+  echo "注意：本轮把 KYSEC 切到了 softmode（降低了执行控制）。结束后请按原状态恢复。" >&2
+  echo "运行前状态：$KYSEC_BEFORE" >&2
 fi
 
 if [ "$FAILED" -ne 0 ]; then

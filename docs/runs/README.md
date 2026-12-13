@@ -64,6 +64,9 @@ docs/runs/
 
 ## 门禁检查（归档前自检）
 
+v0.4 起画像按 `completeness_v2` 分组计分；决策日志在标准流程下也必须非空。
+
+
 ```bash
 python3 -c "import json; d=json.load(open('bootstrap/bootstrap.json')); assert d['ready'] is True"
 python3 -c "import json; d=json.load(open('min/software-profile.json')); assert d['completeness']['passed'] == 15"

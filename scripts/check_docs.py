@@ -3,7 +3,7 @@
 
 1. 文档里引用的仓库路径是否存在；
 2. 版本号是否三处一致（`__init__.py`、`pyproject.toml`、README）；
-3. 关键数字是否在报告、README、答辩稿中出现。
+3. README 与 STATUS 是否含当前事实数字、是否残留旧版本数字。
 
 用法：
     python scripts/check_docs.py
@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 from pathlib import Path
 
@@ -55,12 +56,10 @@ DOC_FILES = [
 ]
 PREFIXES = ("docs/", "scripts/", "skill/", "tests/", "src/adapt_agent/")
 RUNTIME_GENERATED = {"skill/install-report.json"}
-KEY_NUMBERS = {
-    "docs/复赛/适配报告.md": ["373", "125.1", "4,783,404", "15 / 15"],
-    "docs/复赛/统一镜像自测.md": ["373", "4,783,404", "15/15"],
-    "docs/复赛/答辩PPT.md": ["373", "125.1", "4.78", "0.065%"],
-    "README.md": ["373", "4.78", "15 / 15"],
-}
+# 当前事实来自 `docs/facts.json`（由 STATUS 与发布轮证据核对后维护）。
+# 不再把 v0.3 的数字写死成"必须出现"，否则改对文档反而会失败。
+FACTS_FILE = ROOT / "docs" / "facts.json"
+CURRENT_DOCS = ("README.md", "docs/STATUS.md")
 
 
 def docs() -> list[Path]:
@@ -108,17 +107,34 @@ def check_version(root: Path) -> list[str]:
 
 
 def check_numbers(root: Path) -> list[str]:
-    warnings: list[str] = []
-    for rel, tokens in KEY_NUMBERS.items():
+    """当前文档必须含现状数字、不得残留旧版本的数字；不通过会让检查失败。"""
+    if not FACTS_FILE.is_file():
+        return ["缺少 docs/facts.json，无法核对当前数字"]
+    facts = json.loads(FACTS_FILE.read_text(encoding="utf-8"))
+    required = [
+        facts["tool_version"],
+        facts["manifest_hash_prefix"],
+        facts["deb_size"],
+        facts["core_profile"],
+        facts["gui_profile"],
+        facts["adapters"],
+        facts["release_matrix"],
+    ]
+    problems: list[str] = []
+    for rel in CURRENT_DOCS:
         path = root / rel
         if not path.exists():
-            warnings.append("%s 不存在，无法核对数字" % rel)
+            problems.append("%s 不存在，无法核对数字" % rel)
             continue
         text = path.read_text(encoding="utf-8")
-        missing = [token for token in tokens if token not in text]
-        if missing:
-            warnings.append("%s 缺少关键数字：%s" % (rel, "、".join(missing)))
-    return warnings
+        for token in required:
+            if token not in text:
+                problems.append("%s 缺少当前数字：%s" % (rel, token))
+        if path.name == "README.md":
+            for stale in facts.get("forbidden_in_current_docs", []):
+                if stale in text:
+                    problems.append("%s 仍含过期数字：%s" % (rel, stale))
+    return problems
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -129,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
 
     path_problems = check_paths(root)
     version_problems = check_version(root)
-    warnings = check_numbers(root)
+    number_problems = check_numbers(root)
 
     if path_problems:
         print("引用路径不存在：")
@@ -139,14 +155,14 @@ def main(argv: list[str] | None = None) -> int:
         print("版本问题：")
         for item in version_problems:
             print("  - " + item)
-    if warnings:
-        print("数字提示：")
-        for item in warnings:
+    if number_problems:
+        print("数字与事实不一致：")
+        for item in number_problems:
             print("  - " + item)
 
-    if not path_problems and not version_problems and not warnings:
+    if not path_problems and not version_problems and not number_problems:
         print("文档检查通过")
-    return 0 if not path_problems and not version_problems else 1
+    return 0 if not (path_problems or version_problems or number_problems) else 1
 
 
 if __name__ == "__main__":

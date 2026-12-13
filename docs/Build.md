@@ -17,7 +17,7 @@
 
 | 项 | 要求 | 备注 |
 |---|---|---|
-| Python | ≥ 3.10 | 仅标准库即可运行；pytest 仅用于开发 |
+| Python | ≥ 3.8 | 仅标准库即可运行；pytest 仅用于开发 |
 | OS | Windows / Linux 均可 | 分析层跨平台；构建目标软件必须 Linux |
 | 依赖 | 无运行时第三方包 | 知识库为 JSON |
 
@@ -43,7 +43,7 @@ pip install -e . -i https://mirrors.aliyun.com/pypi/simple
 ### 1.3 测试
 
 ```bash
-python -m pytest              # 期望：全绿（2026-12-12：252 项）
+python -m pytest              # 期望：全绿（2026-12-12：280 项通过，1 项平台用例跳过）
 ```
 
 当前覆盖：CMake 解析（find_package / pkg_check_modules / find_library）、
@@ -67,6 +67,19 @@ bash run.sh --version
 
 
 ### 1.4 运行
+
+**复赛全链路（推荐）**：先准备环境门禁，再跑编译；一键命令会依次执行两步。
+
+```bash
+bash run.sh bootstrap --src <源码目录> --out <产物目录>/bootstrap --profile full
+bash run.sh all --src <源码目录> --out <产物目录> --yes --feature-mode full --jobs 2 --install-deb
+# 只重跑验证与报告（不重新编译）：
+bash run.sh verify --out <产物目录> --install-deb
+```
+
+`bootstrap` 未通过时 `all`/`adapt` 会拒绝启动。可用 `--engine` 兼容旧命令行，但它不再切换编排路径。
+
+**初赛分析模式（仍可用）**：
 
 ```bash
 adapt-agent analyze --src <源码目录> --out artifacts/<名字>
