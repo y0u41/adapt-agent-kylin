@@ -1,0 +1,115 @@
+# cmd: cmake -S /data/work/baseline/keepassxc-2.7.4 -B /data/work/adapt/kpxc/build -DCMAKE_INSTALL_PREFIX=/usr -G Ninja -DCMAKE_BUILD_TYPE=Release -DWITH_TESTS=OFF -DWITH_XC_DOCS=OFF -DWITH_XC_ALL=ON
+# cwd: /data/work/adapt-agent-v0.4-dev
+# started: 2026-12-12T12:32:18+08:00
+# timeout: 300s
+-- The C compiler identification is GNU 9.3.0
+-- The CXX compiler identification is GNU 9.3.0
+-- Check for working C compiler: /usr/bin/cc
+-- Check for working C compiler: /usr/bin/cc -- works
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Check for working CXX compiler: /usr/bin/c++
+-- Check for working CXX compiler: /usr/bin/c++ -- works
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found Git HEAD Revision: 
+
+-- Setting up build for KeePassXC v2.7.4-snapshot
+
+-- Found OpenMP_C: -fopenmp (found version "4.5") 
+-- Found OpenMP_CXX: -fopenmp (found version "4.5") 
+-- Found OpenMP: TRUE (found version "4.5")  
+-- Performing Test CC_HAS_Werror_format_security
+-- Performing Test CC_HAS_Werror_format_security - Success
+-- Performing Test CXX_HAS_Werror_format_security
+-- Performing Test CXX_HAS_Werror_format_security - Success
+-- Performing Test CC_HAS_Werror_implicit_function_declaration
+-- Performing Test CC_HAS_Werror_implicit_function_declaration - Success
+-- Performing Test CC_HAS_Wcast_align
+-- Performing Test CC_HAS_Wcast_align - Success
+-- Performing Test CXX_HAS_Wcast_align
+-- Performing Test CXX_HAS_Wcast_align - Success
+-- Performing Test CC_HAS_Qunused_arguments
+-- Performing Test CC_HAS_Qunused_arguments - Failed
+-- Performing Test CXX_HAS_Qunused_arguments
+-- Performing Test CXX_HAS_Qunused_arguments - Failed
+-- Performing Test CXX_HAS_fsized_deallocation
+-- Performing Test CXX_HAS_fsized_deallocation - Success
+-- Performing Test HAVE_DEALLOCATION_FUNCTIONS
+-- Performing Test HAVE_DEALLOCATION_FUNCTIONS - Success
+-- Found Botan2: /usr/lib/x86_64-linux-gnu/libbotan-2.so (found version "2.12.1") 
+-- Found ZLIB: /usr/lib/x86_64-linux-gnu/libz.so (found version "1.2.11") 
+-- Checking for module 'libpcsclite'
+--   Found libpcsclite, version 1.8.26
+-- Found PCSC: pcsclite  
+-- Performing Test HAVE_PR_SET_DUMPABLE
+-- Performing Test HAVE_PR_SET_DUMPABLE - Success
+-- Performing Test HAVE_MALLOC_H
+-- Performing Test HAVE_MALLOC_H - Success
+-- Performing Test HAVE_MALLOC_USABLE_SIZE
+-- Performing Test HAVE_MALLOC_USABLE_SIZE - Success
+-- Performing Test HAVE_RLIMIT_CORE
+-- Performing Test HAVE_RLIMIT_CORE - Success
+-- Found X11: /usr/include  found components: Xi XTest 
+-- Looking for XOpenDisplay in /usr/lib/x86_64-linux-gnu/libX11.so;/usr/lib/x86_64-linux-gnu/libXext.so
+-- Looking for XOpenDisplay in /usr/lib/x86_64-linux-gnu/libX11.so;/usr/lib/x86_64-linux-gnu/libXext.so - found
+-- Looking for gethostbyname
+-- Looking for gethostbyname - found
+-- Looking for connect
+-- Looking for connect - found
+-- Looking for remove
+-- Looking for remove - found
+-- Looking for shmat
+-- Looking for shmat - found
+-- Found Readline: /usr/include  
+-- Found QREncode: /usr/lib/x86_64-linux-gnu/libqrencode.so  
+-- Found Minizip: /usr/lib/x86_64-linux-gnu/libminizip.so  
+-- Looking for pthread.h
+-- Looking for pthread.h - found
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Including translations...
+
+-- Enabled features:
+ * Auto-Type, Automatic password typing
+ * Networking, Compile KeePassXC with network access code (e.g. for downloading website icons)
+ * KeePassXC-Browser, Browser integration with KeePassXC-Browser
+ * SSHAgent, SSH agent integration compatible with KeeAgent
+ * KeeShare, Sharing integration with KeeShare
+ * YubiKey, YubiKey HMAC-SHA1 challenge-response
+ * UpdateCheck, Automatic update checking
+ * FdoSecrets, Implement freedesktop.org Secret Storage Spec server side API.
+
+-- Disabled features:
+
+-- Configuring done
+CMake Warning (dev) in src/CMakeLists.txt:
+  Policy CMP0071 is not set: Let AUTOMOC and AUTOUIC process GENERATED files.
+  Run "cmake --help-policy CMP0071" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+
+  For compatibility, CMake is excluding the GENERATED source file(s):
+
+    "/home/yu/work/adapt/kpxc/build/src/mainwindowadaptor.cpp"
+    "/home/yu/work/adapt/kpxc/build/src/mainwindowadaptor.h"
+
+  from processing by AUTOMOC and AUTOUIC.  If any of the files should be
+  processed, set CMP0071 to NEW.  If any of the files should not be
+  processed, explicitly exclude them by setting the source file property
+  SKIP_AUTOGEN:
+
+    set_property(SOURCE file.h PROPERTY SKIP_AUTOGEN ON)
+
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- Generating done
+-- Build files have been written to: /home/yu/work/adapt/kpxc/build
+# exit: 0
+# timed_out: False
+# duration: 1.586s
+# finished: 2026-12-12T12:32:20+08:00

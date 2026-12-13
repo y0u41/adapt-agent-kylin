@@ -1,0 +1,49 @@
+# cmd: cmake --build /data/work/adapt/release/zlib/build --parallel 2
+# cwd: /data/work/adapt-agent-v0.4-dev
+# started: 2026-12-12T13:52:12+08:00
+# timeout: 7200s
+[1/41] Building C object CMakeFiles/minigzip.dir/test/minigzip.c.o
+[2/41] Building C object CMakeFiles/example64.dir/test/example.c.o
+[3/41] Building C object CMakeFiles/zlibstatic.dir/adler32.c.o
+[4/41] Building C object CMakeFiles/example.dir/test/example.c.o
+[5/41] Building C object CMakeFiles/zlibstatic.dir/compress.c.o
+[6/41] Building C object CMakeFiles/zlibstatic.dir/crc32.c.o
+[7/41] Building C object CMakeFiles/zlibstatic.dir/gzclose.c.o
+[8/41] Building C object CMakeFiles/zlibstatic.dir/gzlib.c.o
+[9/41] Building C object CMakeFiles/zlibstatic.dir/gzread.c.o
+[10/41] Building C object CMakeFiles/zlibstatic.dir/deflate.c.o
+[11/41] Building C object CMakeFiles/zlibstatic.dir/gzwrite.c.o
+[12/41] Building C object CMakeFiles/zlibstatic.dir/infback.c.o
+[13/41] Building C object CMakeFiles/zlibstatic.dir/inftrees.c.o
+[14/41] Building C object CMakeFiles/zlibstatic.dir/inflate.c.o
+[15/41] Building C object CMakeFiles/zlibstatic.dir/inffast.c.o
+[16/41] Building C object CMakeFiles/zlibstatic.dir/uncompr.c.o
+[17/41] Building C object CMakeFiles/zlibstatic.dir/zutil.c.o
+[18/41] Building C object CMakeFiles/minigzip64.dir/test/minigzip.c.o
+[19/41] Building C object CMakeFiles/zlibstatic.dir/trees.c.o
+[20/41] Building C object CMakeFiles/zlib.dir/adler32.c.o
+[21/41] Linking C static library libz.a
+[22/41] Building C object CMakeFiles/zlib.dir/compress.c.o
+[23/41] Building C object CMakeFiles/zlib.dir/crc32.c.o
+[24/41] Building C object CMakeFiles/zlib.dir/gzclose.c.o
+[25/41] Building C object CMakeFiles/zlib.dir/gzlib.c.o
+[26/41] Building C object CMakeFiles/zlib.dir/gzread.c.o
+[27/41] Building C object CMakeFiles/zlib.dir/deflate.c.o
+[28/41] Building C object CMakeFiles/zlib.dir/gzwrite.c.o
+[29/41] Building C object CMakeFiles/zlib.dir/infback.c.o
+[30/41] Building C object CMakeFiles/zlib.dir/inftrees.c.o
+[31/41] Building C object CMakeFiles/zlib.dir/inflate.c.o
+[32/41] Building C object CMakeFiles/zlib.dir/inffast.c.o
+[33/41] Building C object CMakeFiles/zlib.dir/uncompr.c.o
+[34/41] Building C object CMakeFiles/zlib.dir/zutil.c.o
+[35/41] Building C object CMakeFiles/zlib.dir/trees.c.o
+[36/41] Linking C shared library libz.so.1.3.1
+[37/41] Creating library symlink libz.so.1 libz.so
+[38/41] Linking C executable example64
+[39/41] Linking C executable minigzip
+[40/41] Linking C executable example
+[41/41] Linking C executable minigzip64
+# exit: 0
+# timed_out: False
+# duration: 1.534s
+# finished: 2026-12-12T13:52:14+08:00

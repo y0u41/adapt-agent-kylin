@@ -1,0 +1,277 @@
+# cmd: make -j2
+# cwd: /data/work/adapt/release/jq/build
+# started: 2026-12-12T13:51:30+08:00
+# timeout: 7200s
+mkdir -p src
+mkdir -p src
+  GEN      src/builtin.inc
+  GEN      src/config_opts.inc
+mkdir -p src
+  GEN      src/version.h
+make  all-recursive
+make[1]: 进入目录“/data/work/adapt/release/jq/build”
+Making all in modules/oniguruma
+make[2]: 进入目录“/data/work/adapt/release/jq/build/modules/oniguruma”
+Making all in src
+make[3]: 进入目录“/data/work/adapt/release/jq/build/modules/oniguruma/src”
+make  all-am
+make[4]: 进入目录“/data/work/adapt/release/jq/build/modules/oniguruma/src”
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT regparse.lo -MD -MP -MF .deps/regparse.Tpo -c -o regparse.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regparse.c
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT regcomp.lo -MD -MP -MF .deps/regcomp.Tpo -c -o regcomp.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regcomp.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regparse.lo -MD -MP -MF .deps/regparse.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regparse.c  -fPIC -DPIC -o .libs/regparse.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regcomp.lo -MD -MP -MF .deps/regcomp.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regcomp.c  -fPIC -DPIC -o .libs/regcomp.o
+/data/work/baseline/jq-1.7.1/modules/oniguruma/src/regcomp.c: In function ‘detect_can_be_slow’:
+/data/work/baseline/jq-1.7.1/modules/oniguruma/src/regcomp.c:8070:16: warning: ‘prev_heavy_element’ may be used uninitialized in this function [-Wmaybe-uninitialized]
+ 8070 |             if (prev_heavy_element == ct->heavy_element)
+      |                ^
+/data/work/baseline/jq-1.7.1/modules/oniguruma/src/regcomp.c: In function ‘compile_tree’:
+/data/work/baseline/jq-1.7.1/modules/oniguruma/src/regcomp.c:2220:34: warning: ‘mid3’ may be used uninitialized in this function [-Wmaybe-uninitialized]
+ 2220 |       COP(reg)->update_var.id    = mid3;
+/data/work/baseline/jq-1.7.1/modules/oniguruma/src/regcomp.c:2147:28: note: ‘mid3’ was declared here
+ 2147 |     MemNumType mid1, mid2, mid3;
+      |                            ^~~~
+/data/work/baseline/jq-1.7.1/modules/oniguruma/src/regcomp.c:2085:34: warning: ‘mid3’ may be used uninitialized in this function [-Wmaybe-uninitialized]
+ 2085 |       COP(reg)->update_var.id    = mid3;
+/data/work/baseline/jq-1.7.1/modules/oniguruma/src/regcomp.c:2008:28: note: ‘mid3’ was declared here
+ 2008 |     MemNumType mid1, mid2, mid3;
+      |                            ^~~~
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regcomp.lo -MD -MP -MF .deps/regcomp.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regcomp.c -o regcomp.o >/dev/null 2>&1
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regparse.lo -MD -MP -MF .deps/regparse.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regparse.c -o regparse.o >/dev/null 2>&1
+mv -f .deps/regcomp.Tpo .deps/regcomp.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT regexec.lo -MD -MP -MF .deps/regexec.Tpo -c -o regexec.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regexec.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regexec.lo -MD -MP -MF .deps/regexec.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regexec.c  -fPIC -DPIC -o .libs/regexec.o
+mv -f .deps/regparse.Tpo .deps/regparse.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT regenc.lo -MD -MP -MF .deps/regenc.Tpo -c -o regenc.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regenc.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regenc.lo -MD -MP -MF .deps/regenc.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regenc.c  -fPIC -DPIC -o .libs/regenc.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regenc.lo -MD -MP -MF .deps/regenc.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regenc.c -o regenc.o >/dev/null 2>&1
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regexec.lo -MD -MP -MF .deps/regexec.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regexec.c -o regexec.o >/dev/null 2>&1
+mv -f .deps/regenc.Tpo .deps/regenc.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT regerror.lo -MD -MP -MF .deps/regerror.Tpo -c -o regerror.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regerror.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regerror.lo -MD -MP -MF .deps/regerror.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regerror.c  -fPIC -DPIC -o .libs/regerror.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regerror.lo -MD -MP -MF .deps/regerror.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regerror.c -o regerror.o >/dev/null 2>&1
+mv -f .deps/regerror.Tpo .deps/regerror.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT regext.lo -MD -MP -MF .deps/regext.Tpo -c -o regext.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regext.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regext.lo -MD -MP -MF .deps/regext.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regext.c  -fPIC -DPIC -o .libs/regext.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regext.lo -MD -MP -MF .deps/regext.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regext.c -o regext.o >/dev/null 2>&1
+mv -f .deps/regext.Tpo .deps/regext.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT regsyntax.lo -MD -MP -MF .deps/regsyntax.Tpo -c -o regsyntax.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regsyntax.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regsyntax.lo -MD -MP -MF .deps/regsyntax.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regsyntax.c  -fPIC -DPIC -o .libs/regsyntax.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regsyntax.lo -MD -MP -MF .deps/regsyntax.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regsyntax.c -o regsyntax.o >/dev/null 2>&1
+mv -f .deps/regsyntax.Tpo .deps/regsyntax.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT regtrav.lo -MD -MP -MF .deps/regtrav.Tpo -c -o regtrav.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regtrav.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regtrav.lo -MD -MP -MF .deps/regtrav.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regtrav.c  -fPIC -DPIC -o .libs/regtrav.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regtrav.lo -MD -MP -MF .deps/regtrav.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regtrav.c -o regtrav.o >/dev/null 2>&1
+mv -f .deps/regtrav.Tpo .deps/regtrav.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT regversion.lo -MD -MP -MF .deps/regversion.Tpo -c -o regversion.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regversion.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regversion.lo -MD -MP -MF .deps/regversion.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regversion.c  -fPIC -DPIC -o .libs/regversion.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT regversion.lo -MD -MP -MF .deps/regversion.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/regversion.c -o regversion.o >/dev/null 2>&1
+mv -f .deps/regversion.Tpo .deps/regversion.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT st.lo -MD -MP -MF .deps/st.Tpo -c -o st.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/st.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT st.lo -MD -MP -MF .deps/st.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/st.c  -fPIC -DPIC -o .libs/st.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT st.lo -MD -MP -MF .deps/st.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/st.c -o st.o >/dev/null 2>&1
+mv -f .deps/st.Tpo .deps/st.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT reggnu.lo -MD -MP -MF .deps/reggnu.Tpo -c -o reggnu.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/reggnu.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT reggnu.lo -MD -MP -MF .deps/reggnu.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/reggnu.c  -fPIC -DPIC -o .libs/reggnu.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT reggnu.lo -MD -MP -MF .deps/reggnu.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/reggnu.c -o reggnu.o >/dev/null 2>&1
+mv -f .deps/reggnu.Tpo .deps/reggnu.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT unicode.lo -MD -MP -MF .deps/unicode.Tpo -c -o unicode.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/unicode.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT unicode.lo -MD -MP -MF .deps/unicode.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/unicode.c  -fPIC -DPIC -o .libs/unicode.o
+mv -f .deps/regexec.Tpo .deps/regexec.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT unicode_unfold_key.lo -MD -MP -MF .deps/unicode_unfold_key.Tpo -c -o unicode_unfold_key.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/unicode_unfold_key.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT unicode_unfold_key.lo -MD -MP -MF .deps/unicode_unfold_key.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/unicode_unfold_key.c  -fPIC -DPIC -o .libs/unicode_unfold_key.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT unicode_unfold_key.lo -MD -MP -MF .deps/unicode_unfold_key.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/unicode_unfold_key.c -o unicode_unfold_key.o >/dev/null 2>&1
+mv -f .deps/unicode_unfold_key.Tpo .deps/unicode_unfold_key.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT unicode_fold1_key.lo -MD -MP -MF .deps/unicode_fold1_key.Tpo -c -o unicode_fold1_key.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/unicode_fold1_key.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT unicode_fold1_key.lo -MD -MP -MF .deps/unicode_fold1_key.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/unicode_fold1_key.c  -fPIC -DPIC -o .libs/unicode_fold1_key.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT unicode_fold1_key.lo -MD -MP -MF .deps/unicode_fold1_key.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/unicode_fold1_key.c -o unicode_fold1_key.o >/dev/null 2>&1
+mv -f .deps/unicode_fold1_key.Tpo .deps/unicode_fold1_key.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT unicode_fold2_key.lo -MD -MP -MF .deps/unicode_fold2_key.Tpo -c -o unicode_fold2_key.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/unicode_fold2_key.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT unicode_fold2_key.lo -MD -MP -MF .deps/unicode_fold2_key.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/unicode_fold2_key.c  -fPIC -DPIC -o .libs/unicode_fold2_key.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT unicode_fold2_key.lo -MD -MP -MF .deps/unicode_fold2_key.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/unicode_fold2_key.c -o unicode_fold2_key.o >/dev/null 2>&1
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT unicode.lo -MD -MP -MF .deps/unicode.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/unicode.c -o unicode.o >/dev/null 2>&1
+mv -f .deps/unicode_fold2_key.Tpo .deps/unicode_fold2_key.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT unicode_fold3_key.lo -MD -MP -MF .deps/unicode_fold3_key.Tpo -c -o unicode_fold3_key.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/unicode_fold3_key.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT unicode_fold3_key.lo -MD -MP -MF .deps/unicode_fold3_key.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/unicode_fold3_key.c  -fPIC -DPIC -o .libs/unicode_fold3_key.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT unicode_fold3_key.lo -MD -MP -MF .deps/unicode_fold3_key.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/unicode_fold3_key.c -o unicode_fold3_key.o >/dev/null 2>&1
+mv -f .deps/unicode_fold3_key.Tpo .deps/unicode_fold3_key.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT ascii.lo -MD -MP -MF .deps/ascii.Tpo -c -o ascii.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/ascii.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT ascii.lo -MD -MP -MF .deps/ascii.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/ascii.c  -fPIC -DPIC -o .libs/ascii.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT ascii.lo -MD -MP -MF .deps/ascii.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/ascii.c -o ascii.o >/dev/null 2>&1
+mv -f .deps/ascii.Tpo .deps/ascii.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT utf8.lo -MD -MP -MF .deps/utf8.Tpo -c -o utf8.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/utf8.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT utf8.lo -MD -MP -MF .deps/utf8.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/utf8.c  -fPIC -DPIC -o .libs/utf8.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT utf8.lo -MD -MP -MF .deps/utf8.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/utf8.c -o utf8.o >/dev/null 2>&1
+mv -f .deps/utf8.Tpo .deps/utf8.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT utf16_be.lo -MD -MP -MF .deps/utf16_be.Tpo -c -o utf16_be.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/utf16_be.c
+mv -f .deps/unicode.Tpo .deps/unicode.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT utf16_le.lo -MD -MP -MF .deps/utf16_le.Tpo -c -o utf16_le.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/utf16_le.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT utf16_be.lo -MD -MP -MF .deps/utf16_be.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/utf16_be.c  -fPIC -DPIC -o .libs/utf16_be.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT utf16_le.lo -MD -MP -MF .deps/utf16_le.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/utf16_le.c  -fPIC -DPIC -o .libs/utf16_le.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT utf16_be.lo -MD -MP -MF .deps/utf16_be.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/utf16_be.c -o utf16_be.o >/dev/null 2>&1
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT utf16_le.lo -MD -MP -MF .deps/utf16_le.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/utf16_le.c -o utf16_le.o >/dev/null 2>&1
+mv -f .deps/utf16_be.Tpo .deps/utf16_be.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT utf32_be.lo -MD -MP -MF .deps/utf32_be.Tpo -c -o utf32_be.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/utf32_be.c
+mv -f .deps/utf16_le.Tpo .deps/utf16_le.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT utf32_le.lo -MD -MP -MF .deps/utf32_le.Tpo -c -o utf32_le.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/utf32_le.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT utf32_be.lo -MD -MP -MF .deps/utf32_be.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/utf32_be.c  -fPIC -DPIC -o .libs/utf32_be.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT utf32_le.lo -MD -MP -MF .deps/utf32_le.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/utf32_le.c  -fPIC -DPIC -o .libs/utf32_le.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT utf32_be.lo -MD -MP -MF .deps/utf32_be.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/utf32_be.c -o utf32_be.o >/dev/null 2>&1
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT utf32_le.lo -MD -MP -MF .deps/utf32_le.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/utf32_le.c -o utf32_le.o >/dev/null 2>&1
+mv -f .deps/utf32_be.Tpo .deps/utf32_be.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT euc_jp.lo -MD -MP -MF .deps/euc_jp.Tpo -c -o euc_jp.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/euc_jp.c
+mv -f .deps/utf32_le.Tpo .deps/utf32_le.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT euc_jp_prop.lo -MD -MP -MF .deps/euc_jp_prop.Tpo -c -o euc_jp_prop.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/euc_jp_prop.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT euc_jp.lo -MD -MP -MF .deps/euc_jp.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/euc_jp.c  -fPIC -DPIC -o .libs/euc_jp.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT euc_jp_prop.lo -MD -MP -MF .deps/euc_jp_prop.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/euc_jp_prop.c  -fPIC -DPIC -o .libs/euc_jp_prop.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT euc_jp_prop.lo -MD -MP -MF .deps/euc_jp_prop.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/euc_jp_prop.c -o euc_jp_prop.o >/dev/null 2>&1
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT euc_jp.lo -MD -MP -MF .deps/euc_jp.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/euc_jp.c -o euc_jp.o >/dev/null 2>&1
+mv -f .deps/euc_jp_prop.Tpo .deps/euc_jp_prop.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT sjis.lo -MD -MP -MF .deps/sjis.Tpo -c -o sjis.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/sjis.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT sjis.lo -MD -MP -MF .deps/sjis.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/sjis.c  -fPIC -DPIC -o .libs/sjis.o
+mv -f .deps/euc_jp.Tpo .deps/euc_jp.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT sjis_prop.lo -MD -MP -MF .deps/sjis_prop.Tpo -c -o sjis_prop.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/sjis_prop.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT sjis_prop.lo -MD -MP -MF .deps/sjis_prop.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/sjis_prop.c  -fPIC -DPIC -o .libs/sjis_prop.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT sjis.lo -MD -MP -MF .deps/sjis.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/sjis.c -o sjis.o >/dev/null 2>&1
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT sjis_prop.lo -MD -MP -MF .deps/sjis_prop.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/sjis_prop.c -o sjis_prop.o >/dev/null 2>&1
+mv -f .deps/sjis_prop.Tpo .deps/sjis_prop.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT iso8859_1.lo -MD -MP -MF .deps/iso8859_1.Tpo -c -o iso8859_1.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_1.c
+mv -f .deps/sjis.Tpo .deps/sjis.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT iso8859_2.lo -MD -MP -MF .deps/iso8859_2.Tpo -c -o iso8859_2.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_2.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_1.lo -MD -MP -MF .deps/iso8859_1.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_1.c  -fPIC -DPIC -o .libs/iso8859_1.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_2.lo -MD -MP -MF .deps/iso8859_2.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_2.c  -fPIC -DPIC -o .libs/iso8859_2.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_1.lo -MD -MP -MF .deps/iso8859_1.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_1.c -o iso8859_1.o >/dev/null 2>&1
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_2.lo -MD -MP -MF .deps/iso8859_2.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_2.c -o iso8859_2.o >/dev/null 2>&1
+mv -f .deps/iso8859_2.Tpo .deps/iso8859_2.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT iso8859_3.lo -MD -MP -MF .deps/iso8859_3.Tpo -c -o iso8859_3.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_3.c
+mv -f .deps/iso8859_1.Tpo .deps/iso8859_1.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT iso8859_4.lo -MD -MP -MF .deps/iso8859_4.Tpo -c -o iso8859_4.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_4.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_3.lo -MD -MP -MF .deps/iso8859_3.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_3.c  -fPIC -DPIC -o .libs/iso8859_3.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_4.lo -MD -MP -MF .deps/iso8859_4.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_4.c  -fPIC -DPIC -o .libs/iso8859_4.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_3.lo -MD -MP -MF .deps/iso8859_3.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_3.c -o iso8859_3.o >/dev/null 2>&1
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_4.lo -MD -MP -MF .deps/iso8859_4.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_4.c -o iso8859_4.o >/dev/null 2>&1
+mv -f .deps/iso8859_3.Tpo .deps/iso8859_3.Plo
+mv -f .deps/iso8859_4.Tpo .deps/iso8859_4.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT iso8859_5.lo -MD -MP -MF .deps/iso8859_5.Tpo -c -o iso8859_5.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_5.c
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT iso8859_6.lo -MD -MP -MF .deps/iso8859_6.Tpo -c -o iso8859_6.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_6.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_6.lo -MD -MP -MF .deps/iso8859_6.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_6.c  -fPIC -DPIC -o .libs/iso8859_6.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_5.lo -MD -MP -MF .deps/iso8859_5.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_5.c  -fPIC -DPIC -o .libs/iso8859_5.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_6.lo -MD -MP -MF .deps/iso8859_6.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_6.c -o iso8859_6.o >/dev/null 2>&1
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_5.lo -MD -MP -MF .deps/iso8859_5.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_5.c -o iso8859_5.o >/dev/null 2>&1
+mv -f .deps/iso8859_6.Tpo .deps/iso8859_6.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT iso8859_7.lo -MD -MP -MF .deps/iso8859_7.Tpo -c -o iso8859_7.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_7.c
+mv -f .deps/iso8859_5.Tpo .deps/iso8859_5.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT iso8859_8.lo -MD -MP -MF .deps/iso8859_8.Tpo -c -o iso8859_8.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_8.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_7.lo -MD -MP -MF .deps/iso8859_7.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_7.c  -fPIC -DPIC -o .libs/iso8859_7.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_8.lo -MD -MP -MF .deps/iso8859_8.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_8.c  -fPIC -DPIC -o .libs/iso8859_8.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_8.lo -MD -MP -MF .deps/iso8859_8.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_8.c -o iso8859_8.o >/dev/null 2>&1
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_7.lo -MD -MP -MF .deps/iso8859_7.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_7.c -o iso8859_7.o >/dev/null 2>&1
+mv -f .deps/iso8859_8.Tpo .deps/iso8859_8.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT iso8859_9.lo -MD -MP -MF .deps/iso8859_9.Tpo -c -o iso8859_9.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_9.c
+mv -f .deps/iso8859_7.Tpo .deps/iso8859_7.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT iso8859_10.lo -MD -MP -MF .deps/iso8859_10.Tpo -c -o iso8859_10.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_10.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_9.lo -MD -MP -MF .deps/iso8859_9.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_9.c  -fPIC -DPIC -o .libs/iso8859_9.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_10.lo -MD -MP -MF .deps/iso8859_10.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_10.c  -fPIC -DPIC -o .libs/iso8859_10.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_9.lo -MD -MP -MF .deps/iso8859_9.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_9.c -o iso8859_9.o >/dev/null 2>&1
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_10.lo -MD -MP -MF .deps/iso8859_10.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_10.c -o iso8859_10.o >/dev/null 2>&1
+mv -f .deps/iso8859_9.Tpo .deps/iso8859_9.Plo
+mv -f .deps/iso8859_10.Tpo .deps/iso8859_10.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT iso8859_11.lo -MD -MP -MF .deps/iso8859_11.Tpo -c -o iso8859_11.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_11.c
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT iso8859_13.lo -MD -MP -MF .deps/iso8859_13.Tpo -c -o iso8859_13.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_13.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_11.lo -MD -MP -MF .deps/iso8859_11.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_11.c  -fPIC -DPIC -o .libs/iso8859_11.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_13.lo -MD -MP -MF .deps/iso8859_13.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_13.c  -fPIC -DPIC -o .libs/iso8859_13.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_11.lo -MD -MP -MF .deps/iso8859_11.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_11.c -o iso8859_11.o >/dev/null 2>&1
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_13.lo -MD -MP -MF .deps/iso8859_13.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_13.c -o iso8859_13.o >/dev/null 2>&1
+mv -f .deps/iso8859_11.Tpo .deps/iso8859_11.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT iso8859_14.lo -MD -MP -MF .deps/iso8859_14.Tpo -c -o iso8859_14.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_14.c
+mv -f .deps/iso8859_13.Tpo .deps/iso8859_13.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT iso8859_15.lo -MD -MP -MF .deps/iso8859_15.Tpo -c -o iso8859_15.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_15.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_14.lo -MD -MP -MF .deps/iso8859_14.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_14.c  -fPIC -DPIC -o .libs/iso8859_14.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_15.lo -MD -MP -MF .deps/iso8859_15.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_15.c  -fPIC -DPIC -o .libs/iso8859_15.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_14.lo -MD -MP -MF .deps/iso8859_14.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_14.c -o iso8859_14.o >/dev/null 2>&1
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_15.lo -MD -MP -MF .deps/iso8859_15.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_15.c -o iso8859_15.o >/dev/null 2>&1
+mv -f .deps/iso8859_14.Tpo .deps/iso8859_14.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT iso8859_16.lo -MD -MP -MF .deps/iso8859_16.Tpo -c -o iso8859_16.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_16.c
+mv -f .deps/iso8859_15.Tpo .deps/iso8859_15.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT euc_tw.lo -MD -MP -MF .deps/euc_tw.Tpo -c -o euc_tw.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/euc_tw.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_16.lo -MD -MP -MF .deps/iso8859_16.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_16.c  -fPIC -DPIC -o .libs/iso8859_16.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT euc_tw.lo -MD -MP -MF .deps/euc_tw.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/euc_tw.c  -fPIC -DPIC -o .libs/euc_tw.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT iso8859_16.lo -MD -MP -MF .deps/iso8859_16.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/iso8859_16.c -o iso8859_16.o >/dev/null 2>&1
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT euc_tw.lo -MD -MP -MF .deps/euc_tw.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/euc_tw.c -o euc_tw.o >/dev/null 2>&1
+mv -f .deps/iso8859_16.Tpo .deps/iso8859_16.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT euc_kr.lo -MD -MP -MF .deps/euc_kr.Tpo -c -o euc_kr.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/euc_kr.c
+mv -f .deps/euc_tw.Tpo .deps/euc_tw.Plo
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT euc_kr.lo -MD -MP -MF .deps/euc_kr.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/euc_kr.c  -fPIC -DPIC -o .libs/euc_kr.o
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT big5.lo -MD -MP -MF .deps/big5.Tpo -c -o big5.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/big5.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT big5.lo -MD -MP -MF .deps/big5.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/big5.c  -fPIC -DPIC -o .libs/big5.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT euc_kr.lo -MD -MP -MF .deps/euc_kr.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/euc_kr.c -o euc_kr.o >/dev/null 2>&1
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT big5.lo -MD -MP -MF .deps/big5.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/big5.c -o big5.o >/dev/null 2>&1
+mv -f .deps/euc_kr.Tpo .deps/euc_kr.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT gb18030.lo -MD -MP -MF .deps/gb18030.Tpo -c -o gb18030.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/gb18030.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT gb18030.lo -MD -MP -MF .deps/gb18030.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/gb18030.c  -fPIC -DPIC -o .libs/gb18030.o
+mv -f .deps/big5.Tpo .deps/big5.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT koi8_r.lo -MD -MP -MF .deps/koi8_r.Tpo -c -o koi8_r.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/koi8_r.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT koi8_r.lo -MD -MP -MF .deps/koi8_r.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/koi8_r.c  -fPIC -DPIC -o .libs/koi8_r.o
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT koi8_r.lo -MD -MP -MF .deps/koi8_r.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/koi8_r.c -o koi8_r.o >/dev/null 2>&1
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT gb18030.lo -MD -MP -MF .deps/gb18030.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/gb18030.c -o gb18030.o >/dev/null 2>&1
+mv -f .deps/koi8_r.Tpo .deps/koi8_r.Plo
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT cp1251.lo -MD -MP -MF .deps/cp1251.Tpo -c -o cp1251.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/cp1251.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT cp1251.lo -MD -MP -MF .deps/cp1251.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/cp1251.c  -fPIC -DPIC -o .libs/cp1251.o
+mv -f .deps/gb18030.Tpo .deps/gb18030.Plo
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT cp1251.lo -MD -MP -MF .deps/cp1251.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/cp1251.c -o cp1251.o >/dev/null 2>&1
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src  -I/data/work/baseline/jq-1.7.1/modules/oniguruma  -Wall   -g -O2 -MT onig_init.lo -MD -MP -MF .deps/onig_init.Tpo -c -o onig_init.lo /data/work/baseline/jq-1.7.1/modules/oniguruma/src/onig_init.c
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT onig_init.lo -MD -MP -MF .deps/onig_init.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/onig_init.c  -fPIC -DPIC -o .libs/onig_init.o
+mv -f .deps/cp1251.Tpo .deps/cp1251.Plo
+libtool: compile:  gcc -DHAVE_CONFIG_H -I. -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -I/data/work/baseline/jq-1.7.1/modules/oniguruma -Wall -g -O2 -MT onig_init.lo -MD -MP -MF .deps/onig_init.Tpo -c /data/work/baseline/jq-1.7.1/modules/oniguruma/src/onig_init.c -o onig_init.o >/dev/null 2>&1
+mv -f .deps/onig_init.Tpo .deps/onig_init.Plo
+/bin/bash ../libtool  --tag=CC   --mode=link gcc -Wall   -g -O2  -version-info 8:0:3   -o libonig.la -rpath /usr/lib regparse.lo regcomp.lo regexec.lo regenc.lo regerror.lo regext.lo regsyntax.lo regtrav.lo regversion.lo st.lo reggnu.lo  unicode.lo unicode_unfold_key.lo unicode_fold1_key.lo unicode_fold2_key.lo unicode_fold3_key.lo ascii.lo utf8.lo utf16_be.lo utf16_le.lo utf32_be.lo utf32_le.lo euc_jp.lo euc_jp_prop.lo sjis.lo sjis_prop.lo iso8859_1.lo iso8859_2.lo iso8859_3.lo iso8859_4.lo iso8859_5.lo iso8859_6.lo iso8859_7.lo iso8859_8.lo iso8859_9.lo iso8859_10.lo iso8859_11.lo iso8859_13.lo iso8859_14.lo iso8859_15.lo iso8859_16.lo euc_tw.lo euc_kr.lo big5.lo gb18030.lo koi8_r.lo cp1251.lo onig_init.lo  
+libtool: link: gcc -shared  -fPIC -DPIC  .libs/regparse.o .libs/regcomp.o .libs/regexec.o .libs/regenc.o .libs/regerror.o .libs/regext.o .libs/regsyntax.o .libs/regtrav.o .libs/regversion.o .libs/st.o .libs/reggnu.o .libs/unicode.o .libs/unicode_unfold_key.o .libs/unicode_fold1_key.o .libs/unicode_fold2_key.o .libs/unicode_fold3_key.o .libs/ascii.o .libs/utf8.o .libs/utf16_be.o .libs/utf16_le.o .libs/utf32_be.o .libs/utf32_le.o .libs/euc_jp.o .libs/euc_jp_prop.o .libs/sjis.o .libs/sjis_prop.o .libs/iso8859_1.o .libs/iso8859_2.o .libs/iso8859_3.o .libs/iso8859_4.o .libs/iso8859_5.o .libs/iso8859_6.o .libs/iso8859_7.o .libs/iso8859_8.o .libs/iso8859_9.o .libs/iso8859_10.o .libs/iso8859_11.o .libs/iso8859_13.o .libs/iso8859_14.o .libs/iso8859_15.o .libs/iso8859_16.o .libs/euc_tw.o .libs/euc_kr.o .libs/big5.o .libs/gb18030.o .libs/koi8_r.o .libs/cp1251.o .libs/onig_init.o    -g -O2   -Wl,-soname -Wl,libonig.so.5 -o .libs/libonig.so.5.3.0
+libtool: link: (cd ".libs" && rm -f "libonig.so.5" && ln -s "libonig.so.5.3.0" "libonig.so.5")
+libtool: link: (cd ".libs" && rm -f "libonig.so" && ln -s "libonig.so.5.3.0" "libonig.so")
+libtool: link: ar cr .libs/libonig.a  regparse.o regcomp.o regexec.o regenc.o regerror.o regext.o regsyntax.o regtrav.o regversion.o st.o reggnu.o unicode.o unicode_unfold_key.o unicode_fold1_key.o unicode_fold2_key.o unicode_fold3_key.o ascii.o utf8.o utf16_be.o utf16_le.o utf32_be.o utf32_le.o euc_jp.o euc_jp_prop.o sjis.o sjis_prop.o iso8859_1.o iso8859_2.o iso8859_3.o iso8859_4.o iso8859_5.o iso8859_6.o iso8859_7.o iso8859_8.o iso8859_9.o iso8859_10.o iso8859_11.o iso8859_13.o iso8859_14.o iso8859_15.o iso8859_16.o euc_tw.o euc_kr.o big5.o gb18030.o koi8_r.o cp1251.o onig_init.o
+libtool: link: ranlib .libs/libonig.a
+libtool: link: ( cd ".libs" && rm -f "libonig.la" && ln -s "../libonig.la" "libonig.la" )
+make[4]: 离开目录“/data/work/adapt/release/jq/build/modules/oniguruma/src”
+make[3]: 离开目录“/data/work/adapt/release/jq/build/modules/oniguruma/src”
+Making all in test
+make[3]: 进入目录“/data/work/adapt/release/jq/build/modules/oniguruma/test”
+make[3]: 对“all”无需做任何事。
+make[3]: 离开目录“/data/work/adapt/release/jq/build/modules/oniguruma/test”
+Making all in sample
+make[3]: 进入目录“/data/work/adapt/release/jq/build/modules/oniguruma/sample”
+make[3]: 对“all”无需做任何事。
+make[3]: 离开目录“/data/work/adapt/release/jq/build/modules/oniguruma/sample”
+make[3]: 进入目录“/data/work/adapt/release/jq/build/modules/oniguruma”
+sed -e 's,[@]datadir[@],/usr/share,g' -e 's,[@]datarootdir[@],/usr/share,g' -e 's,[@]PACKAGE_VERSION[@],6.9.8,g' -e 's,[@]prefix[@],/usr,g' -e 's,[@]exec_prefix[@],/usr,g' -e 's,[@]libdir[@],/usr/lib,g' -e 's,[@]includedir[@],/usr/include,g' < /data/work/baseline/jq-1.7.1/modules/oniguruma/oniguruma.pc.in > oniguruma.pc
+make[3]: 离开目录“/data/work/adapt/release/jq/build/modules/oniguruma”
+make[2]: 离开目录“/data/work/adapt/release/jq/build/modules/oniguruma”
+make[2]: 进入目录“/data/work/adapt/release/jq/build”
+  CC       src/jv_dtoa_tsd.lo
+  CC       src/lexer.lo
+  CC       src/parser.lo
+  CC       src/main.o
+  CC       src/builtin.lo
+  CC       src/bytecode.lo
+  CC       src/compile.lo
+  CC       src/execute.lo
+  CC       src/jq_test.lo
+  CC       src/jv.lo
+  CC       src/jv_alloc.lo
+  CC       src/jv_aux.lo
+  CC       src/jv_dtoa.lo
+  CC       src/jv_file.lo
+  CC       src/jv_parse.lo
+  CC       src/jv_print.lo
+  CC       src/jv_unicode.lo
+  CC       src/linker.lo
+  CC       src/locfile.lo
+  CC       src/util.lo
+  CC       src/decNumber/decContext.lo
+  CC       src/decNumber/decNumber.lo
+  CCLD     libjq.la
+  CCLD     jq
+make[2]: 离开目录“/data/work/adapt/release/jq/build”
+make[1]: 离开目录“/data/work/adapt/release/jq/build”
+# exit: 0
+# timed_out: False
+# duration: 11.188s
+# finished: 2026-12-12T13:51:41+08:00

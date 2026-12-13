@@ -1,0 +1,34 @@
+# cmd: meson setup /data/work/adapt/release/mpd/build /data/work/baseline/libmpdclient-2.20 --prefix=/usr
+# cwd: /data/work/adapt-agent-v0.4-dev
+# started: 2026-12-12T13:51:52+08:00
+# timeout: 300s
+The Meson build system
+Version: 0.53.2
+Source dir: /data/work/baseline/libmpdclient-2.20
+Build dir: /data/work/adapt/release/mpd/build
+Build type: native build
+Project name: libmpdclient
+Project version: 2.20
+C compiler for the host machine: ccache cc (gcc 9.3.0 "cc (Kylin 9.3.0-10kylin5k0.5) 9.3.0")
+C linker for the host machine: cc ld.bfd 2.34
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Checking for function "strndup" : YES 
+Checking for function "getaddrinfo" : YES 
+Configuring config.h using configuration
+Configuring version.h using configuration
+Compiler for C supports arguments -Wno-deprecated-declarations -Wdeprecated-declarations: YES 
+Compiler for C supports arguments -Wmissing-prototypes: YES 
+Compiler for C supports arguments -Wshadow: YES 
+Compiler for C supports arguments -Wpointer-arith: YES 
+Compiler for C supports arguments -Wstrict-prototypes: YES 
+Compiler for C supports arguments -Wcast-qual: YES 
+Compiler for C supports arguments -Wwrite-strings: YES 
+Compiler for C supports link arguments -Wl,--version-script=/data/work/baseline/libmpdclient-2.20/libmpdclient.ld: YES 
+Build targets in project: 2
+
+Found ninja-1.10.0 at /usr/bin/ninja
+# exit: 0
+# timed_out: False
+# duration: 0.371s
+# finished: 2026-12-12T13:51:52+08:00

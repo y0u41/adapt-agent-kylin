@@ -23,7 +23,8 @@ def _make_tree(root: Path) -> None:
 
 def test_exclude_patterns():
     assert mb._is_excluded(Path("src/__pycache__/a.pyc"))
-    assert mb._is_excluded(Path("docs/runs/x/build.log"))
+    # 运行日志是证据的一部分，现在随提交包一起交付
+    assert not mb._is_excluded(Path("docs/runs/x/build.log"))
     assert mb._is_excluded(Path("docs/复赛/适配报告.docx"))
     assert not mb._is_excluded(Path("src/adapt_agent/cli.py"))
 

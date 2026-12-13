@@ -1,0 +1,9 @@
+# cmd: dpkg-deb --build --root-owner-group /data/work/adapt/mpd20/stage /data/work/adapt/mpd20/dist/libmpdclient_2.20-1kylin1_amd64.deb
+# cwd: /data/work/adapt-agent-v0.4-dev
+# started: 2026-12-11T22:24:13+08:00
+# timeout: 300s
+dpkg-deb: 正在 '/data/work/adapt/mpd20/dist/libmpdclient_2.20-1kylin1_amd64.deb' 中构建软件包 'libmpdclient'。
+# exit: 0
+# timed_out: False
+# duration: 0.117s
+# finished: 2026-12-11T22:24:13+08:00

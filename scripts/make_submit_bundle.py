@@ -78,7 +78,6 @@ EXCLUDE_PATTERNS = [
     "*.pyc",
     "*.pyo",
     ".pytest_cache",
-    "*.log",
     "*.tar.gz",
     "*.zip",
     "*.deb",

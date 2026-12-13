@@ -1,0 +1,13 @@
+# cmd: sudo -n dpkg -i /data/work/adapt/release/jq/dist/jq_1.7.1-1kylin1_amd64.deb
+# cwd: /data/work/adapt-agent-v0.4-dev
+# started: 2026-12-12T13:51:46+08:00
+# timeout: 300s
+(正在读取数据库 ... 系统当前共安装有 272877 个文件和目录。)
+准备解压 .../jq_1.7.1-1kylin1_amd64.deb  ...
+正在解压 jq (1.7.1-1kylin1) 并覆盖 (1.6-1kylin0.20.04.1+esm1) ...
+正在设置 jq (1.7.1-1kylin1) ...
+正在处理用于 man-db (2.9.1-1kylin0k1.0) 的触发器 ...
+# exit: 0
+# timed_out: False
+# duration: 5.223s
+# finished: 2026-12-12T13:51:52+08:00

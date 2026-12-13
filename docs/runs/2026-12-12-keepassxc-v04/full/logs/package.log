@@ -1,0 +1,9 @@
+# cmd: dpkg-deb --build --root-owner-group /data/work/adapt/kpxc/stage /data/work/adapt/kpxc/dist/keepassxc_2.7.4-1kylin1_amd64.deb
+# cwd: /data/work/adapt-agent-v0.4-dev
+# started: 2026-12-12T12:34:27+08:00
+# timeout: 300s
+dpkg-deb: 正在 '/data/work/adapt/kpxc/dist/keepassxc_2.7.4-1kylin1_amd64.deb' 中构建软件包 'keepassxc'。
+# exit: 0
+# timed_out: False
+# duration: 5.184s
+# finished: 2026-12-12T12:34:33+08:00

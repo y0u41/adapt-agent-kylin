@@ -1,0 +1,69 @@
+# cmd: ninja -C /data/work/adapt/release/mpd/build -j 2
+# cwd: /data/work/adapt-agent-v0.4-dev
+# started: 2026-12-12T13:51:52+08:00
+# timeout: 7200s
+ninja: Entering directory `/data/work/adapt/release/mpd/build'
+[1/60] Compiling C object 'mpdclient@sha/src_async.c.o'.
+[2/60] Compiling C object 'mpdclient@sha/src_audio_format.c.o'.
+[3/60] Compiling C object 'mpdclient@sha/src_ierror.c.o'.
+[4/60] Compiling C object 'mpdclient@sha/src_capabilities.c.o'.
+[5/60] Compiling C object 'mpdclient@sha/src_resolver.c.o'.
+[6/60] Compiling C object 'mpdclient@sha/src_database.c.o'.
+[7/60] Compiling C object 'mpdclient@sha/src_connection.c.o'.
+[8/60] Compiling C object 'mpdclient@sha/src_directory.c.o'.
+[9/60] Compiling C object 'mpdclient@sha/src_rdirectory.c.o'.
+[10/60] Compiling C object 'mpdclient@sha/src_error.c.o'.
+[11/60] Compiling C object 'mpdclient@sha/src_fd_util.c.o'.
+[12/60] Compiling C object 'mpdclient@sha/src_fingerprint.c.o'.
+[13/60] Compiling C object 'mpdclient@sha/src_output.c.o'.
+[14/60] Compiling C object 'mpdclient@sha/src_coutput.c.o'.
+[15/60] Compiling C object 'mpdclient@sha/src_entity.c.o'.
+[16/60] Compiling C object 'mpdclient@sha/src_idle.c.o'.
+[17/60] Compiling C object 'mpdclient@sha/src_iso8601.c.o'.
+[18/60] Compiling C object 'mpdclient@sha/src_list.c.o'.
+[19/60] Compiling C object 'mpdclient@sha/src_mixer.c.o'.
+[20/60] Compiling C object 'mpdclient@sha/src_kvlist.c.o'.
+[21/60] Compiling C object 'mpdclient@sha/src_mount.c.o'.
+[22/60] Compiling C object 'mpdclient@sha/src_cmount.c.o'.
+[23/60] Compiling C object 'mpdclient@sha/src_neighbor.c.o'.
+[24/60] Compiling C object 'mpdclient@sha/src_cneighbor.c.o'.
+[25/60] Compiling C object 'mpdclient@sha/src_parser.c.o'.
+[26/60] Compiling C object 'mpdclient@sha/src_password.c.o'.
+[27/60] Compiling C object 'mpdclient@sha/src_player.c.o'.
+[28/60] Compiling C object 'mpdclient@sha/src_playlist.c.o'.
+[29/60] Compiling C object 'mpdclient@sha/src_rplaylist.c.o'.
+[30/60] Compiling C object 'mpdclient@sha/src_cplaylist.c.o'.
+[31/60] Compiling C object 'mpdclient@sha/src_queue.c.o'.
+[32/60] Compiling C object 'mpdclient@sha/src_quote.c.o'.
+[33/60] Compiling C object 'mpdclient@sha/src_recv.c.o'.
+[34/60] Compiling C object 'mpdclient@sha/src_replay_gain.c.o'.
+[35/60] Compiling C object 'mpdclient@sha/src_response.c.o'.
+[36/60] Compiling C object 'mpdclient@sha/src_run.c.o'.
+[37/60] Compiling C object 'mpdclient@sha/src_search.c.o'.
+[38/60] Compiling C object 'mpdclient@sha/src_send.c.o'.
+[39/60] Compiling C object 'mpdclient@sha/src_socket.c.o'.
+[40/60] Compiling C object 'mpdclient@sha/src_song.c.o'.
+[41/60] Compiling C object 'mpdclient@sha/src_status.c.o'.
+[42/60] Compiling C object 'mpdclient@sha/src_cstatus.c.o'.
+[43/60] Compiling C object 'mpdclient@sha/src_stats.c.o'.
+[44/60] Compiling C object 'mpdclient@sha/src_cstats.c.o'.
+[45/60] Compiling C object 'mpdclient@sha/src_sync.c.o'.
+[46/60] Compiling C object 'mpdclient@sha/src_tag.c.o'.
+[47/60] Compiling C object 'mpdclient@sha/src_sticker.c.o'.
+[48/60] Compiling C object 'mpdclient@sha/src_settings.c.o'.
+[49/60] Compiling C object 'mpdclient@sha/src_message.c.o'.
+[50/60] Compiling C object 'mpdclient@sha/src_cmessage.c.o'.
+[51/60] Compiling C object 'mpdclient@sha/src_partition.c.o'.
+[52/60] Compiling C object 'mpdclient@sha/src_cpartition.c.o'.
+[53/60] Compiling C object 'mpdclient@sha/src_binary.c.o'.
+[54/60] Compiling C object 'mpdclient@sha/src_albumart.c.o'.
+[55/60] Compiling C object 'mpdclient@sha/src_readpicture.c.o'.
+[56/60] Compiling C object 'mpdclient@sha/src_position.c.o'.
+[57/60] Compiling C object 'example@exe/src_example.c.o'.
+[58/60] Linking target libmpdclient.so.2.20.
+[59/60] Generating symbol file 'mpdclient@sha/libmpdclient.so.2.20.symbols'.
+[60/60] Linking target example.
+# exit: 0
+# timed_out: False
+# duration: 0.421s
+# finished: 2026-12-12T13:51:53+08:00

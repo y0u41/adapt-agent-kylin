@@ -1,0 +1,60 @@
+# cmd: meson install -C /data/work/adapt/release/mpd/build
+# cwd: /data/work/adapt-agent-v0.4-dev
+# started: 2026-12-12T13:51:53+08:00
+# timeout: 300s
+ninja: Entering directory `/data/work/adapt/release/mpd/build'
+ninja: no work to do.
+Installing libmpdclient.so.2.20 to /data/work/adapt/release/mpd/stage/usr/lib/x86_64-linux-gnu
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/async.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/audio_format.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/client.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/capabilities.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/compiler.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/connection.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/database.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/directory.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/entity.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/error.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/fingerprint.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/idle.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/list.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/mixer.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/mount.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/neighbor.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/parser.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/partition.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/password.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/player.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/playlist.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/position.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/protocol.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/queue.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/recv.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/replay_gain.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/response.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/send.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/status.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/stats.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/tag.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/output.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/pair.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/search.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/socket.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/song.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/sticker.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/settings.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/message.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/binary.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/albumart.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/include/mpd/readpicture.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/adapt/release/mpd/build/version.h to /data/work/adapt/release/mpd/stage/usr/include/mpd
+Installing /data/work/baseline/libmpdclient-2.20/AUTHORS to /data/work/adapt/release/mpd/stage/usr/share/doc/libmpdclient
+Installing /data/work/baseline/libmpdclient-2.20/COPYING to /data/work/adapt/release/mpd/stage/usr/share/doc/libmpdclient
+Installing /data/work/baseline/libmpdclient-2.20/NEWS to /data/work/adapt/release/mpd/stage/usr/share/doc/libmpdclient
+Installing /data/work/baseline/libmpdclient-2.20/README.rst to /data/work/adapt/release/mpd/stage/usr/share/doc/libmpdclient
+Installing /data/work/baseline/libmpdclient-2.20/vapi/libmpdclient.vapi to /data/work/adapt/release/mpd/stage/usr/share/vala/vapi
+Installing /data/work/adapt/release/mpd/build/meson-private/libmpdclient.pc to /data/work/adapt/release/mpd/stage/usr/lib/x86_64-linux-gnu/pkgconfig
+# exit: 0
+# timed_out: False
+# duration: 0.119s
+# finished: 2026-12-12T13:51:53+08:00

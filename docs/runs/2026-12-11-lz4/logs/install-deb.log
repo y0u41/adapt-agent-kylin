@@ -1,0 +1,13 @@
+# cmd: sudo -n dpkg -i /data/work/adapt/lz4/dist/lz4_1.9.4-1kylin1_amd64.deb
+# cwd: /data/work/adapt-agent-v0.4-dev
+# started: 2026-12-11T22:24:26+08:00
+# timeout: 300s
+(正在读取数据库 ... 系统当前共安装有 272877 个文件和目录。)
+准备解压 .../lz4_1.9.4-1kylin1_amd64.deb  ...
+正在解压 lz4 (1.9.4-1kylin1) 并覆盖 (1.9.4-1kylin1) ...
+正在设置 lz4 (1.9.4-1kylin1) ...
+正在处理用于 man-db (2.9.1-1kylin0k1.0) 的触发器 ...
+# exit: 0
+# timed_out: False
+# duration: 1.63s
+# finished: 2026-12-11T22:24:28+08:00

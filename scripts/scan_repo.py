@@ -27,7 +27,7 @@ SKIP_DIRS = {
     ".git", ".pytest_cache", "__pycache__", "dist", "artifacts", "sources",
     "原始截图", "node_modules", ".venv", "venv",
 }
-TEXT_SUFFIXES = {".py", ".md", ".sh", ".json", ".jsonl", ".toml", ".txt", ".yml", ".yaml", ".ps1", ".cfg", ".ini"}
+TEXT_SUFFIXES = {".py", ".md", ".sh", ".json", ".jsonl", ".toml", ".txt", ".yml", ".yaml", ".ps1", ".cfg", ".ini", ".log"}
 ARCHIVE_SUFFIXES = {".docx", ".pptx", ".xlsx"}
 
 

@@ -6,16 +6,15 @@ __pycache__/
 venv/
 *.egg-info/
 
-# 产物与证据（体积大，按需归档）
+# 产物与证据（体积大，按需归档）；docs/runs 下的运行日志作为证据入库
 artifacts/
 *.iso
-logs/
+/logs/
 docs/min/
 docs/full/
 docs/runs/**/build/
 docs/runs/**/stage/
 docs/runs/**/dist/
-docs/runs/**/logs/
 # 证据包压解后即删；不要把它们本身提交进仓库
 docs/runs/*.tar.gz
 docs/runs/**/*.tar.gz

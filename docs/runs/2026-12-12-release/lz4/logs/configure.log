@@ -1,0 +1,14 @@
+# cmd: make --version
+# cwd: /data/work/adapt-agent-v0.4-dev
+# started: 2026-12-12T13:52:06+08:00
+# timeout: 60s
+GNU Make 4.2.1
+为 x86_64-pc-linux-gnu 编译
+Copyright (C) 1988-2016 Free Software Foundation, Inc.
+许可证：GPLv3+：GNU 通用公共许可证第 3 版或更新版本<http://gnu.org/licenses/gpl.html>。
+本软件是自由软件：您可以自由修改和重新发布它。
+在法律允许的范围内没有其他保证。
+# exit: 0
+# timed_out: False
+# duration: 0.003s
+# finished: 2026-12-12T13:52:06+08:00
