@@ -418,9 +418,9 @@ def build(prs) -> None:
     _text(
         slide, 6.95, 3.9, 5.6, 2.1,
         [
-            ("外发只有 Tier-1：", {"size": 13, "bold": True, "color": DARK}),
-            ("错误类别、包名、文件名、行号、选项名。", {"size": 12, "color": GREY}),
-            ("不发源码，不发原始日志，不发绝对路径。", {"size": 12, "color": GREY}),
+            ("外发：结构化字段 + 脱敏短片段（≤10 行）：", {"size": 13, "bold": True, "color": DARK}),
+            ("错误类别、包名、文件名、行号、选项名，以及经过路径/URL/token 替换的编译器错误行。", {"size": 12, "color": GREY}),
+            ("不发源码文件、完整日志、绝对路径；默认 ADAPT_LLM=off。", {"size": 12, "color": GREY}),
             ("每次调用写 audit/llm-calls.jsonl，脱敏命中写 redaction-report.json。", {"size": 12, "color": GREY}),
         ],
         size=12, spacing=1.3,
@@ -439,7 +439,7 @@ def build(prs) -> None:
         "模型只出现在两个位置：规划评审和错误诊断。它输出结构化 JSON，不执行任何命令。"
         "执行由 Fixer 做：动作必须在白名单里，包名必须过知识库和 apt 校验，对不上就升级，不猜。"
         "这是场景 B 的实测：删掉 minizip 开发包，模型判 E1、置信度 0.92、两秒返回，"
-        "装包后重新编译，画像还是 15 项。外发只有 Tier-1 字段，源码和原始日志都不出去。",
+        "装包后重新编译，画像还是 15 项。外发只有结构化字段和脱敏短片段，源码文件和完整日志都不出去。",
     )
 
     # 6. 结果

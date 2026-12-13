@@ -9,13 +9,12 @@
 from __future__ import annotations
 
 import re
-import shutil
 import tempfile
 from dataclasses import asdict, dataclass, field
 from functools import partial
 from pathlib import Path
 
-from .files import read_text, sha256_file
+from .files import read_text
 from .runner import CommandResult, CommandRunner, run_capture, which
 
 _run_capture = partial(run_capture, timeout=60)

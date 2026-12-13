@@ -6,7 +6,7 @@ import json
 import time
 from typing import TYPE_CHECKING
 
-from ..apt import installed_packages, sudo_ok
+from ..apt import sudo_ok
 from ..differ import build_decisions, diff, dump_decisions, dump_diff
 from ..planner import apply_llm_review, build_plan, dump_plan
 from ..prober import dump_env, probe

@@ -13,9 +13,9 @@ class AutotoolsAdapter(BuildAdapter):
     display_name = "Autotools"
 
     def detect(self, src: Path) -> bool:
-        return (src / "configure").is_file() or (src / "configure.ac").is_file() or (
-            src / "Makefile.am"
-        ).is_file()
+        # 只接管已经生成好 configure 的发布包。只有 configure.ac / Makefile.am
+        # 的源码需要 autoreconf，本工具不代跑，按"不支持"上报，避免执行必然失败的 ./configure。
+        return (src / "configure").is_file()
 
     def required_tools(self) -> tuple[str, ...]:
         return ("make", "gcc", "g++", "pkg-config", "bash")

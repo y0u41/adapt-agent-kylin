@@ -122,7 +122,13 @@ def test_report_keeps_qt_row_for_gui(tmp_path):
     import json
 
     (tmp_path / "software-profile.json").write_text(
-        json.dumps({"identity": {"name": "app", "version": "1.0"}}), encoding="utf-8"
+        json.dumps(
+            {
+                "identity": {"name": "app", "version": "1.0"},
+                "completeness_v2": {"gui": {"applicable": True}},
+            }
+        ),
+        encoding="utf-8",
     )
     (tmp_path / "state.json").write_text(
         json.dumps({"src": "/src/app", "phases": {}}), encoding="utf-8"
@@ -139,3 +145,56 @@ def test_report_keeps_qt_row_for_gui(tmp_path):
     assert "Qt5Core" in text
     assert "CMake 参数" in text
     assert "构建参数" not in text
+
+
+def test_report_uses_arch_from_state_when_snapshot_lacks_it(tmp_path):
+    import json
+
+    (tmp_path / "state.json").write_text(
+        json.dumps(
+            {
+                "src": "/src/app",
+                "phases": {},
+                "environment": {"os_release": "Kylin V10 SP1", "arch": "x86_64"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "env-snapshot.json").write_text(
+        json.dumps({"platform": "linux"}), encoding="utf-8"
+    )
+    (tmp_path / "plan.json").write_text(
+        json.dumps({"build_system": "cmake"}), encoding="utf-8"
+    )
+
+    text = render_adapt_report(tmp_path)
+
+    assert "| 架构 | x86_64 |" in text
+    assert "| 架构 | linux |" not in text
+
+
+def test_report_omits_qt_row_for_cli_even_when_qt_installed(tmp_path):
+    import json
+
+    (tmp_path / "software-profile.json").write_text(
+        json.dumps(
+            {
+                "identity": {"name": "jq", "version": "1.7.1"},
+                "completeness_v2": {"gui": {"applicable": False}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "state.json").write_text(
+        json.dumps({"src": "/src/jq", "phases": {}}), encoding="utf-8"
+    )
+    (tmp_path / "env-snapshot.json").write_text(
+        json.dumps({"pkg_config": {"Qt5Core": "5.12.12"}}), encoding="utf-8"
+    )
+    (tmp_path / "plan.json").write_text(
+        json.dumps({"build_system": "autotools"}), encoding="utf-8"
+    )
+
+    text = render_adapt_report(tmp_path)
+
+    assert "Qt5Core" not in text

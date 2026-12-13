@@ -18,8 +18,7 @@ from ..buildsystems import BuildAdapter, detect_build_system, supported_text
 from .. import verify_env
 from ..env_manifest import load_manifest, validate_manifest
 from ..runner import which
-from ..sysinfo import arch, disk_free_gb, disk_total_gb, kernel, mem_total_gb, os_release_text, swap_total_gb
-from ..verify_env import verify
+from ..sysinfo import arch, disk_free_gb, disk_total_gb, kernel, mem_total_gb, os_release_text
 
 if TYPE_CHECKING:
     from ..pipeline import AdaptPipeline

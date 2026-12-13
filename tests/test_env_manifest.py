@@ -48,6 +48,23 @@ def test_manifest_contains_core_and_hidden_packages(tmp_path):
     assert manifest["audit"]["includes"]
 
 
+def test_thirdparty_without_ykcore_does_not_break_manifest(tmp_path):
+    """KeePassXC 的真实布局：有 src/thirdparty，但没有 src/ykcore。
+
+    旧实现把 `hidden_packages.setdefault(libusb...)` 写在了 if 之外，
+    这种布局会让 bootstrap 直接抛 UnboundLocalError。
+    """
+    src = _make_repo(tmp_path)
+    third = src / "src" / "thirdparty"
+    third.mkdir(parents=True)
+    (third / "helper.c").write_text("int helper(void);\n", encoding="utf-8")
+
+    manifest = build_manifest(src)
+
+    assert manifest["audit"]["thirdparty"]
+    assert not validate_manifest(manifest)
+
+
 def test_manifest_roundtrip_and_tamper_detection(tmp_path):
     src = _make_repo(tmp_path)
     manifest = build_manifest(src)

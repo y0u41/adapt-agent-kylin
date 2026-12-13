@@ -182,6 +182,40 @@ def _escalate_fix(pipe: "AdaptPipeline", phase: str, diagnosis, path, jobs: int)
     return "escalate", jobs
 
 
+def _apply_option_fix(pipe: "AdaptPipeline", phase: str, fix, data: dict, path) -> str:
+    """CMake 选项类修复；对 Make/Meson/Autotools 无意义时直接转人工。"""
+    assert pipe.plan is not None
+    build_system = pipe.plan.build_system or (
+        getattr(pipe.profile, "build_system", "") if pipe.profile else ""
+    )
+    if build_system != "cmake":
+        # 改 CMake 选项对当前构建系统没有任何作用；记为升级而不是"修复成功"，
+        # 避免在重试上限内空转。
+        pipe.record_decision(
+            "escalate",
+            phase,
+            "模型建议修改 CMake 选项，但当前构建系统是 %s" % (build_system or "未知"),
+            "该动作对本项目无效；请人工确认后处理",
+            result="escalated",
+            phase="diagnose",
+            evidence=str(path),
+        )
+        return "escalate"
+    apply_plan(pipe.plan, fix, data.get("root_cause", ""))
+    dump_plan(pipe.plan, pipe.out / "plan.json")
+    target = fix.option if fix.kind == "cmake" else "%s=OFF" % fix.feature
+    pipe.record_decision(
+        "set_cmake_option",
+        target,
+        data.get("root_cause", ""),
+        "重新 configure",
+        result="ok",
+        phase="diagnose",
+        evidence=str(path),
+    )
+    return "configure"
+
+
 def diagnose_and_fix(pipe: "AdaptPipeline", phase: str, result, paths, jobs: int):
     """失败后调用 Diagnoser + Fixer；返回 (下一步, jobs)。下一步：configure/build/escalate/None。"""
     client, audit, _ = pipe.get_llm()
@@ -221,20 +255,7 @@ def diagnose_and_fix(pipe: "AdaptPipeline", phase: str, result, paths, jobs: int
         )
         return ("configure" if ok else "escalate"), jobs
     if fix.kind in {"cmake", "disable"}:
-        assert pipe.plan is not None
-        apply_plan(pipe.plan, fix, data.get("root_cause", ""))
-        dump_plan(pipe.plan, pipe.out / "plan.json")
-        target = fix.option if fix.kind == "cmake" else "%s=OFF" % fix.feature
-        pipe.record_decision(
-            "set_cmake_option",
-            target,
-            data.get("root_cause", ""),
-            "重新 configure",
-            result="ok",
-            phase="diagnose",
-            evidence=str(path),
-        )
-        return "configure", jobs
+        return _apply_option_fix(pipe, phase, fix, data, path), jobs
     if fix.kind == "jobs":
         pipe.record_decision(
             "lower_parallelism",

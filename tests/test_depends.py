@@ -28,7 +28,7 @@ class Responses:
 
 
 def test_shlibdeps_result_is_logged_and_accepted(tmp_path, monkeypatch):
-    binary = _binary(tmp_path)
+    _binary(tmp_path)
     libc = tmp_path / "libc.so.6"
     libc.write_bytes(b"")
     responses = Responses(
@@ -58,7 +58,7 @@ def test_shlibdeps_result_is_logged_and_accepted(tmp_path, monkeypatch):
 
 
 def test_fallback_is_recorded_and_can_pass_when_complete(tmp_path, monkeypatch):
-    binary = _binary(tmp_path)
+    _binary(tmp_path)
     libc = tmp_path / "libc.so.6"
     libc.write_bytes(b"")
     ldd_text = "\tlibc.so.6 => %s (0x1)\n" % libc
@@ -89,7 +89,7 @@ def test_fallback_is_recorded_and_can_pass_when_complete(tmp_path, monkeypatch):
 
 def test_incomplete_fallback_is_rejected(tmp_path, monkeypatch):
     """发布轮事故：ldd 只列出 libc，NEEDED 里还有 Qt5。必须报错而不是产出半成品包。"""
-    binary = _binary(tmp_path)
+    _binary(tmp_path)
     libc = tmp_path / "libc.so.6"
     libc.write_bytes(b"")
     responses = Responses(
@@ -125,7 +125,7 @@ def test_incomplete_fallback_is_rejected(tmp_path, monkeypatch):
 
 
 def test_shlibdeps_missing_a_direct_package_is_rejected(tmp_path, monkeypatch):
-    binary = _binary(tmp_path)
+    _binary(tmp_path)
     qt = tmp_path / "libQt5Core.so.5"
     qt.write_bytes(b"")
     responses = Responses(

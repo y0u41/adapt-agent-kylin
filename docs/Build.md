@@ -43,7 +43,7 @@ pip install -e . -i https://mirrors.aliyun.com/pypi/simple
 ### 1.3 测试
 
 ```bash
-python -m pytest              # 期望：全绿（2026-12-12：280 项通过，1 项平台用例跳过）
+python -m pytest              # 期望：全绿（2026-12-12：286 项通过，1 项平台用例跳过）
 ```
 
 当前覆盖：CMake 解析（find_package / pkg_check_modules / find_library）、
@@ -277,6 +277,8 @@ artifacts/<run-id>/
 | `Meson version is ... but project requires ...` | 工具版本不足 | 升级 meson（如 `pip3 install --upgrade 'meson>=0.56.0'`），或改用与该版本兼容的源码 |
 | 报告里 `unknown` 非 0 | 知识库缺映射 | 补 `deps-kb.json`，禁止在代码里硬编码 |
 | 麒麟源缺包 | `apt-cache policy <pkg>` | 关闭对应可选特性并在报告说明 |
+| 安装 zlib 示例包后系统头文件被替换 | 包在 control 里声明了 `Replaces` | 不需要时 `sudo dpkg -r <包名>`；需要恢复系统文件时 `sudo apt-get install --reinstall zlib1g-dev` |
+| Autotools 被 KYSEC 拦截（`权限不够`） | 执行控制拦截 libtool 子进程 | 临时 `sudo setstatus softmode`；构建结束立即 `sudo setstatus enabled` 恢复 |
 
 ---
 

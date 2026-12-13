@@ -164,9 +164,8 @@ def ch1_summary(r: _Report) -> list[str]:
                 ["画像完整度", _completeness_summary(r.completeness)],
                 ["决策条数", len(r.decisions)],
                 [
-                    "人工干预",
-                    "%s 次（无 stdin 读取）"
-                    % (r.state.get("automation") or {}).get("human_interventions", 0),
+                    "交互方式",
+                    "无 stdin 交互（工具源码静态检查，见 tests/test_no_prompts.py）",
                 ],
                 ["LLM", ("%s / %s（%s 次调用）" % (r.llm.get("provider", ""), r.llm.get("model", ""), r.llm.get("calls", 0))) if r.llm.get("calls") else "未调用"],
                 ["诊断记录", len(r.diagnoses)],
@@ -177,16 +176,21 @@ def ch1_summary(r: _Report) -> list[str]:
 
 
 def ch2_environment(r: _Report) -> list[str]:
+    env = r.env or {}
+    state_env = r.state.get("environment") or {}
+    mem_text = r.mem if isinstance(r.mem, str) else ("%s GB" % r.mem if r.mem else "")
     env_rows = [
-        ["OS", _pretty_os(r.env.get("os_release", ""))],
-        ["内核", r.env.get("kernel", "")],
-        ["架构", r.env.get("platform", "")],
+        ["OS", _pretty_os(env.get("os_release") or state_env.get("os_release", ""))],
+        ["内核", env.get("kernel") or state_env.get("kernel", "")],
+        ["架构", env.get("arch") or state_env.get("arch", "")],
         ["CPU", "%s 核" % r.cpu if r.cpu else ""],
-        ["内存", "%s GB" % r.mem if r.mem else ""],
+        ["内存", mem_text],
         ["磁盘", r.disk],
     ]
-    qt_version = r.env.get("pkg_config", {}).get("Qt5Core", "")
-    if qt_version:
+    qt_version = (env.get("pkg_config") or {}).get("Qt5Core", "")
+    gui = (r.completeness_v2 or {}).get("gui") or {}
+    # 只有确实需要 GUI 的项目才列 Qt；非图形程序装了 Qt 也不代表它依赖 Qt。
+    if qt_version and gui.get("applicable"):
         env_rows.append(["Qt5Core", qt_version])
     env_rows.append(["源码 SHA256", r.state.get("source_sha256", "")])
     return [

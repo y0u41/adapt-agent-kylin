@@ -1,6 +1,6 @@
 # KeePassXC 适配报告
 
-> 由 `adapt-agent` 自动生成；生成时间 2026-12-12T18:10:56+08:00。
+> 由 `adapt-agent` 自动生成；生成时间 <时间>。
 
 ## 1. 执行摘要
 
@@ -14,7 +14,7 @@
 | 安装包 | /data/work/adapt/kpxc/dist/keepassxc_2.7.4-1kylin1_amd64.deb |
 | 画像完整度 | 核心 10/10，GUI 5/5 |
 | 决策条数 | 0 |
-| 人工干预 | 0 次（无 stdin 读取） |
+| 交互方式 | 无 stdin 交互（工具源码静态检查，见 tests/test_no_prompts.py） |
 | LLM | 未调用 |
 | 诊断记录 | 0 |
 | 总耗时 | 162.29 s |
@@ -25,11 +25,11 @@
 
 | 项 | 值 |
 |---|---|
-| OS | unknown |
-| 内核 |  |
-| 架构 |  |
+| OS | Kylin V10 SP1 |
+| 内核 | 5.4.18-171-generic |
+| 架构 | x86_64 |
 | CPU |  |
-| 内存 | 3.8 GB GB |
+| 内存 | 3.8 GB |
 | 磁盘 |  |
 | 源码 SHA256 | 6a578e207a33f11e58e0e7ad879be6b959a9ecab5a576b6179ab8257dd8bb9ab |
 

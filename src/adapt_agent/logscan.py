@@ -7,9 +7,7 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
-
-from .runner import CommandResult, CommandRunner
+from .runner import CommandResult
 
 OOM_MARKERS = (
     "out of memory",

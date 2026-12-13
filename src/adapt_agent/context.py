@@ -9,9 +9,7 @@
 
 from __future__ import annotations
 
-import os
 import re
-from pathlib import Path
 
 MAX_EXCERPT_CHARS = 1200
 MAX_EXCERPT_LINES = 10

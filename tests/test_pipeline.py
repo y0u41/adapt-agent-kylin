@@ -141,7 +141,9 @@ def test_manifest_gate_reads_bootstrap_and_blocks_not_ready(tmp_path, monkeypatc
 
 
 def test_run_capture_returns_partial_output_on_timeout():
-    code, out, _ = pipeline._run_capture(
+    from adapt_agent.runner import run_capture
+
+    code, out, _ = run_capture(
         [sys.executable, "-c", "import time; print('hello', flush=True); time.sleep(5)"],
         timeout=1,
     )
@@ -378,6 +380,20 @@ def test_diagnose_and_fix_sets_cmake_option(tmp_path):
     assert (pipe.out / "diagnosis" / "0001-configure.json").exists()
     decisions = (pipe.out / "decision-log.jsonl").read_text(encoding="utf-8")
     assert "set_cmake_option" in decisions
+
+
+def test_diagnose_cmake_option_on_non_cmake_project_escalates(tmp_path):
+    """Make/Meson/Autotools 项目收到 CMake 修复动作时应转人工，而不是空转。"""
+    pipe, paths, result = _diagnosis_pipe(
+        tmp_path, {"type": "set_cmake_option", "option": "WITH_XC_DOCS", "value": "OFF"}
+    )
+    pipe.plan.build_system = "make"
+
+    action, _ = pipe.diagnose_and_fix("configure", result, paths, 0)
+
+    assert action == "escalate"
+    assert "-DWITH_XC_DOCS=OFF" not in pipe.plan.cmake_args
+    assert "escalated" in (pipe.out / "decision-log.jsonl").read_text(encoding="utf-8")
 
 
 def test_diagnose_and_fix_installs_package(tmp_path, monkeypatch):

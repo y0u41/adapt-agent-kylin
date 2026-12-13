@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import shutil
 import sys
 import time
@@ -33,7 +32,7 @@ from .decision_log import DecisionLog
 from .env_manifest import build_manifest, dump_manifest, profile_packages, sha256_file
 from .files import hash_tree, read_text
 from .runner import CommandRunner, run_capture, which
-from .sysinfo import disk_free_gb, mem_total_gb, pretty_os, os_release_text, swap_total_gb
+from .sysinfo import disk_free_gb, mem_total_gb, pretty_os
 from .timeutil import now_iso as _now
 
 # 所有外部命令最终都走 runner.run_capture；这里只保留原来的默认超时。

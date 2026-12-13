@@ -58,6 +58,24 @@ class CommandError(RuntimeError):
         )
 
 
+def _archive_previous_log(log_path: Path) -> None:
+    """重试前保留上一轮日志，避免触发修复的那次失败被覆盖。
+
+    第一轮写 `configure.log`；重试时把它改名为 `configure.1.log`，
+    再重试依次是 `.2`、`.3`……当前轮的日志仍然固定在原路径，报告与
+    escalate 的引用不需要变化。
+    """
+    if not log_path.exists() or log_path.stat().st_size == 0:
+        return
+    index = 1
+    while True:
+        candidate = log_path.with_name("%s.%d%s" % (log_path.stem, index, log_path.suffix))
+        if not candidate.exists():
+            log_path.rename(candidate)
+            return
+        index += 1
+
+
 class CommandRunner:
     def __init__(
         self,
@@ -92,6 +110,7 @@ class CommandRunner:
         if not log_path.is_absolute():
             log_path = self.log_dir / log_path
         log_path.parent.mkdir(parents=True, exist_ok=True)
+        _archive_previous_log(log_path)
 
         timeout = self.default_timeout if timeout is None else timeout
         cwd_str = str(cwd or Path.cwd())

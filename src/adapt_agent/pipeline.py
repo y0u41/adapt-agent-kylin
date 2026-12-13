@@ -23,7 +23,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from . import __version__, agent
-from .adapt_report import write_adapt_report
 from .apt import install as apt_install
 from .audit import LLMCallAudit
 from .decision_log import DecisionLog, load_rows, merge_rows
@@ -55,8 +54,7 @@ from .profiler import RepoProfile, dump_profile as dump_repo_profile
 from .analysis_report import render, write_report
 from .reporting.report import report as report_step
 from .resolver.install import install_dependencies as install_step
-from .runner import CommandRunner, run_capture as _run_capture, which
-from .software_profile import build_software_profile, dump_software_profile
+from .runner import CommandRunner
 from .timeutil import now_iso as _now
 from .validator import artifacts as artifacts_step
 from .validator.verify import smoke_test as verify_step
@@ -450,7 +448,9 @@ class AdaptPipeline:
             architecture=detect_architecture(),
             summary="%s %s (built by adapt-agent)" % (package, version),
             description="Built from source on Kylin V10 SP1 by adapt-agent.",
-            depends=dep.depends,
+            # 没有主二进制（纯库包）时求解器不运行；保留 libc6 作为最小依赖，
+            # 与 v0.3 行为一致，避免出现 Depends 为空的库包。
+            depends=dep.depends or ["libc6"],
             replaces=file_conflicts(stage, package),
         )
         deb = self.out / "dist" / ("%s_%s_%s.deb" % (package, meta.version, meta.architecture))

@@ -130,7 +130,8 @@ def audit_source(src: str | Path) -> dict:
     for entry in thirdparty:
         if "ykcore" in entry["path"] or (root / "src" / "ykcore").is_dir():
             libusb = knowledge.header_entry("libusb.h") or {}
-        hidden_packages.setdefault(libusb["package"], libusb["header"])
+            if libusb.get("package") and libusb.get("header"):
+                hidden_packages.setdefault(libusb["package"], libusb["header"])
 
     declares = sorted(
         {

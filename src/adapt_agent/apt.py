@@ -6,8 +6,6 @@ bootstrap（环境准备）与 adapt（依赖修复）都调用这里的同一�
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from .runner import CommandResult, CommandRunner, run_capture, which
 
 

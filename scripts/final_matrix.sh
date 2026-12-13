@@ -141,8 +141,13 @@ if [ ${#FILES[@]} -gt 0 ]; then
 fi
 
 if [ "$KYSEC_SWITCHED" -eq 1 ]; then
-  echo "注意：本轮把 KYSEC 切到了 softmode（降低了执行控制）。结束后请按原状态恢复。" >&2
-  echo "运行前状态：$KYSEC_BEFORE" >&2
+  echo "==> 恢复 KYSEC 执行控制（本轮曾切到 softmode）"
+  if sudo -n setstatus enabled; then
+    getstatus 2>/dev/null | sed 's/^/    /' >&2 || true
+  else
+    echo "警告：恢复 KYSEC 失败；请手工执行 sudo setstatus enabled" >&2
+    echo "运行前状态：$KYSEC_BEFORE" >&2
+  fi
 fi
 
 if [ "$FAILED" -ne 0 ]; then

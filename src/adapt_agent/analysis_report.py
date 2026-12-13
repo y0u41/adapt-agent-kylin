@@ -7,8 +7,6 @@ from __future__ import annotations
 
 from datetime import datetime
 from pathlib import Path
-from typing import Sequence
-
 from .differ import DiffResult
 from .profiler import RepoProfile
 from .report_table import table

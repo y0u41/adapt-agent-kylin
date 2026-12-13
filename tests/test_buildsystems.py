@@ -73,6 +73,20 @@ def test_cmake_keeps_caller_install_prefix(tmp_path):
     assert "-DCMAKE_INSTALL_PREFIX=/usr" not in runner.calls[0]["cmd"]
 
 
+def test_detect_autotools_requires_generated_configure(tmp_path):
+    """只有 configure.ac 的源码需要 autoreconf；工具明确不支持，不执行必然失败的 ./configure。"""
+    from adapt_agent.buildsystems.autotools import AutotoolsAdapter
+
+    (tmp_path / "configure.ac").write_text("AC_INIT([demo], [1.0])\n", encoding="utf-8")
+    assert detect_build_system(tmp_path) is None
+
+    (tmp_path / "configure").write_text("#!/bin/sh\n", encoding="utf-8")
+    adapter = detect_build_system(tmp_path)
+    assert adapter is not None
+    assert adapter.name == "autotools"
+    assert isinstance(adapter, AutotoolsAdapter)
+
+
 def test_build_paths_fresh(tmp_path):
     paths = _paths(tmp_path)
     paths.build.mkdir(parents=True)

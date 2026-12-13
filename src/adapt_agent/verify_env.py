@@ -22,7 +22,7 @@ from .env_manifest import (
     profile_packages,
     validate_manifest,
 )
-from .runner import run_capture, which
+from .runner import run_capture
 from .sysinfo import swap_total_gb
 from .timeutil import now_iso as _now
 
