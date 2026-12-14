@@ -1,5 +1,9 @@
 # 2026-12-12 发布轮（v0.4.0，10-clean）
 
+> **历史说明（2026-12-14）**：本轮 KeePassXC 的 Depends 只有 11 项，原因是自建 `zlib`
+> 包遮蔽了系统 zlib，导致 `dpkg-shlibdeps` 退出 25。该缺陷已修复并在
+> `docs/runs/2026-12-14-release/` 重跑验证（19 项）。本目录保留作为根因证据。
+
 ## 结论
 
 工具版本 `0.4.0`，在 `10-clean` 上按 `scripts/final_matrix.sh` 顺序跑五个项目：

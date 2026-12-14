@@ -2,14 +2,16 @@
   "schema_version": 1,
   "tool_version": "0.4.0",
   "manifest_hash_prefix": "38f355ea",
-  "deb_size": "4,782,460",
+  "deb_size": "4,782,948",
   "core_profile": "10/10",
   "gui_profile": "5/5",
   "adapters": "CMake/Autotools/Meson/Make",
   "release_matrix": "5/5",
+  "release_date": "2026-12-14",
   "forbidden_in_current_docs": [
     "53c1cd86",
     "4,783,648",
+    "4,782,460",
     "15 / 15",
     "15/15"
   ]

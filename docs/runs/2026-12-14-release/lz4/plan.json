@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "source": "rule",
+  "feature_mode": "full",
+  "build_system": "make",
+  "generator": "Ninja",
+  "build_type": "Release",
+  "cmake_args": [
+    "-G",
+    "Ninja",
+    "-DCMAKE_BUILD_TYPE=Release"
+  ],
+  "install_packages": [
+    "cmake",
+    "desktop-file-utils",
+    "dpkg-dev",
+    "g++",
+    "gcc",
+    "ninja-build",
+    "pkg-config"
+  ],
+  "disabled_features": [],
+  "enabled_features": [],
+  "unknown_deps": [],
+  "preconditions": [
+    "源码目录可读且包含 CMakeLists.txt",
+    "cmake >= 3.16，ninja 可用",
+    "gcc/g++ 可用",
+    "可执行 sudo apt-get install（或依赖已预装）"
+  ],
+  "risks": [],
+  "confidence": 0.9,
+  "llm_review": null
+}

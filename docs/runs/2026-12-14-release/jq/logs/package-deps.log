@@ -1,0 +1,13 @@
+# 运行时依赖求解
+# cmd: dpkg-shlibdeps -O /data/work/adapt/release/jq/stage/usr/bin/jq
+# cwd: /tmp/adapt-deb-c6dkvk91
+# exit: 0
+shlibs:Depends=libc6 (>= 2.29)
+
+dpkg-shlibdeps: warning: binaries to analyze should already be installed in their package's directory
+
+# NEEDED: libc.so.6, libm.so.6, libpthread.so.0
+# ldd 路径: ld-linux-x86-64.so.2=/lib64/ld-linux-x86-64.so.2, libc.so.6=/lib/x86_64-linux-gnu/libc.so.6, libm.so.6=/lib/x86_64-linux-gnu/libm.so.6, libpthread.so.0=/lib/x86_64-linux-gnu/libpthread.so.0
+# libc.so.6 -> libc6
+# libm.so.6 -> libc6
+# libpthread.so.0 -> libc6

@@ -1,0 +1,9 @@
+# cmd: dpkg-deb --build --root-owner-group /data/work/adapt/release/kpxc/stage /data/work/adapt/release/kpxc/dist/keepassxc_2.7.4-1kylin1_amd64.deb
+# cwd: /data/work/adapt-tools
+# started: 2026-12-14T11:41:41+08:00
+# timeout: 300s
+dpkg-deb: building package 'keepassxc' in '/data/work/adapt/release/kpxc/dist/keepassxc_2.7.4-1kylin1_amd64.deb'.
+# exit: 0
+# timed_out: False
+# duration: 4.956s
+# finished: 2026-12-14T11:41:46+08:00

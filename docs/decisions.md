@@ -324,6 +324,9 @@
   使完整性校验没有生效。现在所有外部命令统一 `LC_ALL=C`，且 readelf/objdump 都
   不可用时会拒绝打包。发布轮必须在还原后的 `10-clean` 上跑，或在跑 KeePassXC 前
   `dpkg -r zlib` 并重装 `zlib1g/zlib1g-dev`。
+- **验证（2026-12-14）**：清理环境后重跑五项目，KeePassXC 的 Depends 为 19 项
+  （带版本约束），`dpkg-shlibdeps` 返回 0、无 fallback；`.deb` 4,782,948 B，
+  58 个文件，Installed-Size 26897。证据见 `docs/runs/2026-12-14-release/`。
 
 ## ADR-0019 有副作用的动作都写决策五元组
 

@@ -1,0 +1,14 @@
+# cmd: make install DESTDIR=/data/work/adapt/release/lz4/stage PREFIX=/usr prefix=/usr
+# cwd: /data/work/baseline/lz4-1.9.4
+# started: 2026-12-14T11:42:51+08:00
+# timeout: 300s
+Installing libraries in /data/work/adapt/release/lz4/stage/usr/lib
+Installing headers in /data/work/adapt/release/lz4/stage/usr/include
+lz4 libraries installed
+Installing binaries in /data/work/adapt/release/lz4/stage/usr/bin
+Installing man pages in /data/work/adapt/release/lz4/stage/usr/share/man/man1
+lz4 installation completed
+# exit: 0
+# timed_out: False
+# duration: 0.067s
+# finished: 2026-12-14T11:42:51+08:00

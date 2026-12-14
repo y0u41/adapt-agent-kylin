@@ -1,0 +1,13 @@
+# cmd: sudo -n dpkg -i /data/work/adapt/release/jq/dist/jq_1.7.1-1kylin1_amd64.deb
+# cwd: /data/work/adapt-tools
+# started: 2026-12-14T11:42:32+08:00
+# timeout: 300s
+(Reading database ... 272879 files and directories currently installed.)
+Preparing to unpack .../jq_1.7.1-1kylin1_amd64.deb ...
+Unpacking jq (1.7.1-1kylin1) over (1.7.1-1kylin1) ...
+Setting up jq (1.7.1-1kylin1) ...
+Processing triggers for man-db (2.9.1-1kylin0k1.0) ...
+# exit: 0
+# timed_out: False
+# duration: 9.75s
+# finished: 2026-12-14T11:42:42+08:00

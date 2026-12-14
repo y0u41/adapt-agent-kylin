@@ -1,0 +1,84 @@
+# cmd: make install
+# cwd: /data/work/adapt/release/jq/build
+# started: 2026-12-14T11:42:27+08:00
+# timeout: 300s
+make  install-recursive
+make[1]: Entering directory '/data/work/adapt/release/jq/build'
+Making install in modules/oniguruma
+make[2]: Entering directory '/data/work/adapt/release/jq/build/modules/oniguruma'
+Making install in src
+make[3]: Entering directory '/data/work/adapt/release/jq/build/modules/oniguruma/src'
+make[4]: Entering directory '/data/work/adapt/release/jq/build/modules/oniguruma/src'
+ /usr/bin/mkdir -p '/data/work/adapt/release/jq/stage/usr/lib'
+ /bin/bash ../libtool   --mode=install /usr/bin/install -c   libonig.la '/data/work/adapt/release/jq/stage/usr/lib'
+libtool: install: /usr/bin/install -c .libs/libonig.so.5.3.0 /data/work/adapt/release/jq/stage/usr/lib/libonig.so.5.3.0
+libtool: install: (cd /data/work/adapt/release/jq/stage/usr/lib && { ln -s -f libonig.so.5.3.0 libonig.so.5 || { rm -f libonig.so.5 && ln -s libonig.so.5.3.0 libonig.so.5; }; })
+libtool: install: (cd /data/work/adapt/release/jq/stage/usr/lib && { ln -s -f libonig.so.5.3.0 libonig.so || { rm -f libonig.so && ln -s libonig.so.5.3.0 libonig.so; }; })
+libtool: install: /usr/bin/install -c .libs/libonig.lai /data/work/adapt/release/jq/stage/usr/lib/libonig.la
+libtool: install: /usr/bin/install -c .libs/libonig.a /data/work/adapt/release/jq/stage/usr/lib/libonig.a
+libtool: install: chmod 644 /data/work/adapt/release/jq/stage/usr/lib/libonig.a
+libtool: install: ranlib /data/work/adapt/release/jq/stage/usr/lib/libonig.a
+libtool: warning: remember to run 'libtool --finish /usr/lib'
+ /usr/bin/mkdir -p '/data/work/adapt/release/jq/stage/usr/include'
+ /usr/bin/install -c -m 644 /data/work/baseline/jq-1.7.1/modules/oniguruma/src/oniguruma.h /data/work/baseline/jq-1.7.1/modules/oniguruma/src/oniggnu.h '/data/work/adapt/release/jq/stage/usr/include'
+make  install-data-hook
+make[5]: Entering directory '/data/work/adapt/release/jq/build/modules/oniguruma/src'
+make[5]: Nothing to be done for 'install-data-hook'.
+make[5]: Leaving directory '/data/work/adapt/release/jq/build/modules/oniguruma/src'
+make[4]: Leaving directory '/data/work/adapt/release/jq/build/modules/oniguruma/src'
+make[3]: Leaving directory '/data/work/adapt/release/jq/build/modules/oniguruma/src'
+Making install in test
+make[3]: Entering directory '/data/work/adapt/release/jq/build/modules/oniguruma/test'
+make[4]: Entering directory '/data/work/adapt/release/jq/build/modules/oniguruma/test'
+make[4]: Nothing to be done for 'install-exec-am'.
+make[4]: Nothing to be done for 'install-data-am'.
+make[4]: Leaving directory '/data/work/adapt/release/jq/build/modules/oniguruma/test'
+make[3]: Leaving directory '/data/work/adapt/release/jq/build/modules/oniguruma/test'
+Making install in sample
+make[3]: Entering directory '/data/work/adapt/release/jq/build/modules/oniguruma/sample'
+make[4]: Entering directory '/data/work/adapt/release/jq/build/modules/oniguruma/sample'
+make[4]: Nothing to be done for 'install-exec-am'.
+make[4]: Nothing to be done for 'install-data-am'.
+make[4]: Leaving directory '/data/work/adapt/release/jq/build/modules/oniguruma/sample'
+make[3]: Leaving directory '/data/work/adapt/release/jq/build/modules/oniguruma/sample'
+make[3]: Entering directory '/data/work/adapt/release/jq/build/modules/oniguruma'
+make[4]: Entering directory '/data/work/adapt/release/jq/build/modules/oniguruma'
+ /usr/bin/mkdir -p '/data/work/adapt/release/jq/stage/usr/bin'
+ /usr/bin/install -c onig-config '/data/work/adapt/release/jq/stage/usr/bin'
+ /usr/bin/mkdir -p '/data/work/adapt/release/jq/stage/usr/lib/pkgconfig'
+ /usr/bin/install -c -m 644 oniguruma.pc '/data/work/adapt/release/jq/stage/usr/lib/pkgconfig'
+make[4]: Leaving directory '/data/work/adapt/release/jq/build/modules/oniguruma'
+make[3]: Leaving directory '/data/work/adapt/release/jq/build/modules/oniguruma'
+make[2]: Leaving directory '/data/work/adapt/release/jq/build/modules/oniguruma'
+make[2]: Entering directory '/data/work/adapt/release/jq/build'
+make[3]: Entering directory '/data/work/adapt/release/jq/build'
+ /usr/bin/mkdir -p '/data/work/adapt/release/jq/stage/usr/lib'
+ /bin/sh ./libtool   --mode=install /usr/bin/install -c   libjq.la '/data/work/adapt/release/jq/stage/usr/lib'
+libtool: warning: relinking 'libjq.la'
+libtool: install: (cd /data/work/adapt/release/jq/build; /bin/sh "/data/work/adapt/release/jq/build/libtool"  --silent --tag CC --mode=relink gcc -Wextra -Wall -Wno-unused-parameter -Wno-unused-function -I/data/work/baseline/jq-1.7.1/modules/oniguruma/src -g -O2 -pthread -L/data/work/baseline/jq-1.7.1/modules/oniguruma/src -Wl,-rpath,/usr/lib -export-symbols-regex "^j[qv]_" -version-info 1:4:0 -o libjq.la -rpath /usr/lib src/builtin.lo src/bytecode.lo src/compile.lo src/execute.lo src/jq_test.lo src/jv.lo src/jv_alloc.lo src/jv_aux.lo src/jv_dtoa.lo src/jv_file.lo src/jv_parse.lo src/jv_print.lo src/jv_unicode.lo src/linker.lo src/locfile.lo src/util.lo src/decNumber/decContext.lo src/decNumber/decNumber.lo src/jv_dtoa_tsd.lo src/lexer.lo src/parser.lo -lm modules/oniguruma/src/.libs/libonig.la -lpthread -inst-prefix-dir /data/work/adapt/release/jq/stage)
+libtool: install: /usr/bin/install -c .libs/libjq.so.1.0.4T /data/work/adapt/release/jq/stage/usr/lib/libjq.so.1.0.4
+libtool: install: (cd /data/work/adapt/release/jq/stage/usr/lib && { ln -s -f libjq.so.1.0.4 libjq.so.1 || { rm -f libjq.so.1 && ln -s libjq.so.1.0.4 libjq.so.1; }; })
+libtool: install: (cd /data/work/adapt/release/jq/stage/usr/lib && { ln -s -f libjq.so.1.0.4 libjq.so || { rm -f libjq.so && ln -s libjq.so.1.0.4 libjq.so; }; })
+libtool: install: /usr/bin/install -c .libs/libjq.lai /data/work/adapt/release/jq/stage/usr/lib/libjq.la
+libtool: install: /usr/bin/install -c .libs/libjq.a /data/work/adapt/release/jq/stage/usr/lib/libjq.a
+libtool: install: chmod 644 /data/work/adapt/release/jq/stage/usr/lib/libjq.a
+libtool: install: ranlib /data/work/adapt/release/jq/stage/usr/lib/libjq.a
+libtool: warning: remember to run 'libtool --finish /usr/lib'
+ /usr/bin/mkdir -p '/data/work/adapt/release/jq/stage/usr/bin'
+  /bin/sh ./libtool   --mode=install /usr/bin/install -c jq '/data/work/adapt/release/jq/stage/usr/bin'
+libtool: install: /usr/bin/install -c jq /data/work/adapt/release/jq/stage/usr/bin/jq
+ /usr/bin/mkdir -p '/data/work/adapt/release/jq/stage/usr/share/doc/jq'
+ /usr/bin/install -c -m 644 /data/work/baseline/jq-1.7.1/README.md /data/work/baseline/jq-1.7.1/NEWS.md /data/work/baseline/jq-1.7.1/COPYING /data/work/baseline/jq-1.7.1/AUTHORS '/data/work/adapt/release/jq/stage/usr/share/doc/jq'
+ /usr/bin/mkdir -p '/data/work/adapt/release/jq/stage/usr/include'
+ /usr/bin/install -c -m 644 /data/work/baseline/jq-1.7.1/src/jv.h /data/work/baseline/jq-1.7.1/src/jq.h '/data/work/adapt/release/jq/stage/usr/include'
+ /usr/bin/mkdir -p '/data/work/adapt/release/jq/stage/usr/share/man/man1'
+ /usr/bin/install -c -m 644 /data/work/baseline/jq-1.7.1/jq.1 '/data/work/adapt/release/jq/stage/usr/share/man/man1'
+ /usr/bin/mkdir -p '/data/work/adapt/release/jq/stage/usr/lib/pkgconfig'
+ /usr/bin/install -c -m 644 libjq.pc '/data/work/adapt/release/jq/stage/usr/lib/pkgconfig'
+make[3]: Leaving directory '/data/work/adapt/release/jq/build'
+make[2]: Leaving directory '/data/work/adapt/release/jq/build'
+make[1]: Leaving directory '/data/work/adapt/release/jq/build'
+# exit: 0
+# timed_out: False
+# duration: 0.268s
+# finished: 2026-12-14T11:42:27+08:00

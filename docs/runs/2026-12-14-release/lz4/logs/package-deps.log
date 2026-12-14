@@ -1,0 +1,11 @@
+# 运行时依赖求解
+# cmd: dpkg-shlibdeps -O /data/work/adapt/release/lz4/stage/usr/bin/lz4
+# cwd: /tmp/adapt-deb-a6lh66v8
+# exit: 0
+shlibs:Depends=libc6 (>= 2.17)
+
+dpkg-shlibdeps: warning: binaries to analyze should already be installed in their package's directory
+
+# NEEDED: libc.so.6
+# ldd 路径: ld-linux-x86-64.so.2=/lib64/ld-linux-x86-64.so.2, libc.so.6=/lib/x86_64-linux-gnu/libc.so.6
+# libc.so.6 -> libc6

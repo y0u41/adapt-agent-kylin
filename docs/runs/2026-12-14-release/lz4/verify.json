@@ -1,0 +1,22 @@
+{
+  "deb_readable": true,
+  "deb_fields": {
+    "Package": "lz4",
+    "Version": "1.9.4-1kylin1",
+    "Section": "utils",
+    "Priority": "optional",
+    "Architecture": "amd64",
+    "Maintainer": "Adapt Agent <adapt-agent@example.invalid>",
+    "Installed-Size": "869",
+    "Depends": "libc6 (>= 2.17)",
+    "Description": "lz4 1.9.4 (built by adapt-agent) Built from source on Kylin V10 SP1 by adapt-agent."
+  },
+  "install_ok": true,
+  "install_skipped": false,
+  "install_log": "/data/work/adapt/release/lz4/logs/install-deb.log",
+  "version_output": "*** LZ4 command line interface 64-bits v1.9.4, by Yann Collet ***",
+  "desktop_ok": false,
+  "desktop_skipped": true,
+  "desktop_log": "",
+  "ldd_missing": []
+}

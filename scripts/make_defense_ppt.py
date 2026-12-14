@@ -233,7 +233,7 @@ def build(prs) -> None:
     _title(slide, "一条命令，把源码变成可安装的 .deb", "结论")
     cards = [
         ("373", "构建目标"),
-        ("125.1 s", "构建耗时"),
+        ("117.6 s", "构建耗时"),
         ("4.78 MB", "可安装 .deb"),
         ("15 / 15", "软件画像"),
     ]
@@ -447,8 +447,8 @@ def build(prs) -> None:
     _title(slide, "装得上、起得来、能核", "结果")
     rows = [
         ["项", "结果"],
-        ["构建", "373 个目标，125.1 s，-j2，Release"],
-        ["产物", "keepassxc_2.7.4-1kylin1_amd64.deb，4,783,404 B，58 个文件"],
+        ["构建", "373 个目标，117.6 s，-j2，Release"],
+        ["产物", "keepassxc_2.7.4-1kylin1_amd64.deb，4,782,948 B，58 个文件"],
         ["安装", "dpkg -i 成功"],
         ["启动", "KeePassXC 2.7.4-snapshot"],
         ["依赖闭包", "ldd_missing = []"],

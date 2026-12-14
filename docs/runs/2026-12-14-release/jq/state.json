@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "src": "/data/work/baseline/jq-1.7.1",
+  "out": "/data/work/adapt/release/jq",
+  "started_at": "2026-12-14T11:42:11+08:00",
+  "phases": {
+    "preflight": {
+      "status": "ok",
+      "updated_at": "2026-12-14T11:42:11+08:00",
+      "duration_s": 0.031
+    },
+    "analyze": {
+      "status": "ok",
+      "updated_at": "2026-12-14T11:42:11+08:00",
+      "duration_s": 0.051
+    },
+    "plan": {
+      "status": "ok",
+      "updated_at": "2026-12-14T11:42:11+08:00",
+      "duration_s": 0.0,
+      "install_packages": [
+        "cmake",
+        "desktop-file-utils",
+        "dpkg-dev",
+        "g++",
+        "gcc",
+        "ninja-build",
+        "pkg-config"
+      ],
+      "feature_mode": "full",
+      "llm": {
+        "enabled": false,
+        "available": false,
+        "calls": 0,
+        "adopted": 0,
+        "fallback": 0,
+        "reason": "disabled_or_no_key",
+        "model": "deepseek-flash",
+        "provider": "deepseek"
+      }
+    },
+    "install": {
+      "status": "skipped",
+      "updated_at": "2026-12-14T11:42:11+08:00",
+      "reason": "依赖均已安装"
+    },
+    "configure": {
+      "status": "ok",
+      "updated_at": "2026-12-14T11:42:16+08:00",
+      "duration_s": 5.559,
+      "exit_code": 0,
+      "log": "/data/work/adapt/release/jq/logs/configure.log",
+      "attempts": 1
+    },
+    "build": {
+      "status": "ok",
+      "updated_at": "2026-12-14T11:42:27+08:00",
+      "duration_s": 10.31,
+      "exit_code": 0,
+      "log": "/data/work/adapt/release/jq/logs/build.log",
+      "jobs": 2,
+      "attempts": 1
+    },
+    "install-stage": {
+      "status": "ok",
+      "updated_at": "2026-12-14T11:42:27+08:00",
+      "duration_s": 0.268,
+      "exit_code": 0,
+      "log": "/data/work/adapt/release/jq/logs/install.log"
+    },
+    "package": {
+      "status": "ok",
+      "updated_at": "2026-12-14T11:42:32+08:00",
+      "duration_s": 4.873,
+      "exit_code": 0,
+      "log": "/data/work/adapt/release/jq/logs/package.log",
+      "deb": "/data/work/adapt/release/jq/dist/jq_1.7.1-1kylin1_amd64.deb"
+    },
+    "artifacts": {
+      "status": "ok",
+      "updated_at": "2026-12-14T11:42:32+08:00",
+      "duration_s": 0.009,
+      "total": 13
+    },
+    "software-profile": {
+      "status": "ok",
+      "updated_at": "2026-12-14T11:42:32+08:00",
+      "duration_s": 0.387,
+      "completeness": 0.6
+    },
+    "verify": {
+      "status": "ok",
+      "updated_at": "2026-12-14T11:42:42+08:00",
+      "duration_s": 9.761,
+      "install_ok": true,
+      "desktop_ok": false
+    },
+    "report": {
+      "status": "ok",
+      "updated_at": "2026-12-14T11:42:42+08:00",
+      "duration_s": 0.001
+    }
+  },
+  "automation": {
+    "interactive_prompts": 0,
+    "human_interventions": 0,
+    "note": "全流程由命令行参数驱动，不读取 stdin"
+  },
+  "options": {
+    "feature_mode": "full",
+    "jobs": 2,
+    "install_deps": true,
+    "dry_run": false,
+    "fresh": true,
+    "install_deb": true,
+    "manifest": "/data/work/adapt/release/bootstrap-jq/env-manifest.json"
+  },
+  "updated_at": "2026-12-14T11:42:42+08:00",
+  "manifest": {
+    "path": "/data/work/adapt/release/bootstrap-jq/env-manifest.json",
+    "hash": "2d5a8df206d149549b61db68a0a75154c8a238af5cb51ca201c11f5559e9498a",
+    "tool_version": "0.4.0",
+    "profile": "full",
+    "verify_ok": true
+  },
+  "source_sha256": "111d0a9b261f926d9453d30ab8b00c7f132c382c97cee47c3e28850dc3609d79",
+  "input_hash": {
+    "source_sha256": "111d0a9b261f926d9453d30ab8b00c7f132c382c97cee47c3e28850dc3609d79",
+    "tool_version": "0.4.0",
+    "manifest_hash": "2d5a8df206d149549b61db68a0a75154c8a238af5cb51ca201c11f5559e9498a",
+    "feature_mode": "full",
+    "extra_cmake_args": [],
+    "extra_packages": [],
+    "skip_install_packages": [],
+    "install_deb": true,
+    "llm_enabled": false
+  },
+  "environment": {
+    "os_release": "NAME=\"Kylin\"\nVERSION=\"银河麒麟桌面操作系统V10 SP1\"\nVERSION_US=\"Kylin Linux Desktop V10 SP1\"\nID=kylin\nID_LIKE=debian\nPRETTY_NAME=\"Kylin V10 SP1\"\nVERSION_ID=\"v10\"\nHOME_URL=\"http://www.kylinos.cn/\"\nSUPPORT_URL=\"http://www.kylinos.cn/support/technology.html\"\nBUG_REPORT_URL=\"http://www.kylinos.cn/\"\nPRIVACY_POLICY_URL=\"http://www.kylinos.cn\"\nVERSION_CODENAME=kylin\nUBUNTU_CODENAME=kylin\nPROJECT_CODENAME=V10SP1\nKYLIN_RELEASE_ID=\"2503\"\n",
+    "kernel": "5.4.18-171-generic",
+    "arch": "x86_64",
+    "mem_total": "3.8 GB",
+    "disk": "13.5 GB free / 14.7 GB",
+    "tools": {
+      "cmake": "/usr/bin/cmake",
+      "ninja": "/usr/bin/ninja",
+      "gcc": "/usr/bin/gcc",
+      "g++": "/usr/bin/g++",
+      "pkg-config": "/usr/bin/pkg-config",
+      "dpkg-deb": "/usr/bin/dpkg-deb",
+      "dpkg-shlibdeps": "/usr/bin/dpkg-shlibdeps"
+    }
+  },
+  "preflight": {
+    "problems": [],
+    "warnings": []
+  },
+  "llm": {
+    "enabled": false,
+    "available": false,
+    "calls": 0,
+    "adopted": 0,
+    "fallback": 0,
+    "reason": "disabled_or_no_key",
+    "model": "deepseek-flash",
+    "provider": "deepseek"
+  },
+  "deb": {
+    "path": "/data/work/adapt/release/jq/dist/jq_1.7.1-1kylin1_amd64.deb",
+    "sha256": "31164a70ae32f06853da76bdedde1bdebaf29ae8185df146ec9765e33a648a84",
+    "size": 1919112,
+    "fields": {
+      "Package": "jq",
+      "Version": "1.7.1-1kylin1",
+      "Section": "utils",
+      "Priority": "optional",
+      "Architecture": "amd64",
+      "Maintainer": "Adapt Agent <adapt-agent@example.invalid>",
+      "Installed-Size": "12504",
+      "Depends": "libc6 (>= 2.29)",
+      "Description": "jq 1.7.1 (built by adapt-agent) Built from source on Kylin V10 SP1 by adapt-agent."
+    },
+    "main_binary": "usr/bin/jq",
+    "depends_method": "shlibdeps",
+    "depends_log": "/data/work/adapt/release/jq/logs/package-deps.log",
+    "depends_problems": []
+  },
+  "binary_version": "jq-1.7.1",
+  "finished_at": "2026-12-14T11:42:42+08:00",
+  "status": "ok"
+}

@@ -1,0 +1,9 @@
+# cmd: dpkg-deb --build --root-owner-group /data/work/adapt/release/lz4/stage /data/work/adapt/release/lz4/dist/lz4_1.9.4-1kylin1_amd64.deb
+# cwd: /data/work/adapt-tools
+# started: 2026-12-14T11:42:53+08:00
+# timeout: 300s
+dpkg-deb: building package 'lz4' in '/data/work/adapt/release/lz4/dist/lz4_1.9.4-1kylin1_amd64.deb'.
+# exit: 0
+# timed_out: False
+# duration: 0.167s
+# finished: 2026-12-14T11:42:53+08:00

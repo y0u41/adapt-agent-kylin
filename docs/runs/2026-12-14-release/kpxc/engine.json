@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "name": "preflight",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 0.075,
+      "error": ""
+    },
+    {
+      "name": "analyze",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 0.082,
+      "error": ""
+    },
+    {
+      "name": "plan",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 0.001,
+      "error": ""
+    },
+    {
+      "name": "install",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 0.0,
+      "error": ""
+    },
+    {
+      "name": "configure",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 1.228,
+      "error": ""
+    },
+    {
+      "name": "build",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 117.642,
+      "error": ""
+    },
+    {
+      "name": "install-stage",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 0.035,
+      "error": ""
+    },
+    {
+      "name": "package",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 12.781,
+      "error": ""
+    },
+    {
+      "name": "artifacts",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 0.023,
+      "error": ""
+    },
+    {
+      "name": "software-profile",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 4.589,
+      "error": ""
+    },
+    {
+      "name": "verify",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 19.333,
+      "error": ""
+    },
+    {
+      "name": "report",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 0.002,
+      "error": ""
+    }
+  ]
+}

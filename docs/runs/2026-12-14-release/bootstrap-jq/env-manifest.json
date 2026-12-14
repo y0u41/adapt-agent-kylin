@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.4.0",
+  "generated_at": "2026-12-14T11:42:11+08:00",
+  "source": {
+    "root": "/data/work/baseline/jq-1.7.1",
+    "build_system": "autotools",
+    "archive": {
+      "path": "/data/work/baseline/jq-1.7.1.tar.gz",
+      "sha256": "478c9ca129fd2e3443fe27314b455e211e0d8c60bc8ff7df703873deeee580c2"
+    }
+  },
+  "audit": {
+    "declares": [],
+    "find_packages": [],
+    "includes": [],
+    "thirdparty": [],
+    "features": [],
+    "hidden_packages": []
+  },
+  "profiles": {
+    "minimal": {
+      "apt": [
+        "cmake",
+        "desktop-file-utils",
+        "dpkg-dev",
+        "g++",
+        "gcc",
+        "libtool",
+        "ninja-build",
+        "pkg-config"
+      ],
+      "headers": []
+    },
+    "full": {
+      "apt": [
+        "cmake",
+        "desktop-file-utils",
+        "dpkg-dev",
+        "g++",
+        "gcc",
+        "libtool",
+        "ninja-build",
+        "pkg-config"
+      ],
+      "headers": []
+    }
+  },
+  "checks": {
+    "commands": [
+      "gcc",
+      "g++",
+      "pkg-config",
+      "dpkg-deb",
+      "dpkg-shlibdeps",
+      "desktop-file-validate",
+      "sha256sum",
+      "make",
+      "autoconf",
+      "automake",
+      "libtoolize",
+      "grep",
+      "sed"
+    ],
+    "tools": {
+      "gcc": "any",
+      "g++": "any"
+    }
+  },
+  "manifest_hash": "2d5a8df206d149549b61db68a0a75154c8a238af5cb51ca201c11f5559e9498a"
+}

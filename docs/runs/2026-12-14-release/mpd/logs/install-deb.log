@@ -1,0 +1,12 @@
+# cmd: sudo -n dpkg -i /data/work/adapt/release/mpd/dist/libmpdclient_2.20-1kylin1_amd64.deb
+# cwd: /data/work/adapt-tools
+# started: 2026-12-14T11:42:48+08:00
+# timeout: 300s
+(Reading database ... 272888 files and directories currently installed.)
+Preparing to unpack .../libmpdclient_2.20-1kylin1_amd64.deb ...
+Unpacking libmpdclient (2.20-1kylin1) over (2.20-1kylin1) ...
+Setting up libmpdclient (2.20-1kylin1) ...
+# exit: 0
+# timed_out: False
+# duration: 2.69s
+# finished: 2026-12-14T11:42:51+08:00

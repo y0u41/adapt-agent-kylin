@@ -1,0 +1,2 @@
+{"seq": 1, "ts": "2026-12-14T11:42:11+08:00", "phase": "bootstrap", "action": "skip_install", "target": "apt", "evidence": "env-manifest.json#profiles.full.apt + dpkg-query", "rationale": "manifest 中的 8 个包均已安装", "expected": "无需改动系统，直接进入构建", "result": "skipped"}
+{"seq": 2, "ts": "2026-12-14T11:42:42+08:00", "phase": "verify", "action": "install_deb", "target": "jq_1.7.1-1kylin1_amd64.deb", "evidence": "logs/install-deb.log", "rationale": "安装冒烟：用 dpkg -i 安装刚生成的包", "expected": "dpkg -i 返回 0", "result": "ok"}

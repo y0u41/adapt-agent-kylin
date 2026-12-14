@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.4.0",
+  "generated_at": "2026-12-14T11:42:42+08:00",
+  "source": {
+    "root": "/data/work/baseline/libmpdclient-2.20",
+    "build_system": "meson",
+    "archive": {
+      "path": "/data/work/baseline/libmpdclient-2.20.tar.gz",
+      "sha256": "3c5a671e7bc5736c677ef75017eaf008e8838ac03605953410e8d4de6b363b73"
+    }
+  },
+  "audit": {
+    "declares": [],
+    "find_packages": [],
+    "includes": [],
+    "thirdparty": [],
+    "features": [],
+    "hidden_packages": []
+  },
+  "profiles": {
+    "minimal": {
+      "apt": [
+        "cmake",
+        "desktop-file-utils",
+        "dpkg-dev",
+        "g++",
+        "gcc",
+        "meson",
+        "ninja-build",
+        "pkg-config"
+      ],
+      "headers": []
+    },
+    "full": {
+      "apt": [
+        "cmake",
+        "desktop-file-utils",
+        "dpkg-dev",
+        "g++",
+        "gcc",
+        "meson",
+        "ninja-build",
+        "pkg-config"
+      ],
+      "headers": []
+    }
+  },
+  "checks": {
+    "commands": [
+      "gcc",
+      "g++",
+      "pkg-config",
+      "dpkg-deb",
+      "dpkg-shlibdeps",
+      "desktop-file-validate",
+      "sha256sum",
+      "meson",
+      "ninja"
+    ],
+    "tools": {
+      "gcc": "any",
+      "g++": "any",
+      "ninja": "any",
+      "meson": "any"
+    }
+  },
+  "manifest_hash": "d3ae10db0e05ce828a56be26e7f35b9a9361ec42b07037a6b7ea0f5e54dec26e"
+}

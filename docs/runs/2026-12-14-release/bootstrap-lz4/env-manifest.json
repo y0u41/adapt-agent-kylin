@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.4.0",
+  "generated_at": "2026-12-14T11:42:51+08:00",
+  "source": {
+    "root": "/data/work/baseline/lz4-1.9.4",
+    "build_system": "make",
+    "archive": {
+      "path": "/data/work/baseline/lz4-1.9.4.tar.gz",
+      "sha256": "0b0e3aa07c8c063ddf40b082bdf7e37a1562bda40a0ff5272957f3e987e0e54b"
+    }
+  },
+  "audit": {
+    "declares": [],
+    "find_packages": [],
+    "includes": [],
+    "thirdparty": [],
+    "features": [],
+    "hidden_packages": []
+  },
+  "profiles": {
+    "minimal": {
+      "apt": [
+        "cmake",
+        "desktop-file-utils",
+        "dpkg-dev",
+        "g++",
+        "gcc",
+        "ninja-build",
+        "pkg-config"
+      ],
+      "headers": []
+    },
+    "full": {
+      "apt": [
+        "cmake",
+        "desktop-file-utils",
+        "dpkg-dev",
+        "g++",
+        "gcc",
+        "ninja-build",
+        "pkg-config"
+      ],
+      "headers": []
+    }
+  },
+  "checks": {
+    "commands": [
+      "gcc",
+      "g++",
+      "pkg-config",
+      "dpkg-deb",
+      "dpkg-shlibdeps",
+      "desktop-file-validate",
+      "sha256sum",
+      "make"
+    ],
+    "tools": {
+      "gcc": "any",
+      "g++": "any"
+    }
+  },
+  "manifest_hash": "7c5aeb0970417a5533633c1ebc48eb5ea6a58eebb7ed1f1fe649bfbbc11f731a"
+}

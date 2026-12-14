@@ -21,6 +21,7 @@
 
 ## 📰 News
 
+- **2026-12-14** 修复依赖求解的 zlib 遮蔽问题后重跑发布轮：五项目 5/5，KeePassXC 的 Depends 回到 19 项。
 - **2026-12-12** 发布 `v0.4.0`：四种构建系统、五项目矩阵 5/5；负责人复核后开始结构收敛与交付加固，详见 `docs/audits/2026-12-12-负责人复核报告.md`。
 - **2026-12-11** 仓库公开，固定复赛版本标签 `v0.3.0-semifinal`。
 - **2026-12-10** 从 `02-core-deps` 重拍 `10-clean` 后完整复跑：bootstrap `ready=True`、画像核心 10/10 + GUI 5/5、8 章报告。
@@ -126,17 +127,17 @@ bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
 | 指标 | 结果 |
 |---|---|
 | `bootstrap` | `ready=True`，`failures=[]`，补装 5 个包 |
-| `env-manifest` | `38f355ea9fb8b409f527c80ae61b64a113bf610c63079b2f8d44cba40162aa73`（v0.4.0 发布轮） |
-| `full` 构建 | `status=ok`，373 个构建目标 |
+| `env-manifest` | `38f355ea9fb8b409f527c80ae61b64a113bf610c63079b2f8d44cba40162aa73`（2026-12-14 发布轮） |
+| `full` 构建 | `status=ok`，373 个构建目标，117.6 s |
 | 软件画像 | 核心 **10/10** + GUI **5/5** |
 | 安装验证 | `KeePassXC 2.7.4-snapshot`，`ldd_missing=[]` |
-| `.deb` | 4,782,460 B（4.78 MB） |
+| `.deb` | 4,782,948 B（4.78 MB），Depends 19 项带版本约束 |
 | 适配报告 | 8 章 |
-| 发布轮 | 五项目 **5/5**，见 `docs/runs/2026-12-12-release/` |
+| 发布轮 | 五项目 **5/5**，见 `docs/runs/2026-12-14-release/` |
 | 单元测试 | 288 项通过、1 项平台用例跳过；mypy 无问题 |
 | 结构门禁 | 重复符号 0、死代码 0；函数 ≤90 行 |
 
-> 上述数字取自 v0.4.0 发布轮；发布轮 KeePassXC 包的依赖字段存在已知缺陷，修复与重跑计划见 `docs/plans/交付加固与结构收敛.md`。
+> 上述数字取自 2026-12-14 修复后的发布轮；KeePassXC 的 Depends 19 项、安装与启动均已核验。
 > 旧版把画像写成单组满分口径，v0.4 起拆成 core + GUI 两组。
 
 ## 🗂 项目结构

@@ -1,0 +1,517 @@
+# cmd: cmake --build /data/work/adapt/release/kpxc/build --parallel 2
+# cwd: /data/work/adapt-tools
+# started: 2026-12-14T11:39:36+08:00
+# timeout: 7200s
+[1/373] Automatic MOC and UIC for target zxcvbn
+[2/373] Automatic MOC and UIC for target autotype
+[3/373] Building C object src/CMakeFiles/zxcvbn.dir/zxcvbn/zxcvbn.c.o
+[4/373] Building CXX object src/CMakeFiles/autotype.dir/autotype_autogen/mocs_compilation.cpp.o
+[5/373] Building CXX object src/CMakeFiles/autotype.dir/core/Tools.cpp.o
+[6/373] Building CXX object src/CMakeFiles/autotype.dir/autotype/AutoTypeAction.cpp.o
+[7/373] Building CXX object src/CMakeFiles/autotype.dir/autotype/AutoType.cpp.o
+[8/373] Building CXX object src/CMakeFiles/autotype.dir/autotype/AutoTypeMatchModel.cpp.o
+[9/373] Building CXX object src/CMakeFiles/autotype.dir/autotype/AutoTypeMatchView.cpp.o
+[10/373] Building CXX object src/CMakeFiles/autotype.dir/autotype/PickcharsDialog.cpp.o
+[11/373] Building CXX object src/CMakeFiles/autotype.dir/autotype/AutoTypeSelectDialog.cpp.o
+[12/373] Building CXX object src/CMakeFiles/autotype.dir/autotype/ShortcutWidget.cpp.o
+[13/373] Building CXX object src/CMakeFiles/zxcvbn.dir/zxcvbn_autogen/mocs_compilation.cpp.o
+[14/373] Linking CXX static library src/libzxcvbn.a
+[15/373] Generating keepassxc_fr_CA.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_fr_CA.qm'...
+Removed plural forms as the target language has less forms.
+If this sounds wrong, possibly the target language is not set or recognized.
+    Generated 1689 translation(s) (1689 finished and 0 unfinished)
+    Ignored 408 untranslated source text(s)
+[16/373] Generating keepassxc_he.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_he.qm'...
+Removed plural forms as the target language has less forms.
+If this sounds wrong, possibly the target language is not set or recognized.
+    Generated 2065 translation(s) (2065 finished and 0 unfinished)
+    Ignored 32 untranslated source text(s)
+[17/373] Generating keepassxc_hr.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_hr.qm'...
+    Generated 1044 translation(s) (1044 finished and 0 unfinished)
+    Ignored 1053 untranslated source text(s)
+[18/373] Generating keepassxc_hu.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_hu.qm'...
+Removed plural forms as the target language has less forms.
+If this sounds wrong, possibly the target language is not set or recognized.
+    Generated 2097 translation(s) (2097 finished and 0 unfinished)
+[19/373] Generating keepassxc_id.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_id.qm'...
+    Generated 2040 translation(s) (2040 finished and 0 unfinished)
+    Ignored 57 untranslated source text(s)
+[20/373] Generating keepassxc_it.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_it.qm'...
+Removed plural forms as the target language has less forms.
+If this sounds wrong, possibly the target language is not set or recognized.
+    Generated 2097 translation(s) (2097 finished and 0 unfinished)
+[21/373] Generating keepassxc_ja.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_ja.qm'...
+    Generated 2034 translation(s) (2034 finished and 0 unfinished)
+    Ignored 63 untranslated source text(s)
+[22/373] Automatic MOC and UIC for target keepassxcbrowser
+AutoUic: /home/yu/work/baseline/keepassxc-2.7.4/src/browser/BrowserSettingsWidget.ui: Warning: The name 'horizontalLayout' (QHBoxLayout) is already in use, defaulting to 'horizontalLayout1'.
+[23/373] Building CXX object src/CMakeFiles/autotype.dir/autotype/WindowSelectComboBox.cpp.o
+[24/373] Linking CXX static library src/libautotype.a
+[25/373] Building CXX object src/browser/CMakeFiles/keepassxcbrowser.dir/BrowserEntryConfig.cpp.o
+[26/373] Building CXX object src/browser/CMakeFiles/keepassxcbrowser.dir/BrowserEntrySaveDialog.cpp.o
+[27/373] Building CXX object src/browser/CMakeFiles/keepassxcbrowser.dir/keepassxcbrowser_autogen/mocs_compilation.cpp.o
+[28/373] Building CXX object src/browser/CMakeFiles/keepassxcbrowser.dir/BrowserAction.cpp.o
+[29/373] Building CXX object src/browser/CMakeFiles/keepassxcbrowser.dir/BrowserAccessControlDialog.cpp.o
+[30/373] Building CXX object src/browser/CMakeFiles/keepassxcbrowser.dir/BrowserHost.cpp.o
+[31/373] Building CXX object src/browser/CMakeFiles/keepassxcbrowser.dir/BrowserMessageBuilder.cpp.o
+[32/373] Building CXX object src/browser/CMakeFiles/keepassxcbrowser.dir/BrowserSettingsPage.cpp.o
+[33/373] Building CXX object src/browser/CMakeFiles/keepassxcbrowser.dir/BrowserSettingsWidget.cpp.o
+[34/373] Building CXX object src/browser/CMakeFiles/keepassxcbrowser.dir/BrowserSettings.cpp.o
+[35/373] Building CXX object src/browser/CMakeFiles/keepassxcbrowser.dir/BrowserShared.cpp.o
+[36/373] Building CXX object src/browser/CMakeFiles/keepassxcbrowser.dir/BrowserService.cpp.o
+[37/373] Automatic MOC and UIC for target proxy_alloc
+[38/373] Building CXX object src/proxy/CMakeFiles/proxy_alloc.dir/proxy_alloc_autogen/mocs_compilation.cpp.o
+[39/373] Building CXX object src/proxy/CMakeFiles/proxy_alloc.dir/__/core/Alloc.cpp.o
+[40/373] Linking CXX static library src/proxy/libproxy_alloc.a
+[41/373] Automatic MOC and UIC for target keepassxc-proxy
+[42/373] Building CXX object src/browser/CMakeFiles/keepassxcbrowser.dir/NativeMessageInstaller.cpp.o
+[43/373] Linking CXX static library src/browser/libkeepassxcbrowser.a
+[44/373] Building CXX object src/proxy/CMakeFiles/keepassxc-proxy.dir/keepassxc-proxy_autogen/mocs_compilation.cpp.o
+[45/373] Building CXX object src/proxy/CMakeFiles/keepassxc-proxy.dir/__/browser/BrowserShared.cpp.o
+[46/373] Building CXX object src/proxy/CMakeFiles/keepassxc-proxy.dir/keepassxc-proxy.cpp.o
+[47/373] Automatic MOC and UIC for target cli
+[48/373] Building CXX object src/cli/CMakeFiles/cli.dir/cli_autogen/mocs_compilation.cpp.o
+[49/373] Building CXX object src/proxy/CMakeFiles/keepassxc-proxy.dir/NativeMessagingProxy.cpp.o
+[50/373] Linking CXX executable src/proxy/keepassxc-proxy
+[51/373] Building CXX object src/cli/CMakeFiles/cli.dir/Add.cpp.o
+[52/373] Building CXX object src/cli/CMakeFiles/cli.dir/AddGroup.cpp.o
+[53/373] Building CXX object src/cli/CMakeFiles/cli.dir/Analyze.cpp.o
+[54/373] Building CXX object src/cli/CMakeFiles/cli.dir/AttachmentExport.cpp.o
+[55/373] Building CXX object src/cli/CMakeFiles/cli.dir/AttachmentImport.cpp.o
+[56/373] Building CXX object src/cli/CMakeFiles/cli.dir/AttachmentRemove.cpp.o
+[57/373] Building CXX object src/cli/CMakeFiles/cli.dir/Clip.cpp.o
+[58/373] Building CXX object src/cli/CMakeFiles/cli.dir/Close.cpp.o
+[59/373] Building CXX object src/cli/CMakeFiles/cli.dir/DatabaseCommand.cpp.o
+[60/373] Building CXX object src/cli/CMakeFiles/cli.dir/Command.cpp.o
+[61/373] Building CXX object src/cli/CMakeFiles/cli.dir/DatabaseCreate.cpp.o
+[62/373] Building CXX object src/cli/CMakeFiles/cli.dir/DatabaseEdit.cpp.o
+[63/373] Building CXX object src/cli/CMakeFiles/cli.dir/DatabaseInfo.cpp.o
+[64/373] Building CXX object src/cli/CMakeFiles/cli.dir/Diceware.cpp.o
+[65/373] Building CXX object src/cli/CMakeFiles/cli.dir/Edit.cpp.o
+[66/373] Building CXX object src/cli/CMakeFiles/cli.dir/Estimate.cpp.o
+[67/373] Building CXX object src/cli/CMakeFiles/cli.dir/Exit.cpp.o
+[68/373] Building CXX object src/cli/CMakeFiles/cli.dir/Export.cpp.o
+[69/373] Building CXX object src/cli/CMakeFiles/cli.dir/Generate.cpp.o
+[70/373] Building CXX object src/cli/CMakeFiles/cli.dir/Help.cpp.o
+[71/373] Building CXX object src/cli/CMakeFiles/cli.dir/Import.cpp.o
+[72/373] Building CXX object src/cli/CMakeFiles/cli.dir/List.cpp.o
+[73/373] Building CXX object src/cli/CMakeFiles/cli.dir/Merge.cpp.o
+[74/373] Building CXX object src/cli/CMakeFiles/cli.dir/Move.cpp.o
+[75/373] Building CXX object src/cli/CMakeFiles/cli.dir/Open.cpp.o
+[76/373] Building CXX object src/cli/CMakeFiles/cli.dir/Remove.cpp.o
+[77/373] Building CXX object src/cli/CMakeFiles/cli.dir/RemoveGroup.cpp.o
+[78/373] Building CXX object src/cli/CMakeFiles/cli.dir/Search.cpp.o
+[79/373] Automatic MOC and UIC for target qrcode
+[80/373] Building CXX object src/qrcode/CMakeFiles/qrcode.dir/qrcode_autogen/mocs_compilation.cpp.o
+[81/373] Building CXX object src/cli/CMakeFiles/cli.dir/Show.cpp.o
+[82/373] Linking CXX static library src/cli/libcli.a
+[83/373] Automatic MOC and UIC for target keeshare
+[84/373] Building CXX object src/qrcode/CMakeFiles/qrcode.dir/QrCode.cpp.o
+[85/373] Linking CXX static library src/qrcode/libqrcode.a
+[86/373] Building CXX object src/keeshare/CMakeFiles/keeshare.dir/SettingsPageKeeShare.cpp.o
+[87/373] Building CXX object src/keeshare/CMakeFiles/keeshare.dir/keeshare_autogen/mocs_compilation.cpp.o
+[88/373] Building CXX object src/keeshare/CMakeFiles/keeshare.dir/DatabaseSettingsPageKeeShare.cpp.o
+[89/373] Building CXX object src/keeshare/CMakeFiles/keeshare.dir/SettingsWidgetKeeShare.cpp.o
+[90/373] Building CXX object src/keeshare/CMakeFiles/keeshare.dir/DatabaseSettingsWidgetKeeShare.cpp.o
+[91/373] Building CXX object src/keeshare/CMakeFiles/keeshare.dir/group/EditGroupWidgetKeeShare.cpp.o
+[92/373] Building CXX object src/keeshare/CMakeFiles/keeshare.dir/group/EditGroupPageKeeShare.cpp.o
+[93/373] Building CXX object src/keeshare/CMakeFiles/keeshare.dir/KeeShare.cpp.o
+[94/373] Building CXX object src/keeshare/CMakeFiles/keeshare.dir/KeeShareSettings.cpp.o
+[95/373] Building CXX object src/keeshare/CMakeFiles/keeshare.dir/ShareImport.cpp.o
+[96/373] Building CXX object src/keeshare/CMakeFiles/keeshare.dir/ShareExport.cpp.o
+[97/373] Automatic MOC and UIC for target sshagent
+[98/373] Building CXX object src/sshagent/CMakeFiles/sshagent.dir/sshagent_autogen/mocs_compilation.cpp.o
+[99/373] Building CXX object src/keeshare/CMakeFiles/keeshare.dir/ShareObserver.cpp.o
+[100/373] Linking CXX static library src/keeshare/libkeeshare.a
+[101/373] Building CXX object src/sshagent/CMakeFiles/sshagent.dir/AgentSettingsPage.cpp.o
+[102/373] Building CXX object src/sshagent/CMakeFiles/sshagent.dir/AgentSettingsWidget.cpp.o
+[103/373] Building CXX object src/sshagent/CMakeFiles/sshagent.dir/ASN1Key.cpp.o
+[104/373] Building CXX object src/sshagent/CMakeFiles/sshagent.dir/BinaryStream.cpp.o
+[105/373] Building CXX object src/sshagent/CMakeFiles/sshagent.dir/KeeAgentSettings.cpp.o
+[106/373] Building CXX object src/sshagent/CMakeFiles/sshagent.dir/OpenSSHKey.cpp.o
+[107/373] Building CXX object src/sshagent/CMakeFiles/sshagent.dir/SSHAgent.cpp.o
+[108/373] Linking CXX static library src/sshagent/libsshagent.a
+[109/373] Automatic MOC and UIC for target ykcore
+[110/373] Building CXX object src/thirdparty/ykcore/CMakeFiles/ykcore.dir/ykcore_autogen/mocs_compilation.cpp.o
+[111/373] Automatic MOC and UIC for target fdosecrets
+[112/373] Building C object src/thirdparty/ykcore/CMakeFiles/ykcore.dir/ykcore.c.o
+[113/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/FdoSecretsPlugin.cpp.o
+[114/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/fdosecrets_autogen/mocs_compilation.cpp.o
+[115/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/widgets/SettingsModels.cpp.o
+[116/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/widgets/SettingsWidgetFdoSecrets.cpp.o
+[117/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/widgets/RowButtonHelper.cpp.o
+[118/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/DatabaseSettingsPageFdoSecrets.cpp.o
+[119/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/widgets/DatabaseSettingsWidgetFdoSecrets.cpp.o
+[120/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/FdoSecretsSettings.cpp.o
+[121/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/widgets/AccessControlDialog.cpp.o
+[122/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/dbus/DBusClient.cpp.o
+[123/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/dbus/DBusMgr.cpp.o
+[124/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/dbus/DBusDispatch.cpp.o
+[125/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/dbus/DBusObject.cpp.o
+[126/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/objects/Session.cpp.o
+[127/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/objects/SessionCipher.cpp.o
+[128/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/objects/Service.cpp.o
+[129/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/objects/Item.cpp.o
+[130/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/objects/Collection.cpp.o
+[131/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/objects/Prompt.cpp.o
+[132/373] Building C object src/thirdparty/ykcore/CMakeFiles/ykcore.dir/ykstatus.c.o
+[133/373] Building C object src/thirdparty/ykcore/CMakeFiles/ykcore.dir/ykcrc.c.o
+[134/373] Building C object src/thirdparty/ykcore/CMakeFiles/ykcore.dir/ykcore_libusb-1.0.c.o
+[135/373] Linking CXX static library src/thirdparty/ykcore/libykcore.a
+[136/373] Generating keepassxc_bg.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_bg.qm'...
+    Generated 1798 translation(s) (1798 finished and 0 unfinished)
+    Ignored 299 untranslated source text(s)
+[137/373] Generating keepassxc_ca.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_ca.qm'...
+    Generated 1027 translation(s) (1027 finished and 0 unfinished)
+    Ignored 1070 untranslated source text(s)
+[138/373] Generating keepassxc_cs.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_cs.qm'...
+Removed plural forms as the target language has less forms.
+If this sounds wrong, possibly the target language is not set or recognized.
+    Generated 2030 translation(s) (2030 finished and 0 unfinished)
+    Ignored 67 untranslated source text(s)
+[139/373] Generating keepassxc_ar.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_ar.qm'...
+    Generated 741 translation(s) (741 finished and 0 unfinished)
+    Ignored 1307 untranslated source text(s)
+[140/373] Generating keepassxc_da.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_da.qm'...
+    Generated 1329 translation(s) (1329 finished and 0 unfinished)
+    Ignored 768 untranslated source text(s)
+[141/373] Generating keepassxc_de.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_de.qm'...
+    Generated 2097 translation(s) (2097 finished and 0 unfinished)
+[142/373] Generating keepassxc_el.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_el.qm'...
+    Generated 2097 translation(s) (2097 finished and 0 unfinished)
+[143/373] Generating keepassxc_en_GB.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_en_GB.qm'...
+    Generated 2057 translation(s) (2057 finished and 0 unfinished)
+    Ignored 40 untranslated source text(s)
+[144/373] Generating keepassxc_en_US.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_en_US.qm'...
+    Generated 2058 translation(s) (2058 finished and 0 unfinished)
+    Ignored 39 untranslated source text(s)
+[145/373] Generating keepassxc_es.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_es.qm'...
+Removed plural forms as the target language has less forms.
+If this sounds wrong, possibly the target language is not set or recognized.
+    Generated 2097 translation(s) (2097 finished and 0 unfinished)
+[146/373] Generating keepassxc_et.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_et.qm'...
+    Generated 2097 translation(s) (2097 finished and 0 unfinished)
+[147/373] Generating keepassxc_fi.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_fi.qm'...
+    Generated 2074 translation(s) (2074 finished and 0 unfinished)
+    Ignored 23 untranslated source text(s)
+[148/373] Generating keepassxc_fr.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_fr.qm'...
+Removed plural forms as the target language has less forms.
+If this sounds wrong, possibly the target language is not set or recognized.
+    Generated 2063 translation(s) (2063 finished and 0 unfinished)
+    Ignored 34 untranslated source text(s)
+[149/373] Generating keepassxc_ko.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_ko.qm'...
+    Generated 2062 translation(s) (2062 finished and 0 unfinished)
+    Ignored 35 untranslated source text(s)
+[150/373] Generating keepassxc_lt.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_lt.qm'...
+Removed plural forms as the target language has less forms.
+If this sounds wrong, possibly the target language is not set or recognized.
+    Generated 2063 translation(s) (2063 finished and 0 unfinished)
+    Ignored 34 untranslated source text(s)
+[151/373] Generating keepassxc_my.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_my.qm'...
+    Generated 2047 translation(s) (2047 finished and 0 unfinished)
+    Ignored 50 untranslated source text(s)
+[152/373] Generating keepassxc_nb.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_nb.qm'...
+    Generated 2097 translation(s) (2097 finished and 0 unfinished)
+[153/373] Generating keepassxc_nl.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_nl.qm'...
+    Generated 2097 translation(s) (2097 finished and 0 unfinished)
+[154/373] Generating keepassxc_pl.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_pl.qm'...
+Removed plural forms as the target language has less forms.
+If this sounds wrong, possibly the target language is not set or recognized.
+    Generated 2097 translation(s) (2097 finished and 0 unfinished)
+[155/373] Generating keepassxc_pt_BR.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_pt_BR.qm'...
+Removed plural forms as the target language has less forms.
+If this sounds wrong, possibly the target language is not set or recognized.
+    Generated 2084 translation(s) (2084 finished and 0 unfinished)
+    Ignored 13 untranslated source text(s)
+[156/373] Generating keepassxc_pt_PT.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_pt_PT.qm'...
+Removed plural forms as the target language has less forms.
+If this sounds wrong, possibly the target language is not set or recognized.
+    Generated 2097 translation(s) (2097 finished and 0 unfinished)
+[157/373] Generating keepassxc_ro.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_ro.qm'...
+    Generated 1367 translation(s) (1367 finished and 0 unfinished)
+    Ignored 730 untranslated source text(s)
+[158/373] Generating keepassxc_ru.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_ru.qm'...
+Removed plural forms as the target language has less forms.
+If this sounds wrong, possibly the target language is not set or recognized.
+    Generated 2097 translation(s) (2097 finished and 0 unfinished)
+[159/373] Generating keepassxc_si.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_si.qm'...
+    Generated 2063 translation(s) (2063 finished and 0 unfinished)
+    Ignored 34 untranslated source text(s)
+[160/373] Generating keepassxc_sk.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_sk.qm'...
+Removed plural forms as the target language has less forms.
+If this sounds wrong, possibly the target language is not set or recognized.
+    Generated 1884 translation(s) (1884 finished and 0 unfinished)
+    Ignored 213 untranslated source text(s)
+[161/373] Generating keepassxc_sl.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_sl.qm'...
+    Generated 1109 translation(s) (1109 finished and 0 unfinished)
+    Ignored 988 untranslated source text(s)
+[162/373] Generating keepassxc_sr.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_sr.qm'...
+    Generated 1597 translation(s) (1597 finished and 0 unfinished)
+    Ignored 500 untranslated source text(s)
+[163/373] Generating keepassxc_sv.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_sv.qm'...
+    Generated 2063 translation(s) (2063 finished and 0 unfinished)
+    Ignored 34 untranslated source text(s)
+[164/373] Generating keepassxc_th.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_th.qm'...
+    Generated 1590 translation(s) (1590 finished and 0 unfinished)
+    Ignored 507 untranslated source text(s)
+[165/373] Building CXX object src/fdosecrets/CMakeFiles/fdosecrets.dir/dbus/DBusTypes.cpp.o
+[166/373] Generating keepassxc_tr.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_tr.qm'...
+Removed plural forms as the target language has less forms.
+If this sounds wrong, possibly the target language is not set or recognized.
+    Generated 2097 translation(s) (2097 finished and 0 unfinished)
+[167/373] Generating keepassxc_uk.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_uk.qm'...
+Removed plural forms as the target language has less forms.
+If this sounds wrong, possibly the target language is not set or recognized.
+    Generated 2097 translation(s) (2097 finished and 0 unfinished)
+[168/373] Linking CXX static library src/fdosecrets/libfdosecrets.a
+[169/373] Generating keepassxc_zh_CN.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_zh_CN.qm'...
+    Generated 2097 translation(s) (2097 finished and 0 unfinished)
+[170/373] Generating keepassxc_zh_TW.qm
+Updating '/home/yu/work/adapt/release/kpxc/build/share/translations/keepassxc_zh_TW.qm'...
+    Generated 2097 translation(s) (2097 finished and 0 unfinished)
+[171/373] Automatic MOC and UIC for target keepassx_core
+[172/373] Generating mainwindowadaptor.cpp, mainwindowadaptor.h
+[173/373] Automatic RCC for gui/styles/styles.qrc
+[174/373] Generating mainwindowadaptor.moc
+[175/373] Automatic RCC for ../share/wizard/wizard.qrc
+[176/373] Automatic RCC for ../share/icons/icons.qrc
+[177/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/Alloc.cpp.o
+[178/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/AutoTypeAssociations.cpp.o
+[179/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/Base32.cpp.o
+[180/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/Bootstrap.cpp.o
+[181/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/Clock.cpp.o
+[182/373] Building CXX object src/CMakeFiles/keepassx_core.dir/keepassx_core_autogen/mocs_compilation.cpp.o
+[183/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/Config.cpp.o
+[184/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/CustomData.cpp.o
+[185/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/DatabaseStats.cpp.o
+[186/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/Database.cpp.o
+[187/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/Entry.cpp.o
+[188/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/EntryAttachments.cpp.o
+[189/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/EntryAttributes.cpp.o
+[190/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/EntrySearcher.cpp.o
+[191/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/FileWatcher.cpp.o
+[192/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/HibpOffline.cpp.o
+[193/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/InactivityTimer.cpp.o
+[194/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/Group.cpp.o
+[195/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/Merger.cpp.o
+[196/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/Metadata.cpp.o
+[197/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/ModifiableObject.cpp.o
+[198/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/PasswordGenerator.cpp.o
+[199/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/PasswordHealth.cpp.o
+[200/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/Resources.cpp.o
+[201/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/PassphraseGenerator.cpp.o
+[202/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/TimeDelta.cpp.o
+[203/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/SignalMultiplexer.cpp.o
+[204/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/TimeInfo.cpp.o
+[205/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/Translator.cpp.o
+[206/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/Tools.cpp.o
+[207/373] Building CXX object src/CMakeFiles/keepassx_core.dir/cli/TextStream.cpp.o
+[208/373] Building CXX object src/CMakeFiles/keepassx_core.dir/cli/Utils.cpp.o
+[209/373] Building CXX object src/CMakeFiles/keepassx_core.dir/crypto/Crypto.cpp.o
+[210/373] Building CXX object src/CMakeFiles/keepassx_core.dir/crypto/CryptoHash.cpp.o
+[211/373] Building CXX object src/CMakeFiles/keepassx_core.dir/crypto/Random.cpp.o
+[212/373] Building CXX object src/CMakeFiles/keepassx_core.dir/crypto/SymmetricCipher.cpp.o
+[213/373] Building CXX object src/CMakeFiles/keepassx_core.dir/crypto/kdf/Kdf.cpp.o
+[214/373] Building CXX object src/CMakeFiles/keepassx_core.dir/crypto/kdf/Argon2Kdf.cpp.o
+[215/373] Building CXX object src/CMakeFiles/keepassx_core.dir/crypto/kdf/AesKdf.cpp.o
+[216/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/CsvExporter.cpp.o
+[217/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/CsvParser.cpp.o
+[218/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/KeePass2.cpp.o
+[219/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/KeePass2RandomStream.cpp.o
+[220/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/KeePass1Reader.cpp.o
+[221/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/KdbxReader.cpp.o
+[222/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/KdbxWriter.cpp.o
+[223/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/KeePass2Reader.cpp.o
+[224/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/KdbxXmlReader.cpp.o
+[225/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/KeePass2Writer.cpp.o
+[226/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/Kdbx3Writer.cpp.o
+[227/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/Kdbx3Reader.cpp.o
+[228/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/Kdbx4Writer.cpp.o
+[229/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/Kdbx4Reader.cpp.o
+[230/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/OpData01.cpp.o
+[231/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/KdbxXmlWriter.cpp.o
+[232/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/OpVaultReaderAttachments.cpp.o
+[233/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/OpVaultReader.cpp.o
+[234/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/OpVaultReaderBandEntry.cpp.o
+[235/373] Building CXX object src/CMakeFiles/keepassx_core.dir/format/OpVaultReaderSections.cpp.o
+[236/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/styles/base/phantomcolor.cpp.o
+[237/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/styles/StateColorPalette.cpp.o
+[238/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/styles/dark/DarkStyle.cpp.o
+[239/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/styles/light/LightStyle.cpp.o
+[240/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/styles/base/BaseStyle.cpp.o
+[241/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/AboutDialog.cpp.o
+[242/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/CategoryListWidget.cpp.o
+[243/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/Application.cpp.o
+[244/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/Clipboard.cpp.o
+[245/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/CloneDialog.cpp.o
+[246/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/DatabaseIcons.cpp.o
+[247/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/DatabaseOpenWidget.cpp.o
+[248/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/DatabaseTabWidget.cpp.o
+[249/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/DatabaseWidgetStateSync.cpp.o
+[250/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/DatabaseWidget.cpp.o
+[251/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/EntryPreviewWidget.cpp.o
+[252/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/DialogyWidget.cpp.o
+[253/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/EditWidget.cpp.o
+[254/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/EditWidgetIcons.cpp.o
+[255/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/EditWidgetProperties.cpp.o
+[256/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/FileDialog.cpp.o
+[257/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/Font.cpp.o
+[258/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/GuiTools.cpp.o
+[259/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/IconModels.cpp.o
+[260/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/HtmlExporter.cpp.o
+[261/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/KeePass1OpenWidget.cpp.o
+[262/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/KMessageWidget.cpp.o
+[263/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/MessageBox.cpp.o
+[264/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/MessageWidget.cpp.o
+[265/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/OpVaultOpenWidget.cpp.o
+[266/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/MainWindow.cpp.o
+[267/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/PasswordWidget.cpp.o
+[268/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/PasswordGeneratorWidget.cpp.o
+[269/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/ApplicationSettingsWidget.cpp.o
+[270/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/Icons.cpp.o
+[271/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/SearchWidget.cpp.o
+[272/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/SortFilterHideProxyModel.cpp.o
+[273/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/SquareSvgWidget.cpp.o
+[274/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/TotpSetupDialog.cpp.o
+[275/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/TotpDialog.cpp.o
+[276/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/TotpExportSettingsDialog.cpp.o
+[277/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/DatabaseOpenDialog.cpp.o
+[278/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/URLEdit.cpp.o
+[279/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/WelcomeWidget.cpp.o
+[280/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/csvImport/CsvImportWidget.cpp.o
+[281/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/csvImport/CsvImportWizard.cpp.o
+[282/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/entry/AutoTypeAssociationsModel.cpp.o
+[283/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/csvImport/CsvParserModel.cpp.o
+[284/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/entry/EntryAttachmentsModel.cpp.o
+[285/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/entry/EntryAttachmentsWidget.cpp.o
+[286/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/entry/EditEntryWidget.cpp.o
+[287/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/entry/EntryAttributesModel.cpp.o
+[288/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/entry/EntryHistoryModel.cpp.o
+[289/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/entry/EntryModel.cpp.o
+[290/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/entry/EntryView.cpp.o
+[291/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/export/ExportDialog.cpp.o
+[292/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/group/EditGroupWidget.cpp.o
+[293/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/group/GroupModel.cpp.o
+[294/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/group/GroupView.cpp.o
+[295/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/tag/TagModel.cpp.o
+[296/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/tag/TagView.cpp.o
+[297/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/databasekey/KeyComponentWidget.cpp.o
+[298/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/tag/TagsEdit.cpp.o
+[299/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/databasekey/PasswordEditWidget.cpp.o
+[300/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/databasekey/KeyFileEditWidget.cpp.o
+[301/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/databasekey/YubiKeyEditWidget.cpp.o
+[302/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/dbsettings/DatabaseSettingsWidget.cpp.o
+[303/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/dbsettings/DatabaseSettingsDialog.cpp.o
+[304/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/dbsettings/DatabaseSettingsWidgetGeneral.cpp.o
+[305/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/dbsettings/DatabaseSettingsWidgetMaintenance.cpp.o
+[306/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/dbsettings/DatabaseSettingsWidgetMetaDataSimple.cpp.o
+[307/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/dbsettings/DatabaseSettingsWidgetDatabaseKey.cpp.o
+[308/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/reports/ReportsWidget.cpp.o
+[309/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/dbsettings/DatabaseSettingsWidgetEncryption.cpp.o
+[310/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/reports/ReportsDialog.cpp.o
+[311/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/reports/ReportsPageHealthcheck.cpp.o
+[312/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/reports/ReportsWidgetHealthcheck.cpp.o
+[313/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/reports/ReportsPageHibp.cpp.o
+[314/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/reports/ReportsWidgetHibp.cpp.o
+[315/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/reports/ReportsPageStatistics.cpp.o
+[316/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/reports/ReportsWidgetStatistics.cpp.o
+[317/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/osutils/OSUtilsBase.cpp.o
+[318/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/osutils/ScreenLockListener.cpp.o
+[319/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/osutils/ScreenLockListenerPrivate.cpp.o
+[320/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/settings/SettingsWidget.cpp.o
+[321/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/widgets/ElidedLabel.cpp.o
+[322/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/widgets/KPToolBar.cpp.o
+[323/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/widgets/PopupHelpWidget.cpp.o
+[324/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/wizard/NewDatabaseWizard.cpp.o
+[325/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/wizard/NewDatabaseWizardPage.cpp.o
+[326/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/wizard/NewDatabaseWizardPageMetaData.cpp.o
+[327/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/wizard/NewDatabaseWizardPageEncryption.cpp.o
+[328/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/wizard/NewDatabaseWizardPageDatabaseKey.cpp.o
+[329/373] Building CXX object src/CMakeFiles/keepassx_core.dir/keys/CompositeKey.cpp.o
+[330/373] Building CXX object src/CMakeFiles/keepassx_core.dir/keys/FileKey.cpp.o
+[331/373] Building CXX object src/CMakeFiles/keepassx_core.dir/keys/PasswordKey.cpp.o
+[332/373] Building CXX object src/CMakeFiles/keepassx_core.dir/streams/HashedBlockStream.cpp.o
+[333/373] Building CXX object src/CMakeFiles/keepassx_core.dir/keys/ChallengeResponseKey.cpp.o
+[334/373] Building CXX object src/CMakeFiles/keepassx_core.dir/streams/HmacBlockStream.cpp.o
+[335/373] Building CXX object src/CMakeFiles/keepassx_core.dir/streams/LayeredStream.cpp.o
+[336/373] Building CXX object src/CMakeFiles/keepassx_core.dir/streams/qtiocompressor.cpp.o
+[337/373] Building CXX object src/CMakeFiles/keepassx_core.dir/streams/StoreDataStream.cpp.o
+[338/373] Building CXX object src/CMakeFiles/keepassx_core.dir/streams/SymmetricCipherStream.cpp.o
+[339/373] Building CXX object src/CMakeFiles/keepassx_core.dir/totp/totp.cpp.o
+[340/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/osutils/nixutils/ScreenLockListenerDBus.cpp.o
+[341/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/osutils/nixutils/X11Funcs.cpp.o
+[342/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/osutils/nixutils/NixUtils.cpp.o
+[343/373] Building CXX object src/CMakeFiles/keepassx_core.dir/mainwindowadaptor.cpp.o
+[344/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/dbsettings/DatabaseSettingsWidgetBrowser.cpp.o
+[345/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/entry/EntryURLModel.cpp.o
+[346/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/reports/ReportsPageBrowserStatistics.cpp.o
+[347/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/reports/ReportsWidgetBrowserStatistics.cpp.o
+[348/373] Building CXX object src/CMakeFiles/keepassx_core.dir/keys/drivers/YubiKeyInterface.cpp.o
+[349/373] Building CXX object src/CMakeFiles/keepassx_core.dir/keys/drivers/YubiKey.cpp.o
+[350/373] Building CXX object src/CMakeFiles/keepassx_core.dir/keys/drivers/YubiKeyInterfaceUSB.cpp.o
+[351/373] Building CXX object src/CMakeFiles/keepassx_core.dir/keys/drivers/YubiKeyInterfacePCSC.cpp.o
+[352/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/HibpDownloader.cpp.o
+[353/373] Building CXX object src/CMakeFiles/keepassx_core.dir/core/NetworkManager.cpp.o
+[354/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/UpdateCheckDialog.cpp.o
+[355/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/IconDownloader.cpp.o
+[356/373] Building CXX object src/CMakeFiles/keepassx_core.dir/updatecheck/UpdateChecker.cpp.o
+[357/373] Building CXX object src/CMakeFiles/keepassx_core.dir/keepassx_core_autogen/M5QXLK5BAV/qrc_styles.cpp.o
+[358/373] Building CXX object src/CMakeFiles/keepassx_core.dir/gui/IconDownloaderDialog.cpp.o
+[359/373] Building CXX object src/CMakeFiles/keepassx_core.dir/keepassx_core_autogen/XJKH4KRZSW/qrc_wizard.cpp.o
+[360/373] Building CXX object src/CMakeFiles/keepassx_core.dir/keepassx_core_autogen/6X6KP64GSU/qrc_icons.cpp.o
+[361/373] Linking CXX static library src/libkeepassx_core.a
+[362/373] Automatic MOC and UIC for target keepassxc
+[363/373] Building CXX object src/CMakeFiles/keepassxc.dir/keepassxc_autogen/mocs_compilation.cpp.o
+[364/373] Automatic MOC and UIC for target keepassxc-autotype-xcb
+[365/373] Building CXX object src/autotype/xcb/CMakeFiles/keepassxc-autotype-xcb.dir/keepassxc-autotype-xcb_autogen/mocs_compilation.cpp.o
+[366/373] Building CXX object src/CMakeFiles/keepassxc.dir/main.cpp.o
+[367/373] Linking CXX executable src/keepassxc
+[368/373] Automatic MOC and UIC for target keepassxc-cli
+[369/373] Building CXX object src/cli/CMakeFiles/keepassxc-cli.dir/keepassxc-cli_autogen/mocs_compilation.cpp.o
+[370/373] Building CXX object src/autotype/xcb/CMakeFiles/keepassxc-autotype-xcb.dir/AutoTypeXCB.cpp.o
+[371/373] Linking CXX shared module src/autotype/xcb/libkeepassxc-autotype-xcb.so
+[372/373] Building CXX object src/cli/CMakeFiles/keepassxc-cli.dir/keepassxc-cli.cpp.o
+[373/373] Linking CXX executable src/cli/keepassxc-cli
+# exit: 0
+# timed_out: False
+# duration: 117.641s
+# finished: 2026-12-14T11:41:34+08:00
