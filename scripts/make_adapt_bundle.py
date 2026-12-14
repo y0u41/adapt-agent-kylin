@@ -65,12 +65,16 @@ README = """复赛工具包（解压到 ~/work/adapt-tools 后使用）
        --out /data/work/adapt/full --adapt --yes \
        --feature-mode full --jobs 2 --fresh --install-deb
 
+6) 五项目发布矩阵（需源码在 /data/work/baseline，sudo 免密）
+   bash scripts/final_matrix.sh --jobs 2
+   产物：/data/work/adapt/release/ 与 ~/桌面/release-evidence.tar.gz
+
 产物：
    <out>/report.md             8 章适配报告
    <out>/dist/*.deb            安装包
-   <out>/software-profile.json 软件画像（目标 15/15）
+   <out>/software-profile.json 软件画像（核心 + GUI 分组计分）
    <out>/verify.json           安装/desktop/ldd 验证
-   <out>/logs/                 过程日志
+   <out>/logs/                 过程日志（含 package-deps.log）
    <out>/decision-log.jsonl    决策五元组
 
 说明：
@@ -107,6 +111,8 @@ def collect() -> list[tuple[Path, str]]:
         "scripts/summarize_analysis.py",
         "scripts/selftest.py",
         "scripts/run_m2_scenarios.sh",
+        "scripts/final_matrix.sh",
+        "scripts/matrix_row.py",
     ):
         path = ROOT / extra_script
         if path.exists():
