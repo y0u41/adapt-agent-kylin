@@ -1,11 +1,12 @@
-"""AI 智能体驱动的开源软件编译适配工具（初赛 MVP）。
+"""AI 智能体驱动的开源软件编译适配工具。
 
-模块划分（对应 docs/初赛/初赛计划.md 第 5 节）：
-    profiler  源码工程感知：构建系统、依赖声明、关键文件
-    prober    环境探测：已装包、pkg-config、工具链版本
-    differ    差异建模：声明 vs 环境，输出缺失/版本不符/未知映射 + 决策五元组
-    reporter  证据化报告：Markdown
-    cli       一键入口
+现行结构（0.4.0）：
+    cli / run.sh     入口
+    bootstrap        环境门禁
+    pipeline         阶段表与共享上下文
+    engine           唯一编排循环
+    buildsystems     CMake / Autotools / Meson / Make
+    kb               依赖知识库的唯一访问入口
 """
 
 __version__ = "0.4.0"

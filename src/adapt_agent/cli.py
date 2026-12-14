@@ -160,7 +160,10 @@ def _positive_int(value: str) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="adapt-agent", description="AI 智能体驱动的编译适配工具（初赛 MVP）")
+    parser = argparse.ArgumentParser(
+        prog="adapt-agent",
+        description="在银河麒麟上把 C/C++ 开源软件源码适配为可安装的 .deb",
+    )
     parser.add_argument("--version", action="version", version="adapt-agent %s" % __version__)
     sub = parser.add_subparsers(dest="command", required=True)
 

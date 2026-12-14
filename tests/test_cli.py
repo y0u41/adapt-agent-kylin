@@ -21,10 +21,11 @@ def _repo(tmp_path):
     return repo
 
 
-def test_help_exits_zero():
+def test_help_exits_zero(capsys):
     with pytest.raises(SystemExit) as excinfo:
         main(["--help"])
     assert excinfo.value.code == 0
+    assert "初赛 MVP" not in capsys.readouterr().out
 
 
 def test_unknown_command_exits_two():

@@ -8,6 +8,8 @@
 |---|---|---|
 | v0.1 | 2026-11-27 | `docs/Tech_Design.md`、`docs/PRD.md`、`docs/Build.md` |
 
+> **现行实现（0.4.0）**：下表的 Builder 已由 `buildsystems/` 适配器承担，Reporter 的 8 章报告在 `adapt_report.py`。编排循环只有 `engine.py`。角色边界仍然有效：模型只做判断，不会就 `escalate`。
+
 ---
 
 ## 1. 设计立场

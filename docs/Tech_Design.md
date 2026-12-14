@@ -4,6 +4,8 @@
 |---|---|---|
 | v0.1 | 2026-11-27 | `docs/PRD.md`、`docs/AGENTS.md`、`docs/Build.md`、`docs/decisions.md` |
 
+> **现行实现（0.4.0）**：阶段循环只在 `src/adapt_agent/engine.py`。构建系统在 `buildsystems/`。依赖知识只经 `kb.py` 读取。下文的 Orchestrator / Builder 是 11 月的角色名，对应今天的 `pipeline` + `engine` + 适配器，不是第二套代码。变更理由见 ADR-0016、ADR-0017。
+
 ---
 
 ## 1. 设计目标与约束

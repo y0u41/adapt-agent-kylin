@@ -60,6 +60,16 @@ RUNTIME_GENERATED = {"skill/install-report.json"}
 # 不再把 v0.3 的数字写死成"必须出现"，否则改对文档反而会失败。
 FACTS_FILE = ROOT / "docs" / "facts.json"
 CURRENT_DOCS = ("README.md", "docs/STATUS.md")
+# 评委直接打开的材料。历史审计和阶段计划不在此列。
+JUDGE_DOCS = (
+    "docs/复赛/适配报告.md",
+    "docs/复赛/评分点映射.md",
+    "docs/复赛/统一镜像自测.md",
+    "docs/复赛/答辩PPT.md",
+    "docs/releases/v0.4.0.md",
+    "SECURITY.md",
+)
+JUDGE_FORBIDDEN = ("251 测试", "legacy 保留回退", "legacy 保留", "初赛 MVP")
 
 
 def docs() -> list[Path]:
@@ -137,6 +147,21 @@ def check_numbers(root: Path) -> list[str]:
     return problems
 
 
+def check_judge_wording(root: Path) -> list[str]:
+    """评委材料里的当前表述不能再写已退出的架构或过期测试数。"""
+    problems: list[str] = []
+    for rel in JUDGE_DOCS:
+        path = root / rel
+        if not path.is_file():
+            problems.append("%s 不存在，无法核对该材料口径" % rel)
+            continue
+        text = path.read_text(encoding="utf-8")
+        for token in JUDGE_FORBIDDEN:
+            if token in text:
+                problems.append("%s 仍含过期口径：%s" % (rel, token))
+    return problems
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="文档一致性检查")
     parser.add_argument("--root", default=str(ROOT))
@@ -146,6 +171,7 @@ def main(argv: list[str] | None = None) -> int:
     path_problems = check_paths(root)
     version_problems = check_version(root)
     number_problems = check_numbers(root)
+    wording_problems = check_judge_wording(root)
 
     if path_problems:
         print("引用路径不存在：")
@@ -159,10 +185,15 @@ def main(argv: list[str] | None = None) -> int:
         print("数字与事实不一致：")
         for item in number_problems:
             print("  - " + item)
+    if wording_problems:
+        print("评委材料口径过期：")
+        for item in wording_problems:
+            print("  - " + item)
 
-    if not path_problems and not version_problems and not number_problems:
+    failed = path_problems or version_problems or number_problems or wording_problems
+    if not failed:
         print("文档检查通过")
-    return 0 if not (path_problems or version_problems or number_problems) else 1
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
