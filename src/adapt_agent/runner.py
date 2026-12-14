@@ -87,7 +87,9 @@ class CommandRunner:
         self.log_dir = Path(log_dir)
         self.log_dir.mkdir(parents=True, exist_ok=True)
         self.events_path = Path(events_path) if events_path else None
-        self.env = {**os.environ, **(env or {})}
+        # 解析工具输出（readelf/ldd/dpkg/apt）时不能受中文 locale 影响。
+        # 麒麟默认 LANG=zh_CN，readelf 会输出“共享库：[...]”，按英文正则解析会得到空列表。
+        self.env = {**os.environ, "LC_ALL": "C", "LANG": "C", **(env or {})}
         self.default_timeout = default_timeout
 
     def _event(self, payload: dict) -> None:
@@ -193,7 +195,9 @@ def run_capture(
     """轻量命令捕获（不走日志），用于 sudo/apt 预检这类短命令。
 
     全包只有这里直接调用 subprocess；需要留痕的命令请用 CommandRunner.run。
+    默认固定 LC_ALL=C：解析 readelf/ldd/dpkg 输出不能依赖系统语言。
     """
+    merged_env = {**os.environ, "LC_ALL": "C", "LANG": "C", **(env or {})}
     try:
         proc = subprocess.run(
             cmd,
@@ -201,7 +205,7 @@ def run_capture(
             text=True,
             timeout=timeout,
             check=False,
-            env=env,
+            env=merged_env,
             cwd=str(cwd) if cwd else None,
         )
         return proc.returncode, proc.stdout, proc.stderr

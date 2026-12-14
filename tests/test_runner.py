@@ -31,6 +31,18 @@ def test_runner_keeps_previous_attempt_log(tmp_path):
     assert "attempt-one" in previous
 
 
+def test_run_capture_forces_c_locale():
+    """解析 readelf/ldd/dpkg 输出不能受系统中文 locale 影响。"""
+    from adapt_agent.runner import run_capture
+
+    code, out, _ = run_capture(
+        [sys.executable, "-c", "import os; print(os.environ.get('LC_ALL'))"],
+        timeout=30,
+    )
+    assert code == 0
+    assert out.strip() == "C"
+
+
 def test_runner_timeout_marks_124(tmp_path):
     runner = CommandRunner(tmp_path / "logs")
     result = runner.run(

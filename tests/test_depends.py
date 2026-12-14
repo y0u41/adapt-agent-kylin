@@ -172,6 +172,28 @@ def test_package_phase_refuses_incomplete_depends(tmp_path, monkeypatch):
     assert state["deb"]["depends_problems"]
 
 
+def test_missing_needed_tools_is_reported(tmp_path, monkeypatch):
+    """readelf/objdump 都不可用时必须报错，不能把空 NEEDED 当成"校验通过"。"""
+    _binary(tmp_path)
+    responses = Responses(
+        **{
+            "dpkg-shlibdeps": [(0, "shlibs:Depends=libc6\n", "")],
+            "readelf": [(1, "", "missing")],
+            "objdump": [(1, "", "missing")],
+        }
+    )
+    monkeypatch.setattr(packager, "_run_capture", responses)
+    monkeypatch.setattr(
+        packager, "which", lambda name: None if name in {"readelf", "objdump"} else "/usr/bin/%s" % name
+    )
+
+    result = packager.resolve_depends(
+        tmp_path / "stage", "usr/bin/app", "demo", log_dir=tmp_path
+    )
+
+    assert any("readelf/objdump" in problem for problem in result.problems)
+
+
 def test_no_binary_skips_solver(tmp_path, monkeypatch):
     monkeypatch.setattr(
         packager, "_run_capture", lambda cmd, cwd=None: pytest.fail("不应执行外部命令")

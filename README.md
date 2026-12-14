@@ -9,7 +9,7 @@
 [![Python](https://img.shields.io/badge/python-3.8%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Kylin](https://img.shields.io/badge/Kylin-V10%20SP1%20%2F%20x86__64-1f6feb)](https://www.kylinos.cn/)
 [![Version](https://img.shields.io/badge/version-0.4.0-2ea44f)](https://github.com/y0u41/adapt-agent-kylin/releases/tag/v0.4.0)
-[![Tests](https://img.shields.io/badge/tests-286%20passed-brightgreen)](#-实测结果)
+[![Tests](https://img.shields.io/badge/tests-288%20passed-brightgreen)](#-实测结果)
 [![CI](https://github.com/y0u41/adapt-agent-kylin/actions/workflows/ci.yml/badge.svg)](https://github.com/y0u41/adapt-agent-kylin/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-yellow)](LICENSE)
 
@@ -133,7 +133,7 @@ bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
 | `.deb` | 4,782,460 B（4.78 MB） |
 | 适配报告 | 8 章 |
 | 发布轮 | 五项目 **5/5**，见 `docs/runs/2026-12-12-release/` |
-| 单元测试 | 286 项通过、1 项平台用例跳过；mypy 无问题 |
+| 单元测试 | 288 项通过、1 项平台用例跳过；mypy 无问题 |
 | 结构门禁 | 重复符号 0、死代码 0；函数 ≤90 行 |
 
 > 上述数字取自 v0.4.0 发布轮；发布轮 KeePassXC 包的依赖字段存在已知缺陷，修复与重跑计划见 `docs/plans/交付加固与结构收敛.md`。
@@ -153,7 +153,7 @@ bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
 │  └─ adapt_report.py     8 章报告
 ├─ skill/                 智能体 Skill 接口
 ├─ scripts/               出包、对比、指标脚本
-├─ tests/                 单元测试（286 项）
+├─ tests/                 单元测试（288 项）
 ├─ docs/
 │  ├─ 复赛/               适配报告、统一镜像自测、答辩、提交清单
 │  ├─ runs/               运行证据

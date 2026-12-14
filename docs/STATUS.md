@@ -25,7 +25,7 @@
 | 一致性 | 与 `2026-12-10-rebuild` 对比：58 文件、Installed-Size、19 项 Depends、CMake 参数一致；manifest 哈希按 ADR-0015 预期变更 |
 | 引擎对照 | legacy vs next：0 差异（state/plan/verify/profile/report/decision-log） |
 | 发布轮 | v0.4.0 五项目 5/5、全部安装成功（`runs/2026-12-12-release/`） |
-| 单元测试 | 286 项通过（1 项平台用例仅 Linux 运行），`pytest` 全绿；mypy 门禁通过 |
+| 单元测试 | 288 项通过（1 项平台用例仅 Linux 运行），`pytest` 全绿；mypy 门禁通过 |
 
 ## 3. 环境状态
 
@@ -86,7 +86,7 @@
 - [ ] 重跑发布轮，按新证据更正适配报告附录 F、STATUS 和 README 的当前值；
 - [ ] 现场彩排一遍并核对 U 盘文件哈希。
 
-> 本机测试：Windows 286 通过 + 1 项平台用例跳过；Linux（WSL）287 项全部通过。
+> 本机测试：Windows 288 通过 + 1 项平台用例跳过；Linux（WSL）289 项全部通过。
 
 ## 6. 通用化 v0.4（已完成，2026-12-12）
 

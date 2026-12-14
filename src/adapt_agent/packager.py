@@ -333,6 +333,8 @@ def resolve_depends(
     names = _depend_names(depends)
     lines.append("# NEEDED: %s\n" % ", ".join(needed))
     lines.append("# ldd 路径: %s\n" % ", ".join("%s=%s" % kv for kv in sorted(mapping.items())))
+    if not needed and which("readelf") is None and which("objdump") is None:
+        problems.append("readelf/objdump 均不可用，无法校验 Depends 完整性")
     if needed:
         if not mapping:
             problems.append("ldd 无法解析直接依赖，不能确认 Depends 完整")
