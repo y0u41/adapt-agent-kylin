@@ -62,6 +62,7 @@ FACTS_FILE = ROOT / "docs" / "facts.json"
 CURRENT_DOCS = ("README.md", "docs/STATUS.md")
 # 评委直接打开的材料。历史审计和阶段计划不在此列。
 JUDGE_DOCS = (
+    "docs/PRD.md",
     "docs/复赛/适配报告.md",
     "docs/复赛/评分点映射.md",
     "docs/复赛/统一镜像自测.md",
