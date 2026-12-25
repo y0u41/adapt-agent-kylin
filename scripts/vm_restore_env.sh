@@ -7,7 +7,7 @@
 #
 # 用法：
 #   bash vm_restore_env.sh initial   # 初赛：g3-bundle.tar.gz，工具版本 0.2.0
-#   bash vm_restore_env.sh final     # 复赛：adapt-bundle.tar.gz，工具版本 0.3.0
+#   bash vm_restore_env.sh final     # 复赛：adapt-bundle.tar.gz，工具版本 0.4.0
 #
 # 搜索顺序：共享文件夹 → /mnt/persist → 桌面 → /data/work/baseline
 set -Eeuo pipefail
@@ -19,7 +19,7 @@ TOOLS="$WORK/tools"
 
 case "$MODE" in
   initial) BUNDLE_NAME="g3-bundle.tar.gz"; EXPECT="0.2.0" ;;
-  final)   BUNDLE_NAME="adapt-bundle.tar.gz"; EXPECT="0.3.0" ;;
+  final)   BUNDLE_NAME="adapt-bundle.tar.gz"; EXPECT="0.4.0" ;;
   *) echo "用法: $0 [initial|final]" >&2; exit 2 ;;
 esac
 

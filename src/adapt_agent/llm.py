@@ -4,7 +4,10 @@
 - 默认关闭；`ADAPT_LLM=on` 才启用；
 - 默认 DeepSeek OpenAI 兼容接口，API 模型 `deepseek-flash`（DeepSeek V4.1 Flash）；
 - 超时/重试/调用上限/JSON 解析/审计；
-- 任何失败都返回 `fallback=True`，由调用方回退规则版。
+- 任何失败都返回 `fallback=True`，由调用方回退规则版；
+- 支持本地 env 文件（不进 bundle/提交包）：`$ADAPT_ENV_FILE` → `./adapt.env` →
+  工具目录/仓库根 `adapt.env` → `~/.config/adapt-agent/env`；已 export 的变量优先；
+  文件不存在时行为与只读环境变量完全一致。
 """
 
 from __future__ import annotations
@@ -15,6 +18,7 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Callable, Tuple, Union
 
 from .audit import LLMCallAudit, sha256_text
@@ -25,6 +29,54 @@ DEFAULT_BASE_URL = "https://api.deepseek.com/v1"
 DEFAULT_MODEL = "deepseek-flash"
 
 Transport = Callable[[str, dict, dict, int], Tuple[int, Union[dict, str]]]
+
+
+def _parse_env_file(path: Path) -> dict[str, str]:
+    """解析简单的 KEY=VALUE / export KEY=VALUE 本地配置文件。"""
+    values: dict[str, str] = {}
+    try:
+        lines = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+    except OSError:
+        return values
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[len("export "):].strip()
+        if "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        if not key:
+            continue
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        values[key] = value
+    return values
+
+
+def _local_env_candidates() -> list[Path]:
+    """本地模型配置文件候选路径；均不随 adapt-bundle / 提交包分发。"""
+    candidates: list[Path] = []
+    explicit = os.environ.get("ADAPT_ENV_FILE", "").strip()
+    if explicit:
+        candidates.append(Path(explicit).expanduser())
+    candidates.append(Path.cwd() / "adapt.env")
+    here = Path(__file__).resolve()
+    # 仓库布局 src/adapt_agent/llm.py：parents[2] 是仓库根；
+    # bundle 布局 adapt_agent/llm.py：parents[1] 是工具根。
+    if len(here.parents) > 1:
+        candidates.append(here.parents[1] / "adapt.env")
+    if len(here.parents) > 2:
+        candidates.append(here.parents[2] / "adapt.env")
+    candidates.append(Path.home() / ".config" / "adapt-agent" / "env")
+    unique: list[Path] = []
+    for path in candidates:
+        if path not in unique:
+            unique.append(path)
+    return unique
 
 
 @dataclass
@@ -42,7 +94,15 @@ class LLMConfig:
 
     @classmethod
     def from_env(cls, env: dict | None = None) -> "LLMConfig":
-        env = dict(os.environ if env is None else env)
+        if env is None:
+            env = dict(os.environ)
+            for candidate in _local_env_candidates():
+                if candidate.is_file():
+                    for key, value in _parse_env_file(candidate).items():
+                        env.setdefault(key, value)
+                    break
+        else:
+            env = dict(env)
         enabled = env.get("ADAPT_LLM", "off").strip().lower() in {"1", "on", "true", "yes"}
         try:
             timeout = int(env.get("ADAPT_LLM_TIMEOUT", "40"))

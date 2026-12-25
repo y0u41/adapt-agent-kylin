@@ -8,7 +8,6 @@
 
 用法：
     python scripts/scan_repo.py
-    python scripts/scan_repo.py --include-archive
 """
 
 from __future__ import annotations
@@ -31,15 +30,15 @@ TEXT_SUFFIXES = {".py", ".md", ".sh", ".json", ".jsonl", ".toml", ".txt", ".yml"
 ARCHIVE_SUFFIXES = {".docx", ".pptx", ".xlsx"}
 
 
-def iter_files(root: Path, include_archive: bool) -> list[Path]:
+def iter_files(root: Path, include_archive: bool = False) -> list[Path]:
+    # include_archive 仅为兼容旧测试签名保留；初赛技术方案附件已按文档规则清理。
+    _ = include_archive
     files: list[Path] = []
     for path in root.rglob("*"):
         if not path.is_file():
             continue
         rel = path.relative_to(root)
         if any(part in SKIP_DIRS for part in rel.parts):
-            continue
-        if not include_archive and rel.parts[:3] == ("docs", "初赛", "技术方案"):
             continue
         if path.suffix.lower() not in TEXT_SUFFIXES | ARCHIVE_SUFFIXES:
             continue
@@ -83,12 +82,11 @@ def scan_office(path: Path, root: Path) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="仓库安全扫描")
-    parser.add_argument("--include-archive", action="store_true", help="连 docs/初赛/技术方案 也扫描")
     parser.add_argument("--root", default=str(ROOT))
     args = parser.parse_args(argv)
 
     root = Path(args.root).resolve()
-    files = iter_files(root, args.include_archive)
+    files = iter_files(root)
     findings: list[str] = []
     for path in files:
         if path.suffix.lower() in ARCHIVE_SUFFIXES:

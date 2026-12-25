@@ -28,6 +28,9 @@ docs/runs/**/*.tar.gz
 Thumbs.db
 desktop.ini
 
+# 本地模型配置（含 API key，不入库、不进提交包）
+adapt.env
+.env
 sources/
 
 dist/
@@ -36,6 +39,10 @@ dist/
 # coverage
 .coverage
 htmlcov/
+
+# 本地交付物与个人材料（含身份证等个人信息，绝不入库；由 scripts 产出/人工发送）
+基于AI智能体的开源软件编译适配与自动化测试工具-*/
+基于AI智能体的开源软件编译适配与自动化测试工具-*.zip
 
 # Office temp files
 ~$*.docx

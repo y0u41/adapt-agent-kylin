@@ -6,7 +6,7 @@ from pathlib import Path
 from adapt_agent.adapt_report import render_adapt_report
 
 ROOT = Path(__file__).resolve().parents[1]
-EVIDENCE = ROOT / "docs" / "runs" / "2026-12-12-keepassxc-v04" / "full"
+EVIDENCE = ROOT / "tests" / "fixtures" / "kpxc-v04-evidence" / "full"
 GOLDEN = Path(__file__).parent / "fixtures" / "adapt-report-kpxc-v04.md"
 
 TIMESTAMP = re.compile(r"^> 由 `adapt-agent` 自动生成；生成时间 .*$", re.M)

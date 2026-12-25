@@ -27,6 +27,10 @@ def test_exclude_patterns():
     assert not mb._is_excluded(Path("docs/runs/x/build.log"))
     assert mb._is_excluded(Path("docs/复赛/适配报告.docx"))
     assert not mb._is_excluded(Path("src/adapt_agent/cli.py"))
+    # 本地模型配置含密钥：放在任何白名单目录里都必须被排除
+    assert mb._is_excluded(Path("scripts") / ("adapt" + ".env"))
+    assert mb._is_excluded(Path("skill/.env"))
+    assert mb._is_excluded(Path("docs/.env.local"))
 
 
 def test_scan_detects_fake_key(tmp_path):

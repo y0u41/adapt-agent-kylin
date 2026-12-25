@@ -38,15 +38,13 @@ WHITELIST_FILES = [
     "docs/AGENTS.md",
     "docs/Build.md",
     "docs/decisions.md",
-    "docs/初赛/ONE_PAGER.md",
+    "docs/初赛/README.md",
     "docs/重建/环境配置指南.md",
     "docs/重建/执行手册.md",
-    "docs/plans/复赛M1.md",
-    "docs/plans/复赛M2.md",
-    "docs/plans/复赛M3.md",
-    "docs/plans/复赛M4.md",
-    "docs/plans/项目自检与优化.md",
-    "docs/plans/通用化路线.md",
+    "docs/plans/复赛计划.md",
+    "docs/plans/通用化与决赛.md",
+    "docs/plans/文档整理记录.md",
+    "docs/plans/全面文档整合.md",
     "docs/runs/README.md",
     "docs/runs/eval-metrics.md",
     "docs/runs/eval-metrics-v04.md",
@@ -88,7 +86,12 @@ EXCLUDE_PATTERNS = [
     ".DS_Store",
     "Thumbs.db",
     ".env",
+    "adapt.env",
+    ".env.*",
 ]
+
+# 本地模型配置永远不能进入提交包（即使有人把它移进了白名单目录）
+NEVER_PACKAGE_NAMES = {"adapt.env", ".env"}
 
 SECRET_PATTERNS = [
     (re.compile(r"sk-[A-Za-z0-9]{20,}"), "疑似 API key（sk- 前缀）"),
@@ -105,6 +108,8 @@ MAX_BYTES = 10 * 1024 * 1024
 def _is_excluded(rel: Path) -> bool:
     parts = rel.parts
     if any(part in {"__pycache__", ".pytest_cache", ".git"} for part in parts):
+        return True
+    if rel.name in NEVER_PACKAGE_NAMES:
         return True
     return any(fnmatch(rel.name, pattern) for pattern in EXCLUDE_PATTERNS)
 

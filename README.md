@@ -9,7 +9,7 @@
 [![Python](https://img.shields.io/badge/python-3.8%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Kylin](https://img.shields.io/badge/Kylin-V10%20SP1%20%2F%20x86__64-1f6feb)](https://www.kylinos.cn/)
 [![Version](https://img.shields.io/badge/version-0.4.0-2ea44f)](https://github.com/y0u41/adapt-agent-kylin/releases/tag/v0.4.0)
-[![Tests](https://img.shields.io/badge/tests-288%20passed-brightgreen)](#-实测结果)
+[![Tests](https://img.shields.io/badge/tests-299%20passed-brightgreen)](#-实测结果)
 [![CI](https://github.com/y0u41/adapt-agent-kylin/actions/workflows/ci.yml/badge.svg)](https://github.com/y0u41/adapt-agent-kylin/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-yellow)](LICENSE)
 
@@ -21,8 +21,9 @@
 
 ## 📰 News
 
+- **2026-12-25** 负责人终审：恢复 `docs/runs/` 原始过程证据并随 `adapt-agent-submit.zip` 交付；适配报告改为「§0 现行发布轮摘要 + 8 章基线正文」；视频脚本去重、提交材料校验升级。
 - **2026-12-14** 修复依赖求解的 zlib 遮蔽问题后重跑发布轮：五项目 5/5，KeePassXC 的 Depends 回到 19 项。
-- **2026-12-12** 发布 `v0.4.0`：四种构建系统、五项目矩阵 5/5；负责人复核后开始结构收敛与交付加固，详见 `docs/audits/2026-12-12-负责人复核报告.md`。
+- **2026-12-12** 发布 `v0.4.0`：四种构建系统、五项目矩阵 5/5；负责人复核后开始结构收敛与交付加固，详见 `docs/audits/项目全面检查.md`。
 - **2026-12-11** 仓库公开，固定复赛版本标签 `v0.3.0-semifinal`。
 - **2026-12-10** 从 `02-core-deps` 重拍 `10-clean` 后完整复跑：bootstrap `ready=True`、画像核心 10/10 + GUI 5/5、8 章报告。
 - **2026-12-09** 严格 A/B：两次 clean 运行 11 项对比 0 FAIL（工具版本 0.3）。
@@ -134,7 +135,7 @@ bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
 | `.deb` | 4,782,948 B（4.78 MB），Depends 19 项带版本约束 |
 | 适配报告 | 8 章 |
 | 发布轮 | 五项目 **5/5**，见 `docs/runs/2026-12-14-release/` |
-| 单元测试 | 288 项通过、1 项平台用例跳过；mypy 无问题 |
+| 单元测试 | 299 项通过、1 项平台用例跳过（共 300 项）；mypy 无问题 |
 | 结构门禁 | 重复符号 0、死代码 0；函数 ≤90 行 |
 
 > 上述数字取自 2026-12-14 修复后的发布轮；KeePassXC 的 Depends 19 项、安装与启动均已核验。
@@ -154,38 +155,47 @@ bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
 │  └─ adapt_report.py     8 章报告
 ├─ skill/                 智能体 Skill 接口
 ├─ scripts/               出包、对比、指标脚本
-├─ tests/                 单元测试（288 项）
+├─ tests/                 单元测试（300 项）
 ├─ docs/
-│  ├─ 复赛/               适配报告、统一镜像自测、答辩、提交清单
-│  ├─ runs/               运行证据
-│  └─ plans/              阶段计划
+│  ├─ 复赛/               适配报告、统一镜像自测、答辩PPT、答辩速查、须知、提交清单
+│  ├─ 重建/               环境配置指南（含快照/素材）、执行手册（S00–S15 + R00–R10）
+│  ├─ 初赛/               初赛归档（4 个 Markdown）
+│  ├─ plans/              复赛计划、通用化与决赛、文档整理记录
+│  ├─ audits/             项目全面检查
+│  └─ runs/               运行证据摘要
 ├─ assets/                README 图
 └─ sources/               目标源码包（不入库）
 ```
 
 ## 📚 文档
 
+> 提交版 PDF/PPTX/ZIP 已在根目录 `基于AI智能体的开源软件编译适配与自动化测试工具-行则无隅-唐明宇-18748812367-复赛材料/`；
+> 仓库文档只保留 Markdown。
+
 | 文档 | 内容 |
 |---|---|
-| [`docs/复赛/适配报告.pdf`](docs/复赛/适配报告.pdf) | 8 章适配报告（提交版） |
-| [`docs/复赛/统一镜像自测.pdf`](docs/复赛/统一镜像自测.pdf) | 两次 clean 运行与对比 |
-| [`docs/复赛/答辩.pdf`](docs/复赛/答辩.pdf) | 答辩材料 |
+| [`docs/复赛/适配报告.md`](docs/复赛/适配报告.md) | 8 章适配报告源文档 |
+| [`docs/复赛/统一镜像自测.md`](docs/复赛/统一镜像自测.md) | 两次 clean 运行与对比 |
+| [`docs/复赛/答辩PPT.md`](docs/复赛/答辩PPT.md) | 9 页答辩提纲、讲稿与问答准备 |
+| [`docs/复赛/答辩速查.md`](docs/复赛/答辩速查.md) | 现场口径、评分点映射与讲述顺序 |
 | [`docs/复赛/提交清单.md`](docs/复赛/提交清单.md) | 线下提交与现场演示 |
-| [`docs/复赛/复赛重建执行卡.md`](docs/复赛/复赛重建执行卡.md) | 从 `10-clean` 重建复赛环境 |
+| [`docs/重建/执行手册.md`](docs/重建/执行手册.md) | 从 `10-clean` 重建复赛环境 |
 | [`docs/STATUS.md`](docs/STATUS.md) | 当前进度与验收 |
 
 ## 🧾 证据
 
+- [`docs/runs/`](docs/runs/)：各轮原始过程证据（`state.json` / `decision-log.jsonl` / `logs/*.log` / `software-profile.json` / `verify.json` / LLM 审计）与摘要；2026-12-14 发布轮的原始文件随仓库和作品包一起交付；
+
 - [`docs/runs/2026-12-09-clean-ab/`](docs/runs/2026-12-09-clean-ab/)：严格 A/B，两次 clean 运行 + `selftest` 0 FAIL；
 - [`docs/runs/2026-12-10-rebuild/`](docs/runs/2026-12-10-rebuild/)：`10-clean` 重建后复跑，manifest 哈希与冻结证据一致；
-- [`docs/runs/2026-12-08-m2/`](docs/runs/2026-12-08-m2/)：智能体受控场景与 LLM 调用审计。
+- [`docs/runs/2026-12-08-m2/`](docs/runs/2026-12-08-m2/)：智能体受控场景与 LLM 调用审计（5 次真实调用，原始 `audit/llm-calls.jsonl` 可查）。
 
 ## ⚠️ 边界
 
 - `.deb` 不承诺字节级可复现（包内含构建时间）；可复现口径为控制字段、文件清单、大小与画像；
 - 软件画像来自静态解析，不启动 GUI 抓运行时控件树；
 - 基线 `10-clean` 含工具链与 Qt 依赖，不是裸系统，报告中已注明；
-- 复赛为线下赛，不提供演示视频。
+- 复赛为线下答辩；按官方任务书要求仍需提交**完整运行视频（MP4，≤15 分钟）**，现场另备 PPT。
 
 ## 🧭 路线：从单软件到通用适配
 
@@ -202,7 +212,7 @@ bash run.sh --src /data/work/baseline/keepassxc-2.7.4 \
 发布说明见 [`docs/releases/v0.4.0.md`](docs/releases/v0.4.0.md)。
 
 不在矩阵内的项目，工具不会假装成功：失败阶段会落盘 `escalate.json`，写明卡在哪、日志尾部与首个错误行、下一步建议，并在报告第 8 章引用。
-详见 [`docs/plans/通用化路线.md`](docs/plans/通用化路线.md)。
+详见 [`docs/plans/通用化与决赛.md`](docs/plans/通用化与决赛.md)。
 
 ## 📄 License
 

@@ -3,7 +3,7 @@
 #
 # 前置：
 #   - 已跑过 bootstrap；
-#   - ADAPT_LLM=on 且 ADAPT_LLM_API_KEY 已设置；
+#   - ADAPT_LLM=on 且 ADAPT_LLM_API_KEY 已设置（环境变量，或工具目录/用户配置中的 adapt.env 自动加载）；
 #   - 当前目录是 adapt-tools（run.sh 所在目录）。
 #
 # 用法：
@@ -21,11 +21,6 @@ SRC="${SRC:-/data/work/baseline/keepassxc-2.7.4}"
 OUTROOT="${OUTROOT:-/data/work/adapt/m2-scenarios}"
 MANIFEST="${MANIFEST:-/data/work/adapt/bootstrap/env-manifest.json}"
 mkdir -p "$OUTROOT"
-
-if [ "${ADAPT_LLM:-off}" != "on" ] || [ -z "${ADAPT_LLM_API_KEY:-}" ]; then
-  echo "必须先设置 ADAPT_LLM=on 和 ADAPT_LLM_API_KEY" >&2
-  exit 2
-fi
 
 PYTHON="${PYTHON:-python3}"
 

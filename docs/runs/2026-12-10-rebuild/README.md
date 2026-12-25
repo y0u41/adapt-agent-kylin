@@ -20,7 +20,7 @@
   → 验收 + 证据归档
 ```
 
-关键命令（与 `docs/复赛/复赛重建执行卡.md` R04–R09 一致）：
+关键命令（与 `docs/重建/执行手册.md` R04–R09 一致）：
 
 ```bash
 bash run.sh bootstrap --src /data/work/baseline/keepassxc-2.7.4 \
