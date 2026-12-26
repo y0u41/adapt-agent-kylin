@@ -176,8 +176,12 @@
   23 页、4,614,564 B、SHA256 `893af092b7028fd15f6f8e4a31936a2502eb2ed6c5f1dbc3002cf12e7a05ef8a`。
 - **答辩材料**：测试口径更新为 299 项通过（另 1 项仅 Linux 跳过）；重导 `答辩.pptx`
   （256,683 B，SHA256 `20a2e71d…`）与 `答辩.pdf`（441,146 B，SHA256 `0f0bc8dc…`），均 9 页。
-- **运行视频脚本**：删除重复的两段“分段时间表”与过期旧说明；时间表收紧到 14:00 内留缓冲；
-  修正不存在的 `adapt.env.example` 指引。`dist/adapt-bundle.tar.gz`（12-25 21:51）已确认包含本地配置加载代码。
+- **运行视频脚本（2026-12-26 重写）**：按初赛脚本结构改成单向可执行路线——宿主 `vm-materials` →
+  还原 `10-clean` → VM 一次性准备 → 自检 → 开录段 1–7（主线约 10:40）→ 可选补录段 8；
+  主线用 `bootstrap`（`/data/work/adapt/bootstrap`）+ `adapt`（`/data/work/adapt/full`）两步并显式
+  `ADAPT_LLM=off`，不再使用会重复 bootstrap 的 `run.sh all`，不再引用 VM 工具包里没有的 `docs/runs`；
+  时间码、硬判据、旁白、防翻车与录完自检齐全。计划见 `docs/plans/复赛视频脚本重写.md`。
+  `dist/adapt-bundle.tar.gz`（12-25 21:51）已确认包含本地配置加载代码。
 - **LLM 本地配置**：新增 4 项测试覆盖本地配置加载、shell 覆盖优先级、显式环境映射与引号/注释解析；
   打包器新增 `adapt.env` / `.env*` 强制排除；默认 `ADAPT_LLM=off` 不变。
 - **验证**：300 项测试（299 通过、1 跳过）、`mypy`、`check_py38.py`（140 文件 0 问题）、
