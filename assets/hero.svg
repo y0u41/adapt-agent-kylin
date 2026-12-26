@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-label="Adapt Agent: one command from source to .deb, software profile and evidence-backed report">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="0.6" stop-color="#172554"/>
+      <stop offset="1" stop-color="#0f2a43"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#60a5fa"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="340" rx="28" fill="url(#bg)"/>
+  <circle cx="1080" cy="30" r="220" fill="#3b82f6" opacity="0.14"/>
+  <circle cx="1120" cy="310" r="150" fill="#34d399" opacity="0.10"/>
+  <text x="64" y="112" font-family="'Segoe UI','Microsoft YaHei','PingFang SC',sans-serif" font-size="60" font-weight="700" fill="#ffffff">Adapt Agent</text>
+  <text x="66" y="154" font-family="'Segoe UI','Microsoft YaHei','PingFang SC',sans-serif" font-size="24" fill="#cbd5e1">Source → dependency repair → .deb → software profile → 8-chapter report</text>
+  <text x="66" y="190" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="19" fill="#93c5fd">一条命令，把开源软件源码变成国产操作系统上可安装的 .deb</text>
+  <rect x="886" y="80" width="250" height="42" rx="21" fill="#0f172a" stroke="#60a5fa" stroke-opacity="0.55"/>
+  <text x="1011" y="107" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="18" fill="#bfdbfe">Kylin V10 SP1 · x86_64</text>
+  <rect x="64" y="238" width="200" height="56" rx="14" fill="#1d4ed8"/>
+  <text x="164" y="273" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19" fill="#ffffff">源码 + 构建配置</text>
+  <rect x="286" y="238" width="200" height="56" rx="14" fill="#1d4ed8"/>
+  <text x="386" y="273" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19" fill="#ffffff">依赖审计 · 门禁</text>
+  <rect x="508" y="238" width="200" height="56" rx="14" fill="#1d4ed8"/>
+  <text x="608" y="273" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19" fill="#ffffff">编译 · 打包 .deb</text>
+  <rect x="730" y="238" width="200" height="56" rx="14" fill="#1d4ed8"/>
+  <text x="830" y="273" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19" fill="#ffffff">安装 · 软件画像</text>
+  <rect x="952" y="238" width="200" height="56" rx="14" fill="#0f766e"/>
+  <text x="1052" y="273" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="19" fill="#ffffff">报告 · 证据链</text>
+  <path d="M264 266 H286 M486 266 H508 M708 266 H730 M930 266 H952" stroke="url(#line)" stroke-width="4" stroke-linecap="round"/>
+</svg>
