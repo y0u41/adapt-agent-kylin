@@ -184,6 +184,11 @@
   `dist/adapt-bundle.tar.gz`（12-25 21:51）已确认包含本地配置加载代码。
 - **LLM 本地配置**：新增 4 项测试覆盖本地配置加载、shell 覆盖优先级、显式环境映射与引号/注释解析；
   打包器新增 `adapt.env` / `.env*` 强制排除；默认 `ADAPT_LLM=off` 不变。
+- **LLM 诊断稳健性（2026-12-26）**：场景 B 真实调用 2 次成功但模型误判 E6/rebuild_clean、evidence 缺 line。
+  根因是 `_run_diagnosis` 把 bootstrap 的 5 条装包成功记录当作 history；修复为只带 `phase=="diagnose"` 的
+  已执行修复，提示词明确 `env.missing_packages` 为当前事实且要求整数 `line`；`_anchor_evidence` 将数字字符串
+  行号转 int，并在缺失行号时用 `error.excerpt` 唯一文本匹配回填。新增 2 项回归测试：
+  共 302 项（301 通过、1 项仅 Linux 跳过）。新 `adapt-bundle.tar.gz`：123,437 B，SHA256 `f26048ce…78306`。
 - **验证**：300 项测试（299 通过、1 跳过）、`mypy`、`check_py38.py`（140 文件 0 问题）、
   `check_docs.py`、`scan_repo.py`（0 命中）、`make_submit_bundle.py --dry-run` 全部通过；
   重打作品包后 `check_submit_materials.py` 仅剩“缺视频 / 未生成最终整包”两项（均需人工录制后完成）。

@@ -206,6 +206,7 @@ def build_diagnosis_context(
             "只能给一个动作",
             "包名必须来自依赖知识库",
             "证据不足输出 escalate",
+            "env.missing_packages 是当前缺失包，历史不改变它",
         ],
     }
 

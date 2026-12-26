@@ -145,7 +145,7 @@ def _run_diagnosis(pipe: "AdaptPipeline", phase: str, result, audit):
         options=sorted(plan_options(pipe.profile)),
         allowed_packages=pipe.allowed_packages(pipe.plan),
         required_features=set(pipe.plan.enabled_features),
-        attempts=pipe.decisions[-5:],
+        attempts=_diagnosis_attempts(pipe.decisions),
         missing_packages=pipe.missing_packages(),
         target_count=0,
     )
@@ -166,6 +166,11 @@ def _run_diagnosis(pipe: "AdaptPipeline", phase: str, result, audit):
     if audit:
         audit.write_redaction_report()
     return diagnosis, path
+
+
+def _diagnosis_attempts(decisions: list[dict]) -> list[dict]:
+    """只把已执行的 diagnose 修复动作带入下一次诊断，排除 bootstrap/plan 的历史噪音。"""
+    return [row for row in decisions if row.get("phase") == "diagnose"][-5:]
 
 
 def _escalate_fix(pipe: "AdaptPipeline", phase: str, diagnosis, path, jobs: int):

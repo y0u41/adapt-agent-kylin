@@ -1,6 +1,7 @@
 import json
 
 from adapt_agent.diagnoser import Diagnoser, save_diagnosis
+from adapt_agent.agent import _diagnosis_attempts
 from adapt_agent.llm import LLMResult
 
 
@@ -76,3 +77,30 @@ def test_diagnoser_failure_returns_context(tmp_path):
     assert payload["ok"] is False
     assert payload["phase"] == "build"
     assert payload["context"]["error"]["excerpt"]
+
+
+def test_diagnoser_anchors_missing_or_string_evidence_lines():
+    data = _diagnosis(
+        evidence=[
+            {"file": "CMakeLists.txt", "text": "Could NOT find Qt5"},
+            {"file": "CMakeLists.txt", "line": "13", "text": "CMake Error at CMakeLists.txt:13"},
+        ]
+    )
+    result = Diagnoser(_FakeClient(data)).diagnose(
+        phase="configure",
+        error_text="CMake Error at CMakeLists.txt:13\nCould NOT find Qt5",
+        options=[],
+        allowed_packages={"qtbase5-dev"},
+    )
+    assert result.ok is True
+    assert result.data["evidence"][0]["line"] >= 1
+    assert result.data["evidence"][1]["line"] == 13
+
+
+def test_diagnosis_attempts_exclude_bootstrap_and_plan():
+    rows = [
+        {"phase": "bootstrap", "action": "install_package", "target": "libminizip-dev", "result": "ok"},
+        {"phase": "plan", "action": "set_cmake_option", "target": "WITH_XC_KEESHARE=ON", "result": "ok"},
+        {"phase": "diagnose", "action": "install_package", "target": "libminizip-dev", "result": "skipped"},
+    ]
+    assert _diagnosis_attempts(rows) == [rows[2]]

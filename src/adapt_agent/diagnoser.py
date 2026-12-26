@@ -18,15 +18,48 @@ DIAGNOSER_SYSTEM_PROMPT = """你是开源软件编译错误诊断器。只输出
 任务：判定错误类别（E1–E8），给出根因与恰好一个动作。
 
 硬约束：
-1. evidence 必须引用输入片段中的原文，不得改写；
-2. evidence.file 只能是文件名，不能是路径；
-3. 动作只能是：install_package / set_cmake_option /
+1. evidence 每一项都必须包含 file、line、text：file 只能是文件名（不能是路径），
+   line 必须是 error.excerpt 中显示的整数行号，text 必须逐字来自该行，不得省略 line 或改成字符串；
+2. 动作只能是：install_package / set_cmake_option /
    disable_optional_feature / lower_parallelism / rebuild_clean / escalate；
-4. install_package 的包名必须来自输入允许集合；
+3. install_package 的包名必须来自输入允许集合；
+4. env.missing_packages 是当前环境缺失包的当前事实，优先级高于 history；history 为空或显示过去装过，
+   都不能推翻它。若报错是找不到库/头文件且 env.missing_packages 中有对应包，应判 E1 并建议 install_package；
 5. 证据不足或没有把握时输出 escalate，confidence < 0.5；
 6. 输出 schema：
-   {error_class, error_class_name, evidence[], root_cause, actions[], confidence}
+   {error_class, error_class_name, evidence:[{file, line, text}], root_cause, actions:[{type, ...}], confidence}
 """
+
+
+def _anchor_evidence(data: dict, context: dict) -> dict:
+    """规范 evidence.line：数字字符串转 int；缺失行号时按错误片段唯一匹配回填。"""
+    if not isinstance(data, dict):
+        return data
+    evidence = data.get("evidence")
+    if isinstance(evidence, dict):
+        evidence = [evidence]
+    if not isinstance(evidence, list):
+        return data
+    excerpt = (context.get("error") or {}).get("excerpt") or []
+    for item in evidence:
+        if not isinstance(item, dict):
+            continue
+        line = item.get("line")
+        if isinstance(line, str) and line.strip().isdigit():
+            item["line"] = int(line.strip())
+            line = item["line"]
+        if isinstance(line, int) and not isinstance(line, bool) and line >= 1:
+            continue
+        text = str(item.get("text", "")).strip()
+        if not text:
+            continue
+        rows = [row for row in excerpt if isinstance(row, dict) and isinstance(row.get("line"), int)]
+        exact = [row["line"] for row in rows if text == str(row.get("text", "")).strip()]
+        if len(exact) != 1:
+            exact = [row["line"] for row in rows if text in str(row.get("text", ""))]
+        if len(exact) == 1:
+            item["line"] = exact[0]
+    return data
 
 
 @dataclass
@@ -82,6 +115,7 @@ class Diagnoser:
                 context=context,
             )
         normalized = normalize_diagnosis(result.data)
+        normalized = _anchor_evidence(normalized, context)
         problems = validate_diagnosis(
             normalized,
             set(options),
